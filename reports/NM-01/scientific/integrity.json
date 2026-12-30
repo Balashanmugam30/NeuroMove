@@ -1,0 +1,8 @@
+{
+  "benchmark_sha256": "271fdc1cd42cef27b99165844ce2d67bab2d8d42bfcf6577abf8158b54f41626",
+  "public_files_checked": 26,
+  "disjoint_partitions_checked": 6,
+  "models_and_confusion_totals_checked": 36,
+  "portable_projections_checked": 3,
+  "seconds": 1.1779683000058867
+}

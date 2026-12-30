@@ -2394,6 +2394,16 @@ class DatabaseManager:
                 cursor.execute(
                     "INSERT OR IGNORE INTO schema_migrations (version) VALUES ('018_product_foundation');"
                 )
+                cursor.execute("""CREATE TABLE IF NOT EXISTS lab_log (
+                    session TEXT NOT NULL, seq INTEGER NOT NULL, config TEXT, action TEXT,
+                    decision TEXT, phase TEXT NOT NULL, clock_ms INTEGER NOT NULL,
+                    created_at TEXT DEFAULT CURRENT_TIMESTAMP, PRIMARY KEY(session,seq))""")
+                cursor.execute(
+                    "INSERT OR IGNORE INTO schema_migrations(version) VALUES ('019_virtual_lab')"
+                )
+                cursor.execute("""CREATE VIEW IF NOT EXISTS historical_dataset_review AS
+                    SELECT recording_id,checksum_sha256,'UNKNOWN_OR_UNVERIFIED' AS provenance
+                    FROM dataset_recordings""")
                 conn.commit()
 
             self._is_initialized = True

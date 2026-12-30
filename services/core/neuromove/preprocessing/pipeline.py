@@ -439,7 +439,9 @@ def fit_ica_decomposition(
             {
                 "component_index": idx,
                 "name": f"ICA{idx:03d}",
-                "explained_variance_ratio": float(1.0 / n_comp),  # baseline placeholder
+                "explained_variance_ratio": float(
+                    ica.get_explained_variance_ratio(raw, components=[idx])["eeg"]
+                ),
                 "status": "INCLUDED",
             }
         )

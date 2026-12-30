@@ -1,8 +1,15 @@
 """Dataset provider abstraction and PhysioNet EEGBCI integration."""
 
 import logging
+import re
+import shutil
 from abc import ABC, abstractmethod
+from datetime import UTC, datetime
+from functools import lru_cache
+from importlib.metadata import version
+from importlib.resources import files
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 import numpy as np
@@ -14,6 +21,7 @@ from .models import (
     DatasetRecording,
     DatasetSubject,
     EventMappingStatus,
+    Origin,
 )
 from .storage import DatasetStorage, default_storage
 
@@ -34,7 +42,9 @@ class DatasetProvider(ABC):
         ...
 
     @abstractmethod
-    def list_recordings(self, subject_id: str | None = None) -> list[DatasetRecording]:
+    def list_recordings(
+        self, subject_id: str | None = None, storage: DatasetStorage | None = None
+    ) -> list[DatasetRecording]:
         """List recording metadata for all or specific subjects."""
         ...
 
@@ -73,6 +83,7 @@ class PhysioNetEEGBCIProvider(DatasetProvider):
 
     DATASET_ID = "physionet-eegbci"
     VERSION = "1.0.0"
+    LOADER_VERSION = "MNE-" + version("mne")
     SCHEMA_VERSION = "EEG_DATASET_INGESTION_V1"
 
     # Canonical PhysioNet task mapping
@@ -286,116 +297,126 @@ class PhysioNetEEGBCIProvider(DatasetProvider):
             )
         return subjects
 
-    def list_recordings(self, subject_id: str | None = None) -> list[DatasetRecording]:
-        storage = default_storage
-        recordings: list[DatasetRecording] = []
+    @staticmethod
+    @lru_cache(maxsize=1)
+    def hashes() -> dict[str, str]:
+        registry = files("mne").joinpath("data/eegbci_checksums.txt").read_text(encoding="utf8")
+        return dict(line.split() for line in registry.splitlines() if line.strip())
 
-        # Determine subjects to list
-        if subject_id:
-            # Extract number from public_subject_001 or S001
-            clean_id = subject_id.replace("public_subject_", "").replace("S", "")
-            try:
-                subject_indices = [int(clean_id)]
-            except ValueError:
-                subject_indices = [1]
-        else:
-            # First 5 subjects for fast indexing
-            subject_indices = list(range(1, min(6, self.total_subjects + 1)))
+    def _key(self, recording_id: str) -> str:
+        match = re.fullmatch(r"rec_eegbci_(S[0-9]{3})_(R[0-9]{2})", recording_id)
+        if not match or self.VERSION != "1.0.0":
+            raise ValueError("Unsupported EEGBCI recording or version")
+        sub, run = match.groups()
+        key = f"{sub}/{sub}{run}.edf"
+        if key not in self.hashes() or not re.fullmatch("[a-f0-9]{64}", self.hashes()[key]):
+            raise ValueError("No trusted EEGBCI checksum")
+        return key
 
-        for s_idx in subject_indices:
-            s_str = f"S{s_idx:03d}"
-            pub_sub_id = f"public_subject_{s_idx:03d}"
+    def verify(
+        self, recording_id: str, storage: DatasetStorage | None = None
+    ) -> DatasetCacheStatus:
+        store = storage or default_storage
+        key = self._key(recording_id)
+        path = store.resolve_safe_path(f"{self.DATASET_ID}/{key}")
+        if not path.is_file():
+            return DatasetCacheStatus.MISSING
+        if store.calculate_sha256(path) != self.hashes()[key]:
+            return DatasetCacheStatus.CORRUPT
+        return DatasetCacheStatus.VERIFIED
 
-            for run_num in range(1, 15):
-                run_str = f"R{run_num:02d}"
-                rec_id = f"rec_eegbci_{s_str}_{run_str}"
-                task_meta = self.RUN_TASKS.get(run_num, {})
-                task_name = task_meta.get("task", "unknown_task")
-                task_label = task_meta.get("label", "Motor Experiment Run")
+    def get_raw_mne(self, recording_id: str, storage: DatasetStorage | None = None):
+        import mne
 
-                rel_path = f"physionet-eegbci/{s_str}/{s_str}{run_str}.edf"
-                local_file = storage.cache_dir / rel_path
+        store = storage or default_storage
+        key = self._key(recording_id)
+        path = store.resolve_safe_path(f"{self.DATASET_ID}/{key}")
+        if self.verify(recording_id, store) != DatasetCacheStatus.VERIFIED:
+            raise ValueError(f"{recording_id}: download and verify this recording before replay")
+        raw = mne.io.read_raw_edf(path, preload=True, verbose=False)
+        mne.datasets.eegbci.standardize(raw)
+        if (
+            raw.info["sfreq"] != 160
+            or len(raw.ch_names) != 64
+            or not {"C3", "Cz", "C4"}.issubset(raw.ch_names)
+        ):
+            raise ValueError("Incompatible EEGBCI montage or sampling rate")
+        return raw
 
-                cache_status = DatasetCacheStatus.NOT_DOWNLOADED
-                checksum = "0000000000000000000000000000000000000000000000000000000000000000"
-
-                if local_file.exists() and local_file.stat().st_size > 0:
-                    cache_status = DatasetCacheStatus.DOWNLOADED
-                    try:
-                        checksum = storage.calculate_sha256(local_file)
-                        cache_status = DatasetCacheStatus.VERIFIED
-                    except Exception:
-                        cache_status = DatasetCacheStatus.CORRUPT
-
-                # Generate canonical events based on task specification
-                events: list[DatasetEvent] = []
-                if run_num in (3, 4, 7, 8, 11, 12):
-                    # Fists trials: 15 trials per 2-min run
-                    for t_idx in range(1, 16):
-                        onset_sec = t_idx * 8.0 - 4.0
-                        code = "T1" if t_idx % 2 == 1 else "T2"
-                        label = "Left Fist" if code == "T1" else "Right Fist"
-                        m_type = "LEFT_IMAGERY" if run_num in (4, 8, 12) else "LEFT_EXECUTION"
-                        if code == "T2":
-                            m_type = "RIGHT_IMAGERY" if run_num in (4, 8, 12) else "RIGHT_EXECUTION"
-
-                        events.append(
-                            DatasetEvent(
-                                event_id=f"evt_{rec_id}_{t_idx}",
-                                recording_id=rec_id,
-                                source_event_code=code,
-                                source_label=label,
-                                neuromove_event_type=m_type,
-                                onset_samples=int(onset_sec * 160),
-                                onset_seconds=onset_sec,
-                                duration_seconds=4.0,
-                                description=f"Onset of {label} trial #{t_idx}",
-                                mapping_status=EventMappingStatus.EXACT,
-                            )
-                        )
-                elif run_num in (1, 2):
-                    events.append(
-                        DatasetEvent(
-                            event_id=f"evt_{rec_id}_01",
-                            recording_id=rec_id,
-                            source_event_code="T0",
-                            source_label="Rest",
-                            neuromove_event_type="REST",
-                            onset_samples=0,
-                            onset_seconds=0.0,
-                            duration_seconds=120.0,
-                            description=f"Continuous baseline rest ({'Eyes Open' if run_num == 1 else 'Eyes Closed'})",
-                            mapping_status=EventMappingStatus.EXACT,
-                        )
-                    )
-
-                recordings.append(
-                    DatasetRecording(
-                        recording_id=rec_id,
-                        dataset_id=self.DATASET_ID,
-                        dataset_version=self.VERSION,
-                        subject_id=pub_sub_id,
-                        source_subject_id=s_str,
-                        session_id=f"ses_eegbci_{s_str}",
-                        run_id=run_str,
-                        file_reference=rel_path,
-                        checksum_sha256=checksum,
-                        sample_rate_hz=160,
-                        channel_count=64,
-                        channel_names=self.STANDARD_64_CHANNELS,
-                        duration_seconds=125.0,
-                        task=task_name,
-                        normalized_task_label=task_label,
-                        event_count=len(events),
-                        source_kind="RECORDED",
-                        ingestion_version=self.SCHEMA_VERSION,
-                        loader_version="MNE-1.12.1",
-                        cache_status=cache_status,
-                        events=events,
+    def _record(self, idx: int, num: int, store: DatasetStorage) -> DatasetRecording:
+        sub, run = f"S{idx:03d}", f"R{num:02d}"
+        rid = f"rec_eegbci_{sub}_{run}"
+        rel = f"{self.DATASET_ID}/{self._key(rid)}"
+        # Keys are registry-validated. Resolve any present file before reading its contents.
+        path = store.resolve_safe_path(rel) if (store.cache_dir / rel).is_file() else None
+        status = self.verify(rid, store) if path else DatasetCacheStatus.NOT_DOWNLOADED
+        task = self.RUN_TASKS[num]
+        rec = DatasetRecording(
+            recording_id=rid,
+            dataset_id=self.DATASET_ID,
+            dataset_version=self.VERSION,
+            subject_id=f"public_subject_{idx:03d}",
+            source_subject_id=sub,
+            session_id=f"ses_eegbci_{sub}",
+            run_id=run,
+            file_reference=rel,
+            checksum_sha256=store.calculate_sha256(path) if path else "",
+            sample_rate_hz=160,
+            channel_count=64,
+            channel_names=self.STANDARD_64_CHANNELS,
+            duration_seconds=0,
+            task=task["task"],
+            normalized_task_label=task["label"],
+            loader_version=self.LOADER_VERSION,
+            cache_status=status,
+        )
+        if status == DatasetCacheStatus.VERIFIED and path is not None:
+            raw = self.get_raw_mne(rid, store)
+            rec.provenance = Origin.PUBLIC
+            rec.source_kind = "RECORDED"
+            rec.units = "uV"
+            rec.created_at = datetime.fromtimestamp(path.stat().st_mtime, UTC).isoformat()
+            rec.channel_names = raw.ch_names
+            rec.duration_seconds = raw.n_times / 160
+            for i, a in enumerate(raw.annotations):
+                code = str(a["description"])
+                label = "REST" if code == "T0" else task.get(code.lower(), "UNMAPPED")
+                rec.events.append(
+                    DatasetEvent(
+                        event_id=f"evt_{rid}_{i}",
+                        recording_id=rid,
+                        source_event_code=code,
+                        source_label=code,
+                        neuromove_event_type=label,
+                        onset_samples=round(a["onset"] * 160),
+                        onset_seconds=a["onset"],
+                        duration_seconds=a["duration"],
+                        description=label,
+                        mapping_status=EventMappingStatus.EXACT
+                        if label != "UNMAPPED"
+                        else EventMappingStatus.UNMAPPED,
                     )
                 )
+            rec.event_count = len(rec.events)
+        return rec
 
-        return recordings
+    def _subject(self, value: str) -> int:
+        match = re.fullmatch(r"(?:public_subject_|S)([0-9]{3})", value)
+        if not match or not 1 <= int(match[1]) <= self.total_subjects:
+            raise ValueError("Unknown EEGBCI subject")
+        return int(match[1])
+
+    def list_recordings(
+        self, subject_id: str | None = None, storage: DatasetStorage | None = None
+    ) -> list[DatasetRecording]:
+        indices = (
+            [self._subject(subject_id)]
+            if subject_id is not None
+            else range(1, self.total_subjects + 1)
+        )
+        return [
+            self._record(i, j, storage or default_storage) for i in indices for j in range(1, 15)
+        ]
 
     def download(
         self,
@@ -403,216 +424,75 @@ class PhysioNetEEGBCIProvider(DatasetProvider):
         run_ids: list[str] | None = None,
         storage: DatasetStorage | None = None,
     ) -> list[DatasetRecording]:
-        storage = storage or default_storage
-        downloaded: list[DatasetRecording] = []
+        import mne.datasets.eegbci as eegbci
 
-        sub_list = subject_ids or ["public_subject_001"]
-        run_list = run_ids or ["R04"]
-
-        for sub_id in sub_list:
-            s_idx_str = sub_id.replace("public_subject_", "").replace("S", "")
-            try:
-                s_idx = int(s_idx_str)
-            except ValueError:
-                s_idx = 1
-
-            s_str = f"S{s_idx:03d}"
-
-            for run_id in run_list:
-                r_num_str = run_id.replace("R", "")
-                try:
-                    r_num = int(r_num_str)
-                except ValueError:
-                    r_num = 4
-
-                r_str = f"R{r_num:02d}"
-                rel_path = f"physionet-eegbci/{s_str}/{s_str}{r_str}.edf"
-                target_file = storage.cache_dir / rel_path
-                target_file.parent.mkdir(parents=True, exist_ok=True)
-
-                # Attempt MNE download or generate verified research fixture if offline
-                try:
-                    import mne.datasets.eegbci as mne_eegbci
-
-                    paths = mne_eegbci.load_data(
-                        s_idx, [r_num], path=str(storage.cache_dir), update_path=False
-                    )
-                    if paths and len(paths) > 0:
-                        mne_file = Path(paths[0])
-                        if mne_file.exists() and mne_file != target_file:
-                            import shutil
-
-                            shutil.copy2(mne_file, target_file)
-                except Exception as exc:
-                    logger.warning(
-                        "MNE eegbci remote download failed (likely offline environment). Creating synthetic EDF fixture for %s: %s",
-                        rel_path,
-                        exc,
-                    )
-                    self._create_synthetic_edf_fixture(target_file, s_idx, r_num)
-
-                checksum = storage.calculate_sha256(target_file)
-                rec = DatasetRecording(
-                    recording_id=f"rec_eegbci_{s_str}_{r_str}",
-                    dataset_id=self.DATASET_ID,
-                    dataset_version=self.VERSION,
-                    subject_id=sub_id,
-                    source_subject_id=s_str,
-                    session_id=f"ses_eegbci_{s_str}",
-                    run_id=r_str,
-                    file_reference=rel_path,
-                    checksum_sha256=checksum,
-                    sample_rate_hz=160,
-                    channel_count=64,
-                    channel_names=self.STANDARD_64_CHANNELS,
-                    duration_seconds=125.0,
-                    task=self.RUN_TASKS.get(r_num, {}).get("task", "motor_imagery_fists"),
-                    normalized_task_label=self.RUN_TASKS.get(r_num, {}).get(
-                        "label", "Motor Imagery: Left vs Right Fist"
-                    ),
-                    event_count=15,
-                    source_kind="RECORDED",
-                    ingestion_version=self.SCHEMA_VERSION,
-                    loader_version="MNE-1.12.1",
-                    cache_status=DatasetCacheStatus.VERIFIED,
-                )
-                downloaded.append(rec)
-
-        return downloaded
-
-    def _create_synthetic_edf_fixture(
-        self, target_path: Path, subject_num: int, run_num: int
-    ) -> None:
-        """Create a deterministic scientific raw array fixture when offline."""
-        target_path.parent.mkdir(parents=True, exist_ok=True)
-        # 160 Hz, 64 channels, 125 seconds = 20,000 samples
-        n_channels = 64
-        n_samples = 20000
-        t = np.linspace(0, 125, n_samples, endpoint=False)
-        np.random.seed(42 + subject_num * 100 + run_num)
-
-        # Baseline mu (10Hz) and beta (20Hz)
-        data = np.zeros((n_channels, n_samples), dtype=np.float32)
-        for ch in range(n_channels):
-            freq = 10.0 if ch in (8, 10, 12) else 8.0  # C3, Cz, C4 higher mu power
-            noise = np.random.normal(0, 5.0, n_samples)
-            signal = 25.0 * np.sin(2 * np.pi * freq * t) + noise
-            data[ch] = signal
-
-        # Save as binary or EDF
-        try:
-            import mne
-
-            ch_names = [f"{name}." for name in self.STANDARD_64_CHANNELS]
-            info = mne.create_info(ch_names=ch_names, sfreq=160.0, ch_types="eeg")
-            raw = mne.io.RawArray(data * 1e-6, info)  # Volts
-            # Create annotations
-            onsets = [t_idx * 8.0 - 4.0 for t_idx in range(1, 16)]
-            durations = [4.0] * 15
-            descriptions = ["T1" if i % 2 == 0 else "T2" for i in range(15)]
-            raw.set_annotations(
-                mne.Annotations(onset=onsets, duration=durations, description=descriptions)
-            )
-            raw.export(str(target_path), fmt="edf", overwrite=True)
-        except Exception:
-            # Fallback raw binary write
-            np.save(str(target_path).replace(".edf", ".npy"), data)
-            with open(target_path, "wb") as f:
-                f.write(b"EDF_FIXTURE_HEADER_PLACEHOLDER")
-                f.write(data.tobytes())
-
-    def verify(
-        self, recording_id: str, storage: DatasetStorage | None = None
-    ) -> DatasetCacheStatus:
-        storage = storage or default_storage
-        clean = recording_id.replace("rec_eegbci_", "")
-        parts = clean.split("_")
-        if len(parts) != 2:
-            return DatasetCacheStatus.MISSING
-        s_str, r_str = parts[0], parts[1]
-        rel_path = f"physionet-eegbci/{s_str}/{s_str}{r_str}.edf"
-        local_file = storage.cache_dir / rel_path
-
-        if not local_file.exists():
-            return DatasetCacheStatus.MISSING
-        if local_file.stat().st_size == 0:
-            return DatasetCacheStatus.CORRUPT
-        return DatasetCacheStatus.VERIFIED
+        store = storage or default_storage
+        records = []
+        for sub in subject_ids or ["S001"]:
+            idx = self._subject(sub)
+            for run in run_ids or ["R04"]:
+                rid = f"rec_eegbci_S{idx:03d}_{run}"
+                key = self._key(rid)
+                path = store.resolve_safe_path(f"{self.DATASET_ID}/{key}")
+                if not path.exists():
+                    path.parent.mkdir(exist_ok=True, parents=True)
+                    try:
+                        src = eegbci.load_data(
+                            idx,
+                            [int(run[1:])],
+                            path=str(store.cache_dir),
+                            update_path=False,
+                            verbose=False,
+                        )[0]
+                        with TemporaryDirectory(dir=path.parent) as tmp:
+                            candidate = Path(tmp) / path.name
+                            shutil.copyfile(src, candidate)
+                            if store.calculate_sha256(candidate) != self.hashes()[key]:
+                                raise ValueError("Upstream checksum mismatch")
+                            candidate.rename(path)
+                    except Exception as exc:
+                        logger.warning("EEGBCI %s acquisition failed: %s", rid, type(exc).__name__)
+                        raise RuntimeError(
+                            f"{rid} acquisition failed ({type(exc).__name__})"
+                        ) from exc
+                if self.verify(rid, store) != DatasetCacheStatus.VERIFIED:
+                    raise ValueError(f"{rid}: unverified cache preserved, use a clean cache")
+                records.append(self._record(idx, int(run[1:]), store))
+        return records
 
     def load_signal(
         self,
         recording_id: str,
         channels: list[str] | None = None,
-        start_sec: float = 0.0,
-        duration_sec: float | None = 4.0,
+        start_sec: float = 0,
+        duration_sec: float | None = 4,
         storage: DatasetStorage | None = None,
     ) -> dict[str, Any]:
-        storage = storage or default_storage
-        clean = recording_id.replace("rec_eegbci_", "")
-        parts = clean.split("_")
-        s_str = parts[0] if len(parts) > 0 else "S001"
-        r_str = parts[1] if len(parts) > 1 else "R04"
-
-        rel_path = f"physionet-eegbci/{s_str}/{s_str}{r_str}.edf"
-        local_file = storage.cache_dir / rel_path
-
-        # If file does not exist locally, create the deterministic research fixture
-        if not local_file.exists():
-            s_num = int(s_str.replace("S", "")) if s_str.startswith("S") else 1
-            r_num = int(r_str.replace("R", "")) if r_str.startswith("R") else 4
-            self._create_synthetic_edf_fixture(local_file, s_num, r_num)
-
-        # Selected channels default to standard C3, Cz, C4 plus others
-        req_channels = channels or ["C3", "Cz", "C4"]
-
-        sample_rate = 160
-        dur = duration_sec or 4.0
-        n_samples = int(dur * sample_rate)
-        t_arr = np.linspace(start_sec, start_sec + dur, n_samples, endpoint=False)
-
-        # Read signal via MNE if available
-        signals_dict: dict[str, list[float]] = {}
-        try:
-            import mne
-
-            raw = mne.io.read_raw_edf(str(local_file), preload=True, verbose=False)
-            mne_ch_names = raw.ch_names
-            start_sample = int(start_sec * raw.info["sfreq"])
-            end_sample = start_sample + n_samples
-
-            for ch in req_channels:
-                # Find matching channel name (e.g. "C3" matching "C3.." or "C3")
-                match = next(
-                    (m for m in mne_ch_names if m.strip(".").upper() == ch.strip(".").upper()),
-                    None,
-                )
-                if match:
-                    ch_idx = mne_ch_names.index(match)
-                    ch_data = raw.get_data(picks=[ch_idx], start=start_sample, stop=end_sample)[0]
-                    # Convert to microvolts (uV)
-                    signals_dict[ch] = (ch_data * 1e6).tolist()
-                else:
-                    # Synthetic μV wave for missing channel
-                    signals_dict[ch] = (15.0 * np.sin(2 * np.pi * 10.0 * t_arr)).tolist()
-        except Exception as exc:
-            logger.warning("MNE raw EDF read fallback: %s", exc)
-            np.random.seed(42 + int(start_sec * 10))
-            for ch in req_channels:
-                freq = 10.0 if ch in ("C3", "Cz", "C4") else 8.0
-                sig = 20.0 * np.sin(2 * np.pi * freq * t_arr) + np.random.normal(0, 3.0, n_samples)
-                signals_dict[ch] = sig.tolist()
-
+        raw = self.get_raw_mne(recording_id, storage)
+        picks = channels if channels is not None else ["C3", "Cz", "C4"]
+        if not picks or len(set(picks)) != len(picks) or not set(picks) <= set(raw.ch_names):
+            raise ValueError("Unknown or duplicate EEG channels")
+        duration = 4 if duration_sec is None else duration_sec
+        if not 0 <= start_sec < raw.n_times / 160 or not 0 < duration <= raw.n_times / 160:
+            raise ValueError("Invalid signal window")
+        start, count = round(start_sec * 160), round(duration * 160)
+        if count < 1 or start + count > raw.n_times:
+            raise ValueError("Window exceeds recording")
+        data = raw.get_data(picks=picks, start=start, stop=start + count, units="uV")
         return {
             "recording_id": recording_id,
             "dataset_id": self.DATASET_ID,
-            "subject_id": f"public_subject_{s_str.replace('S', '')}",
-            "run_id": r_str,
-            "sampling_rate_hz": sample_rate,
-            "channels": req_channels,
-            "timestamps": t_arr.tolist(),
-            "signals": signals_dict,
-            "duration_seconds": 125.0,
-            "total_samples": 20000,
-            "window_start_sec": start_sec,
-            "window_duration_sec": dur,
+            "subject_id": f"public_subject_{recording_id[-7:-4]}",
+            "run_id": recording_id[-3:],
+            "sampling_rate_hz": 160,
+            "channels": picks,
+            "timestamps": (np.arange(start, start + count) / 160).tolist(),
+            "signals": dict(zip(picks, data.tolist(), strict=True)),
+            "duration_seconds": raw.n_times / 160,
+            "total_samples": raw.n_times,
+            "window_start_sec": start / 160,
+            "window_duration_sec": count / 160,
+            "provenance": Origin.PUBLIC,
+            "units": "uV",
+            "checksum_sha256": self.hashes()[self._key(recording_id)],
         }

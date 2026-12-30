@@ -17,6 +17,7 @@ from ..analysis.models import (
 from ..analysis.service import analysis_service
 from ..config.settings import get_settings
 from ..database.health import get_database_status
+from ..datasets.models import DatasetDownloadRequest
 from ..domain.enums import (
     ComponentStatus,
     RuntimeState,
@@ -187,12 +188,16 @@ def run_scenario_endpoint(scenario_id: str) -> SimulationStatus:
 def post_emergency_stop() -> EmergencyStopResponse:
     """Trigger immediate emergency stop across all local actuators and state machines."""
     from ..safety.service import default_safety_service
+    from .lab import halt_all
 
-    default_safety_state_machine.trigger_emergency_stop(reason="Operator API emergency halt")
-    default_safety_service.assert_emergency_stop(
-        reason="Operator API emergency halt", asserted_by="OPERATOR"
-    )
     simulation_engine.robot_simulator.emergency_stop_triggered = True
+    try:
+        default_safety_state_machine.trigger_emergency_stop(reason="Operator API emergency halt")
+        default_safety_service.assert_emergency_stop(
+            reason="Operator API emergency halt", asserted_by="OPERATOR"
+        )
+    finally:
+        halt_all()
     return EmergencyStopResponse(
         success=True,
         state=RuntimeState.EMERGENCY,
@@ -440,16 +445,17 @@ def get_dataset_recording_signal(
 @api_router.post("/datasets/{dataset_id}/download", tags=["Datasets"])
 def download_dataset_recordings(
     dataset_id: str,
-    payload: dict[str, Any] | None = None,
+    payload: DatasetDownloadRequest | None = None,
 ) -> list[Any]:
     """Trigger explicit download and verification of requested subjects/runs."""
     from neuromove.datasets.service import get_dataset_service
 
-    sub_ids = payload.get("subject_ids") if payload else None
-    run_ids = payload.get("run_ids") if payload else None
-    return get_dataset_service().download_recordings(
-        dataset_id=dataset_id, subject_ids=sub_ids, run_ids=run_ids
-    )
+    sub_ids = payload.subject_ids if payload else None
+    run_ids = payload.run_ids if payload else None
+    try:
+        return get_dataset_service().download_recordings(dataset_id, sub_ids, run_ids)
+    except RuntimeError as exc:
+        raise HTTPException(502, detail=str(exc)) from exc
 
 
 @api_router.post("/datasets/{dataset_id}/verify", tags=["Datasets"])
@@ -532,6 +538,7 @@ def get_preprocessing_result(result_id: str) -> Any:
 @api_router.get("/eeg/preprocessing/results/{result_id}/signal", tags=["Preprocessing"])
 def get_preprocessing_signal(
     result_id: str,
+    original: bool = False,
     channels: str | None = Query(default=None),
     start_sec: float = Query(default=0.0),
     duration_sec: float = Query(default=5.0),
@@ -540,6 +547,7 @@ def get_preprocessing_signal(
     ch_list = [c.strip() for c in channels.split(",")] if channels else None
     try:
         return get_preprocessing_service().get_result_signal(
+            original=original,
             result_id=result_id,
             channels=ch_list,
             start_sec=start_sec,
@@ -1925,9 +1933,14 @@ def assert_safety_emergency_stop(payload: SafetyEmergencyStopBody | None = None)
     from ..safety.service import default_safety_service
 
     body = payload or SafetyEmergencyStopBody()
-    return default_safety_service.assert_emergency_stop(
-        reason=body.reason, asserted_by=body.asserted_by
-    )
+    from .lab import halt_all
+
+    try:
+        return default_safety_service.assert_emergency_stop(
+            reason=body.reason, asserted_by=body.asserted_by
+        )
+    finally:
+        halt_all()
 
 
 @api_router.post("/safety/clear-emergency-stop", tags=["Safety Arbitration"])
@@ -2281,12 +2294,8 @@ def post_transport_commands_validate(payload: dict[str, Any]) -> Any:
 
 @api_router.post("/transport/commands/send", tags=["Command Transport & ESP32 Protocol"])
 def post_transport_commands_send(payload: dict[str, Any]) -> Any:
-    """Validate Phase 17 authorization, construct envelope, transmit frame to adapter."""
-    from ..transport_protocol.models import ExecutionAuthorization
-    from ..transport_protocol.service import default_transport_service
-
-    auth = ExecutionAuthorization.model_validate(payload)
-    return default_transport_service.send_authorized_command(auth)
+    """A client-supplied authorization cannot grant execution."""
+    raise HTTPException(status_code=403, detail="Use the virtual laboratory command boundary")
 
 
 @api_router.post(
@@ -2546,7 +2555,7 @@ def post_hardware_hil_validate(payload: dict[str, Any]) -> Any:
             "valid": is_valid,
             "reason_code": reason_code,
             "message": message,
-            "will_transmit": is_valid,
+            "will_transmit": False,
         }
     except Exception as exc:
         return {
@@ -2559,28 +2568,8 @@ def post_hardware_hil_validate(payload: dict[str, Any]) -> Any:
 
 @api_router.post("/hardware/hil/run", tags=["Hardware-in-the-Loop & ESP32 Adapter"])
 def post_hardware_hil_run(payload: dict[str, Any]) -> Any:
-    """Execute an authorized execution command over the active hardware adapter."""
-    from ..hardware_hil.service import default_hardware_service
-    from ..transport_protocol.models import CommandType, ExecutionAuthorization
-
-    try:
-        cmd_type_str = payload.get("command_type", "EXECUTE_INTENT")
-        intent_class = payload.get("intent_class", "MOVE_FORWARD")
-        subject_id = payload.get("subject_id", "sub-01")
-        auth_data = payload.get("authorization", {})
-
-        auth = ExecutionAuthorization(**auth_data)
-        cmd_type = CommandType(cmd_type_str)
-
-        result = default_hardware_service.send_command(
-            command_type=cmd_type,
-            intent_class=intent_class,
-            authorization=auth,
-            subject_id=subject_id,
-        )
-        return result
-    except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    """A client-supplied authorization cannot grant execution."""
+    raise HTTPException(status_code=403, detail="Use the virtual laboratory command boundary")
 
 
 @api_router.post("/hardware/hil/reconnect", tags=["Hardware-in-the-Loop & ESP32 Adapter"])

@@ -1,0 +1,37 @@
+{"command":".venv/Scripts/python -m pytest -q services/core/tests/test_eeg_acquisition.py services/core/tests/test_dataset_ingestion.py services/core/tests/test_multimodal_sensors.py services/core/tests/test_preprocessing_pipeline.py --tb=short","exit":1,"seconds":51.59,"passed":191,"failed":3,"skipped":0}
+{"command":".venv/Scripts/python -m pytest services/core/tests tests/unit -q --tb=short","exit":1,"seconds":235.59,"passed":635,"failed":18,"skipped":0}
+{"command":".venv/Scripts/python -m pytest services/core/tests/test_research_analytics.py services/core/tests/test_multimodal_sensors.py -q --tb=short","exit":1,"seconds":47.87,"passed":143,"failed":2,"skipped":0}
+{"command":"pnpm typecheck","exit":0,"seconds":96.28}
+{"command":"pnpm lint","exit":0,"seconds":65.84}
+{"command":".venv/Scripts/ruff check .","exit":1,"seconds":4.17}
+{"command":".venv/Scripts/ruff format --check .","exit":0,"seconds":3.6}
+{"command":"pnpm test","exit":1,"seconds":283.17,"passed":199,"failed":2,"skipped":0}
+{"command":"uvx mypy --python-executable .venv/Scripts/python.exe --follow-imports=silent --ignore-missing-imports --explicit-package-bases services/core/neuromove/foundation services/core/neuromove/simulation/lab.py services/core/neuromove/simulation/world.py services/core/neuromove/api/lab.py services/core/neuromove/safety/virtual.py","exit":1,"seconds":179.21}
+{"command":".venv/Scripts/ruff check .","exit":0,"seconds":0.17}
+{"command":".venv/Scripts/ruff format --check .","exit":0,"seconds":0.12}
+{"command":"uvx mypy --python-executable .venv/Scripts/python.exe --follow-imports=silent --ignore-missing-imports --explicit-package-bases services/core/neuromove/foundation services/core/neuromove/simulation/lab.py services/core/neuromove/simulation/world.py services/core/neuromove/api/lab.py services/core/neuromove/safety/virtual.py","exit":0,"seconds":5.29}
+{"command":"pnpm build","exit":0,"seconds":109.31}
+{"command":".venv/Scripts/python -m pytest services/core/tests tests/unit -q --tb=short","exit":0,"seconds":247.58,"passed":692,"failed":0,"skipped":0}
+{"command":"uvx mypy --python-executable .venv/Scripts/python.exe --follow-imports=silent --ignore-missing-imports --explicit-package-bases services/core/neuromove/foundation services/core/neuromove/simulation/lab.py services/core/neuromove/simulation/world.py services/core/neuromove/api/lab.py services/core/neuromove/safety/virtual.py --check-untyped-defs","exit":1,"seconds":43.43}
+{"command":"uvx mypy --python-executable .venv/Scripts/python.exe --follow-imports=silent --ignore-missing-imports --explicit-package-bases services/core/neuromove/foundation services/core/neuromove/simulation/lab.py services/core/neuromove/simulation/world.py services/core/neuromove/api/lab.py services/core/neuromove/safety/virtual.py --check-untyped-defs","exit":0,"seconds":2.98}
+{"command":"pnpm --filter @neuromove/web exec vitest run --maxWorkers=2 --minWorkers=1","exit":0,"seconds":125.15,"passed":201,"failed":0,"skipped":0}
+{"command":".venv/Scripts/ruff check .","exit":0,"seconds":0.21}
+{"command":".venv/Scripts/ruff format --check .","exit":0,"seconds":0.18}
+{"command":"uvx mypy --python-executable .venv/Scripts/python.exe --follow-imports=silent --ignore-missing-imports --explicit-package-bases services/core/neuromove/foundation services/core/neuromove/simulation/lab.py services/core/neuromove/simulation/world.py services/core/neuromove/api/lab.py services/core/neuromove/safety/virtual.py --check-untyped-defs","exit":0,"seconds":3.86}
+{"command":"pnpm build","exit":0,"seconds":87.46}
+{"command":"pnpm typecheck","exit":0,"seconds":16.47}
+{"command":"pnpm lint","exit":0,"seconds":18.63}
+{"command":".venv/Scripts/python -m pytest services/core/tests tests/unit -q --tb=short","exit":0,"seconds":80.45,"passed":695,"failed":0,"skipped":0}
+{"command":"pnpm --filter @neuromove/web exec vitest run tests/DatasetWorkspace.test.tsx","exit":0,"seconds":14.42,"passed":3,"failed":0,"skipped":0}
+{"command":".venv/Scripts/ruff check .","exit":0,"seconds":0.28}
+{"command":".venv/Scripts/ruff format --check .","exit":0,"seconds":0.21}
+{"command":"pnpm build","exit":0,"seconds":94.76}
+{"command":".venv/Scripts/python -m pytest services/core/tests tests/unit -q --tb=short","exit":0,"seconds":76.36,"passed":696,"failed":0,"skipped":0}
+{"command":"pnpm typecheck","exit":0,"seconds":16.27}
+{"command":"pnpm lint","exit":0,"seconds":19.55}
+{"command":"pnpm --filter @neuromove/web exec vitest run --minWorkers=1 --maxWorkers=2","exit":0,"seconds":132.18,"passed":201,"failed":0,"skipped":0}
+{"command":"pnpm install --frozen-lockfile --prefer-offline","exit":0,"seconds":12.44}
+{"command":"pnpm build","exit":0,"seconds":109.8}
+{"command":"pnpm typecheck","exit":0,"seconds":32.7}
+{"command":"pnpm lint","exit":0,"seconds":19.03}
+{"command":"pnpm --filter @neuromove/web exec vitest run --minWorkers=1 --maxWorkers=2","exit":0,"seconds":132.37,"passed":201,"failed":0,"skipped":0}

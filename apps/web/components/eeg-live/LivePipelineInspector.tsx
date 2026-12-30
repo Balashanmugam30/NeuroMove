@@ -25,20 +25,20 @@ export const LivePipelineInspector: React.FC<LivePipelineInspectorProps> = ({
   isLoading = false,
 }) => {
   const predictedClass = inferenceSummary?.predicted_class ?? "IDLE";
-  const confidence = inferenceSummary?.calibrated_confidence ?? 0;
+  const confidence = inferenceSummary?.calibrated_confidence;
   const safetyDecision = inferenceSummary?.safety_decision ?? "UNSPECIFIED";
   const transportStatus = inferenceSummary?.transport_status ?? "IDLE";
   const willTransmit = inferenceSummary?.will_transmit ?? false;
   const lineageHash = inferenceSummary?.lineage_hash ?? "N/A";
-  const latency = (inferenceSummary as any)?.latency_breakdown_ms ?? {};
+
 
   const stages = [
-    { name: "1. EEG Acq", icon: Layers, status: "Active", sub: "8-Ch @ 250Hz" },
-    { name: "2. DSP Filter", icon: Sliders, status: "Nominal", sub: "8-30Hz Bandpass" },
-    { name: "3. Epoching", icon: Layers, status: "Nominal", sub: "1000ms Window" },
-    { name: "4. CSP / Features", icon: BrainCircuit, status: "Nominal", sub: "Mu/Beta ERD" },
-    { name: "5. Model Lab", icon: BrainCircuit, status: predictedClass, sub: `${(confidence * 100).toFixed(0)}% Conf` },
-    { name: "6. Confidence", icon: Gauge, status: confidence >= 0.7 ? "Passed" : "Low", sub: "Temporal Gated" },
+    { name: "1. EEG Acq", icon: Layers, status: "Synthetic", sub: "8-Ch @ 250Hz" },
+    { name: "2. DSP Filter", icon: Sliders, status: "Not run", sub: "8-30Hz Bandpass" },
+    { name: "3. Epoching", icon: Layers, status: "Not run", sub: "1000ms Window" },
+    { name: "4. CSP / Features", icon: BrainCircuit, status: "Not run", sub: "Mu/Beta ERD" },
+    { name: "5. Model Lab", icon: BrainCircuit, status: predictedClass, sub: confidence == null ? "No model" : Math.round(confidence*100)+"%" },
+    { name: "6. Confidence", icon: Gauge, status: confidence == null ? "Unavailable" : confidence >= 0.7 ? "Passed" : "Low", sub: "Temporal Gated" },
     {
       name: "7. Safety Auth",
       icon: ShieldCheck,
@@ -63,47 +63,14 @@ export const LivePipelineInspector: React.FC<LivePipelineInspectorProps> = ({
             End-to-End Live Neurophysiology Pipeline Lineage
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Realtime sample-to-actuation arbitration path across Phases 09 through 21
+            Signal quality inspection only. No movement is transmitted.
           </p>
         </div>
 
-        {/* Intent Stimulation Buttons */}
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            onClick={() => onRunInference("MOVE_FORWARD")}
-            disabled={isLoading}
-            className="px-2.5 py-1 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md transition-colors flex items-center gap-1"
-          >
-            <Play className="w-3 h-3" />
-            Trigger Forward
-          </button>
-          <button
-            onClick={() => onRunInference("TURN_LEFT")}
-            disabled={isLoading}
-            className="px-2.5 py-1 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md transition-colors flex items-center gap-1"
-          >
-            <Play className="w-3 h-3" />
-            Trigger Left
-          </button>
-          <button
-            onClick={() => onRunInference("TURN_RIGHT")}
-            disabled={isLoading}
-            className="px-2.5 py-1 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-md transition-colors flex items-center gap-1"
-          >
-            <Play className="w-3 h-3" />
-            Trigger Right
-          </button>
-          <button
-            onClick={() => onRunInference("STOP")}
-            disabled={isLoading}
-            className="px-2.5 py-1 text-xs font-medium text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-md transition-colors flex items-center gap-1"
-          >
-            <Play className="w-3 h-3" />
-            Trigger Stop
-          </button>
-        </div>
+        <button type="button" disabled={isLoading} className="text-sm font-semibold text-blue-800 border rounded-lg p-2" onClick={()=>onRunInference()}>
+          <Play className="inline w-4 h-4" /> Check window
+        </button>
       </div>
-
       {/* Pipeline Stage Cards Flow */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 relative">
         {stages.map((stg) => {
@@ -147,24 +114,7 @@ export const LivePipelineInspector: React.FC<LivePipelineInspectorProps> = ({
             <span className="text-teal-400 truncate">{lineageHash}</span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1 text-[11px]">
-            <div>
-              <span className="text-slate-500">DSP Filter: </span>
-              <span className="text-white">{latency.dsp?.toFixed(1) || "1.2"} ms</span>
-            </div>
-            <div>
-              <span className="text-slate-500">Feature Extraction: </span>
-              <span className="text-white">{latency.features?.toFixed(1) || "1.8"} ms</span>
-            </div>
-            <div>
-              <span className="text-slate-500">ML Inference: </span>
-              <span className="text-white">{latency.inference?.toFixed(1) || "2.1"} ms</span>
-            </div>
-            <div>
-              <span className="text-slate-500">Safety & HIL Dispatch: </span>
-              <span className="text-emerald-400">{latency.hil?.toFixed(1) || "2.5"} ms</span>
-            </div>
-          </div>
+          <p>{inferenceSummary.reason} · {inferenceSummary.processing_ms == null ? "Timing unavailable" : inferenceSummary.processing_ms.toFixed(2)+" ms software processing"}</p>
         </div>
       )}
     </div>

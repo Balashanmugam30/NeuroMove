@@ -7,6 +7,7 @@ import { useRealtimeStream } from "@/lib/realtime/useRealtimeStream";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { MetricCard } from "@/components/ui/MetricCard";
 import { SectionCard } from "@/components/ui/SectionCard";
+import { VirtualControls } from "@/components/simulation/VirtualControls";
 import { DigitalTwin } from "@/components/simulation/DigitalTwin";
 import { Notice } from "@/components/ui/Notice";
 import { fetchRobotState } from "@/lib/api-client";
@@ -58,11 +59,12 @@ export default function RobotMobilityPage() {
       <PageHeader
         category="Control Station"
         title="Robot Mobility Platform & ESP32 Telemetry"
-        description="Differential drive motor actuation translation, serial packet verification, and real-time odometry stream."
+        description="The virtual drive has its own session. The separate demonstration stream below shows simulated ESP32 telemetry."
         mode={operatingMode}
       />
 
-      {/* Primary Metrics Grid */}
+      <VirtualControls />
+      <h2 className="font-semibold">Demonstration telemetry</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           title="Connection State"

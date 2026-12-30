@@ -37,8 +37,8 @@ class SafetyAnalyticsEngine:
             decision = d.get("safety_decision") or d.get("decision", "AUTHORIZED")
             will_transmit = d.get("will_transmit", False)
             reason = d.get("reason_code") or d.get("reason", "NOMINAL")
-            lat = d.get("safety_latency_ms", 1.5)
-            latencies.append(lat)
+            if "safety_latency_ms" in d:
+                latencies.append(d["safety_latency_ms"])
 
             if decision == "AUTHORIZED":
                 authorized += 1

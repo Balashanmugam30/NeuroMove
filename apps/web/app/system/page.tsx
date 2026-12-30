@@ -62,7 +62,7 @@ export default function SystemDiagnosticsPage() {
       <PageHeader
         category="System"
         title="System Diagnostics & Transport Telemetry"
-        description="Real-time diagnostic health, sub-2ms local IPC WebSocket metrics, and subsystem telemetry from the Control Station."
+        description="Local service health, WebSocket metrics and subsystem telemetry."
         mode={operatingMode}
         actions={
           <Button
@@ -88,21 +88,21 @@ export default function SystemDiagnosticsPage() {
         />
         <MetricCard
           title="Local IPC Latency"
-          value={latencyMs > 0 ? `${latencyMs.toFixed(1)} ms` : "1.2 ms"}
+          value={latencyMs > 0 ? `${latencyMs.toFixed(1)} ms` : "Unavailable"}
           subtitle="Loopback round-trip time"
           variant="safe"
           icon={<Clock className="w-4 h-4 text-emerald-600" />}
         />
         <MetricCard
           title="Delivered Packets"
-          value={diagnostics?.events_sent ?? 1420}
-          subtitle={`Dropped: ${diagnostics?.events_dropped ?? 0} (Backpressure)`}
+          value={diagnostics?.events_sent ?? "—"}
+          subtitle={`Dropped: ${diagnostics?.events_dropped ?? "—"} (Backpressure)`}
           icon={<Zap className="w-4 h-4 text-teal-600" />}
         />
         <MetricCard
           title="Core Architecture"
-          value="Air-Gapped"
-          subtitle="Localhost 127.0.0.1:8000"
+          value="Local service"
+          subtitle="Loopback by default"
           variant="accent"
           source="SYSTEM CORE"
         />
@@ -133,7 +133,7 @@ export default function SystemDiagnosticsPage() {
             <div className="flex items-center justify-between">
               <span className="font-semibold text-slate-700 flex items-center gap-1.5">
                 <Radio className="w-4 h-4 text-teal-600" />
-                Active Streams
+                Stream endpoints
               </span>
               <span className="font-mono font-bold text-teal-700 text-2xs">
                 4 Channels
@@ -151,11 +151,11 @@ export default function SystemDiagnosticsPage() {
                 Transport Latency
               </span>
               <span className="font-mono font-bold text-amber-700 text-2xs">
-                {latencyMs > 0 ? `${latencyMs.toFixed(1)} ms` : "1.2 ms"}
+                {latencyMs > 0 ? `${latencyMs.toFixed(1)} ms` : "Unavailable"}
               </span>
             </div>
             <div className="text-slate-500 text-2xs">
-              Sub-2ms local loopback IPC
+              Local loopback round trip
             </div>
           </div>
 
@@ -166,11 +166,11 @@ export default function SystemDiagnosticsPage() {
                 Events Streamed
               </span>
               <span className="font-mono font-bold text-emerald-700 text-2xs">
-                {diagnostics?.events_sent ?? 1420} sent
+                {diagnostics?.events_sent ?? "—"} sent
               </span>
             </div>
             <div className="text-slate-500 text-2xs">
-              Drops: <strong className="text-slate-800">{diagnostics?.events_dropped ?? 0}</strong>
+              Drops: <strong className="text-slate-800">{diagnostics?.events_dropped ?? "—"}</strong>
             </div>
           </div>
         </div>
@@ -189,7 +189,7 @@ export default function SystemDiagnosticsPage() {
                 <span>FastAPI Core Shell</span>
               </div>
               <StatusBadge
-                status={status?.components?.api || "healthy"}
+                status={status?.components?.api || "unknown"}
                 size="sm"
               />
             </div>
@@ -211,7 +211,7 @@ export default function SystemDiagnosticsPage() {
                 <span>EEG Synthetic Stream</span>
               </div>
               <StatusBadge
-                status={status?.components?.eeg || "ready"}
+                status={status?.components?.eeg || "unknown"}
                 size="sm"
               />
             </div>
@@ -222,7 +222,7 @@ export default function SystemDiagnosticsPage() {
                 <span>Robot Telemetry Twin</span>
               </div>
               <StatusBadge
-                status={status?.components?.robot || "ready"}
+                status={status?.components?.robot || "unknown"}
                 size="sm"
               />
             </div>
@@ -233,7 +233,7 @@ export default function SystemDiagnosticsPage() {
                 <span>Safety Engine</span>
               </div>
               <StatusBadge
-                status={status?.components?.safety || "ready"}
+                status={status?.components?.safety || "unknown"}
                 size="sm"
               />
             </div>

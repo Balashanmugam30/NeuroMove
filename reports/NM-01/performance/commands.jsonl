@@ -1,0 +1,4 @@
+{"command":"node browser.cjs performance","exit":0,"seconds":64.5}
+{"command":"pnpm --filter @neuromove/web exec playwright test --reporter=line --workers=1","exit":0,"seconds":10.91,"passed":1,"failed":0,"skipped":0}
+{"command":"node diagnostics/node_modules/lighthouse/cli/index.js http://127.0.0.1:3101/overview --quiet --chrome-flags=--headless --output=json --output-path=./performance-lh.json","exit":0,"seconds":14.66}
+{"command":"node diagnostics/node_modules/lighthouse/cli/index.js http://127.0.0.1:3101/overview --quiet --chrome-flags=--headless --preset=desktop --output=json --output-path=./performance-desktop.json","exit":0,"seconds":16.9}

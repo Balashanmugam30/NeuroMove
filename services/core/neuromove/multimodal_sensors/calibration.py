@@ -64,14 +64,14 @@ class MultimodalCalibrationManager:
             modality=modality,
             timestamp=datetime.now(UTC).isoformat(),
             parameters=params,
-            quality_metrics={"calibration_fit_r2": 0.98},
+            quality_metrics={},
             manifest_hash=manifest_hash,
-            is_calibrated=True,
-            is_ready=True,
+            is_calibrated=False,
+            is_ready=False,
         )
         self._calibrations[sensor_id] = snapshot
         return snapshot
 
     def check_all_ready(self, required_sensors: list[str]) -> bool:
         """Check if all required sensors are calibrated and ready."""
-        return all(self.is_calibrated(s) for s in required_sensors)
+        return bool(required_sensors) and all(self.is_calibrated(s) for s in required_sensors)

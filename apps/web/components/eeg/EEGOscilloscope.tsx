@@ -21,8 +21,8 @@ interface EEGOscilloscopeProps {
   signalQuality?: SignalQualityMetrics | null;
   isRunning?: boolean;
   ringBuffer?: EEGRingBuffer | null;
-  packetRate?: number;
-  latencyMs?: number;
+  packetRate?: number|null;
+  latencyMs?: number|null;
   className?: string;
 }
 
@@ -35,7 +35,7 @@ export function EEGOscilloscope({
   isRunning = true,
   ringBuffer,
   packetRate = 25,
-  latencyMs = 1.2,
+  latencyMs = null,
   className,
 }: EEGOscilloscopeProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -58,7 +58,7 @@ export function EEGOscilloscope({
     if (!ctx) return;
 
     let animationId: number;
-    let fallbackPhase = 0;
+
 
     const render = () => {
       const width = canvas.width;
@@ -107,10 +107,6 @@ export function EEGOscilloscope({
       }
 
       // Draw traces
-      if (!isPaused && isRunning) {
-        fallbackPhase += 0.05;
-      }
-
       visibleChannels.forEach((ch, idx) => {
         const centerY = channelHeight * idx + channelHeight / 2;
         const color = CHANNEL_COLOR_MAP[ch] || "#2563EB";
@@ -136,23 +132,6 @@ export function EEGOscilloscope({
               ctx.lineTo(x, y);
             }
           });
-        } else {
-          // Synthetic fallback waveform preview when waiting for socket packets
-          const totalPoints = 200;
-          for (let p = 0; p < totalPoints; p++) {
-            const t = p * (timeWindowSec / totalPoints) + fallbackPhase;
-            const x = (p / (totalPoints - 1)) * width;
-            const muAmp = activeIntent === "RIGHT" && ch === "C3" ? 6 : 18;
-            const muVal = muAmp * Math.sin(2 * Math.PI * 10.0 * t);
-            const betaVal = 6 * Math.sin(2 * Math.PI * 20.0 * t);
-            const y = centerY - (muVal + betaVal) * (channelHeight * 0.012);
-
-            if (p === 0) {
-              ctx.moveTo(x, y);
-            } else {
-              ctx.lineTo(x, y);
-            }
-          }
         }
         ctx.stroke();
 
@@ -361,7 +340,7 @@ export function EEGOscilloscope({
         </div>
         <div>
           <span className="text-slate-400">Packet Rate: </span>
-          <span className="font-semibold text-teal-700">{packetRate} pkts/s</span>
+          <span className="font-semibold text-teal-700">{packetRate == null ? "Replay" : packetRate+" pkts/s"}</span>
         </div>
         <div>
           <span className="text-slate-400">Window: </span>
@@ -369,7 +348,7 @@ export function EEGOscilloscope({
         </div>
         <div className="text-right">
           <span className="text-slate-400">Transport: </span>
-          <span className="font-semibold text-emerald-700">{latencyMs} ms IPC</span>
+          <span className="font-semibold text-emerald-700">{latencyMs == null ? "No IPC timing" : latencyMs+" ms IPC"}</span>
         </div>
       </div>
     </div>

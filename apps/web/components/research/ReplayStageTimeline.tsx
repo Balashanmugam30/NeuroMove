@@ -84,7 +84,7 @@ export function ReplayStageTimeline({
                   <div className="space-y-0.5 text-3xs text-slate-500 font-mono w-full">
                     <div className="flex justify-between">
                       <span>Lat:</span>
-                      <span className="text-slate-800 font-semibold">{stageRes.latency_ms.toFixed(1)}ms</span>
+                      <span className="text-slate-800 font-semibold">{stageRes.latency_ms == null ? "Unavailable" : stageRes.latency_ms.toFixed(1)+"ms"}</span>
                     </div>
                     <div className="flex justify-between">
                       <span>Out/In:</span>

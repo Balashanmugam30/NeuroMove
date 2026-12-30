@@ -133,7 +133,8 @@ class ResearchGoldenScenarios:
         passed = (
             comp.baseline_experiment_id == res_lda.experiment_id
             and comp.candidate_experiment_id == res_svm.experiment_id
-            and comp.sample_size == 20
+            and comp.sample_size == 0
+            and comp.p_value is None
         )
 
         return {
@@ -165,7 +166,7 @@ class ResearchGoldenScenarios:
             comparison_type="GENERIC_VS_PERSONALIZED",
         )
 
-        passed = comp.is_statistically_significant is not None
+        passed = comp.p_value is None and not comp.metric_deltas
 
         return {
             "scenario": "SCENARIO_E",
@@ -234,9 +235,9 @@ class ResearchGoldenScenarios:
         res = self.service.run_experiment(exp.experiment_id, trial_count=30)
 
         passed = (
-            res.confidence_analytics is not None
-            and res.confidence_analytics.mean_confidence > 0.0
-            and len(res.confidence_analytics.distribution_bins) > 0
+            res.confidence_analytics is None
+            and res.metrics is not None
+            and res.metrics.rejection_rate == 1
         )
 
         return {
@@ -279,7 +280,7 @@ class ResearchGoldenScenarios:
         self.service.seal_experiment(exp.experiment_id)
         res = self.service.run_experiment(exp.experiment_id, trial_count=20)
 
-        passed = res.hil_analytics is not None and res.hil_analytics.ack_count >= 0
+        passed = res.hil_analytics is not None and res.hil_analytics.ack_count == 0
 
         return {
             "scenario": "SCENARIO_J",

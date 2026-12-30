@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -80,12 +80,13 @@ class PipelineStage(StrEnum):
 
 
 class ExperimentManifest(BaseModel):
+    provenance: str = "UNKNOWN_OR_UNVERIFIED"
     model_config = ConfigDict(extra="ignore")
 
     manifest_id: str
     experiment_id: str
     app_version: str = "0.1.0"
-    git_commit: str = "63c8584"
+    git_commit: str = "unknown"
     source_session_ids: list[str] = Field(default_factory=list)
     source_checksums: dict[str, str] = Field(default_factory=dict)
     channel_names: list[str] = Field(
@@ -152,7 +153,7 @@ class StageResult(BaseModel):
     input_count: int = 0
     output_count: int = 0
     rejected_count: int = 0
-    latency_ms: float = 0.0
+    latency_ms: float | None = None
     configuration_hash: str = ""
     stage_checksum: str = ""
     warnings: list[str] = Field(default_factory=list)
@@ -288,6 +289,8 @@ class SignalQualityAnalytics(BaseModel):
 
 
 class AblationRun(BaseModel):
+    provenance: Literal["SYNTHETIC_TEST_DATA"] = "SYNTHETIC_TEST_DATA"
+    measured: Literal[False] = False
     model_config = ConfigDict(extra="ignore")
 
     ablation_id: str
@@ -305,6 +308,8 @@ class AblationRun(BaseModel):
 
 
 class RobustnessRun(BaseModel):
+    provenance: Literal["SYNTHETIC_TEST_DATA"] = "SYNTHETIC_TEST_DATA"
+    measured: Literal[False] = False
     model_config = ConfigDict(extra="ignore")
 
     robustness_id: str
@@ -418,6 +423,7 @@ class ResearchDataset(BaseModel):
 
 
 class ResearchExperiment(BaseModel):
+    provenance: str = "UNKNOWN_OR_UNVERIFIED"
     model_config = ConfigDict(extra="ignore")
 
     experiment_id: str

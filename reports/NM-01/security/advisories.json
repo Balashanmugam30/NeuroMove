@@ -1,0 +1,770 @@
+{
+  "pnpm_before": [
+    {
+      "module_name": "postcss",
+      "severity": "moderate",
+      "vulnerable_versions": "<8.5.10",
+      "patched_versions": ">=8.5.10",
+      "url": "https://github.com/advisories/GHSA-qx2v-qp2m-jg93",
+      "title": "PostCSS has XSS via Unescaped </style> in its CSS Stringify Output"
+    },
+    {
+      "module_name": "postcss",
+      "severity": "high",
+      "vulnerable_versions": "<=8.5.11",
+      "patched_versions": ">=8.5.12",
+      "url": "https://github.com/advisories/GHSA-6g55-p6wh-862q",
+      "title": "PostCSS: Arbitrary file read and information disclosure via attacker-controlled sourceMappingURL in CSS comments"
+    },
+    {
+      "module_name": "postcss",
+      "severity": "moderate",
+      "vulnerable_versions": "<=8.5.22",
+      "patched_versions": ">=8.5.23",
+      "url": "https://github.com/advisories/GHSA-fxqj-rqcc-2cmp",
+      "title": "PostCSS: incomplete fix of GHSA-6g55-p6wh-862q \u2014 attacker-controlled sourceMappingURL reads arbitrary .map files when `from` is unset"
+    },
+    {
+      "module_name": "postcss",
+      "severity": "high",
+      "vulnerable_versions": "<=8.5.17",
+      "patched_versions": ">=8.5.18",
+      "url": "https://github.com/advisories/GHSA-r28c-9q8g-f849",
+      "title": "PostCSS: Path Traversal in Previous Source Map Auto-Loading (sourceMappingURL) leads to Arbitrary .map File Disclosure"
+    },
+    {
+      "module_name": "vitest",
+      "severity": "moderate",
+      "vulnerable_versions": ">=2.1.0 <4.1.11",
+      "patched_versions": ">=4.1.11",
+      "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9",
+      "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock"
+    },
+    {
+      "module_name": "@vitest/mocker",
+      "severity": "moderate",
+      "vulnerable_versions": ">=2.1.0 <4.1.11",
+      "patched_versions": ">=4.1.11",
+      "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9",
+      "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock"
+    },
+    {
+      "module_name": "brace-expansion",
+      "severity": "moderate",
+      "vulnerable_versions": "<1.1.21",
+      "patched_versions": ">=1.1.21",
+      "url": "https://github.com/advisories/GHSA-q2hr-2g5m-vwhr",
+      "title": "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service"
+    },
+    {
+      "module_name": "brace-expansion",
+      "severity": "moderate",
+      "vulnerable_versions": ">=4.0.0 <5.0.12",
+      "patched_versions": ">=5.0.12",
+      "url": "https://github.com/advisories/GHSA-q2hr-2g5m-vwhr",
+      "title": "brace-expansion: Quadratic-time expansion of the `{a},b}` rewrite causes CPU denial of service"
+    },
+    {
+      "module_name": "brace-expansion",
+      "severity": "high",
+      "vulnerable_versions": "<1.1.20",
+      "patched_versions": ">=1.1.20",
+      "url": "https://github.com/advisories/GHSA-qhr7-859c-m2p7",
+      "title": "brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion"
+    },
+    {
+      "module_name": "brace-expansion",
+      "severity": "high",
+      "vulnerable_versions": ">=4.0.0 <5.0.11",
+      "patched_versions": ">=5.0.11",
+      "url": "https://github.com/advisories/GHSA-qhr7-859c-m2p7",
+      "title": "brace-expansion: DoS via uncontrolled recursion on nested brace groups causing stack exhaustion"
+    },
+    {
+      "module_name": "brace-expansion",
+      "severity": "high",
+      "vulnerable_versions": "<1.1.19",
+      "patched_versions": ">=1.1.19",
+      "url": "https://github.com/advisories/GHSA-6j4f-fj2g-mc7p",
+      "title": "brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion"
+    },
+    {
+      "module_name": "brace-expansion",
+      "severity": "high",
+      "vulnerable_versions": ">=4.0.0 <5.0.10",
+      "patched_versions": ">=5.0.10",
+      "url": "https://github.com/advisories/GHSA-6j4f-fj2g-mc7p",
+      "title": "brace-expansion: DoS via uncontrolled recursion in parseCommaParts causing stack exhaustion"
+    },
+    {
+      "module_name": "source-map-js",
+      "severity": "high",
+      "vulnerable_versions": ">=1.0.0 <1.2.2",
+      "patched_versions": ">=1.2.2",
+      "url": "https://github.com/advisories/GHSA-68fv-2mgg-jv7q",
+      "title": "source-map-js allows event-loop denial of service through indexed source-map section offsets"
+    },
+    {
+      "module_name": "tinypool",
+      "severity": "critical",
+      "vulnerable_versions": "<=2.1.0",
+      "patched_versions": ">=2.1.1",
+      "url": "https://github.com/advisories/GHSA-5gmw-xhrv-c9v3",
+      "title": "Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution"
+    },
+    {
+      "module_name": "tinypool",
+      "severity": "critical",
+      "vulnerable_versions": "<2.1.2",
+      "patched_versions": ">=2.1.2",
+      "url": "https://github.com/advisories/GHSA-85c8-ppgw-ccpr",
+      "title": "Tinypool: Prototype Pollution Gadget to RCE in run() options"
+    },
+    {
+      "module_name": "sharp",
+      "severity": "high",
+      "vulnerable_versions": "<0.35.5",
+      "patched_versions": ">=0.35.5",
+      "url": "https://github.com/advisories/GHSA-wq5f-xc86-pv6w",
+      "title": "sharp : Vulnerability in librsvg dependency CVE-2026-96889"
+    },
+    {
+      "module_name": "next",
+      "severity": "moderate",
+      "vulnerable_versions": ">=15.0.0 <15.5.27",
+      "patched_versions": ">=15.5.27",
+      "url": "https://github.com/advisories/GHSA-4jqv-mc3x-m676",
+      "title": "Next.js has cache poisoning of SSG and ISR pages in self-hosted applications"
+    },
+    {
+      "module_name": "next",
+      "severity": "moderate",
+      "vulnerable_versions": ">=15.0.0 <15.5.27",
+      "patched_versions": ">=15.5.27",
+      "url": "https://github.com/advisories/GHSA-mcj8-r9mp-w47p",
+      "title": "Next.js has cache poisoning in SSG/ISR rendering that leads to cross-user content substitution and persistent denial of service"
+    },
+    {
+      "module_name": "vite",
+      "severity": "moderate",
+      "vulnerable_versions": ">=7.0.0 <=7.3.6",
+      "patched_versions": ">=7.3.7",
+      "url": "https://github.com/advisories/GHSA-698v-4r3x-3vcv",
+      "title": "launch-editor: escapeCmdArgs() omits % escaping on Windows"
+    },
+    {
+      "module_name": "vite",
+      "severity": "moderate",
+      "vulnerable_versions": ">=7.0.0 <=7.3.6",
+      "patched_versions": ">=7.3.7",
+      "url": "https://github.com/advisories/GHSA-r825-w8mm-5pxw",
+      "title": "launch-editor: Editor CLI flag misinterpretation causing arbitrary command execution for some editors"
+    },
+    {
+      "module_name": "vite",
+      "severity": "high",
+      "vulnerable_versions": ">=7.0.0 <=7.3.6",
+      "patched_versions": ">=7.3.7",
+      "url": "https://github.com/advisories/GHSA-587h-7wmj-h5pm",
+      "title": "launch-editor: `fs.existsSync()` existence check can be bypassed on Windows"
+    },
+    {
+      "module_name": "vite",
+      "severity": "low",
+      "vulnerable_versions": ">=7.0.0 <=7.3.6",
+      "patched_versions": ">=7.3.7",
+      "url": "https://github.com/advisories/GHSA-9jrq-w75r-8gcw",
+      "title": "Vite: Cross origin script execution through Vite custom middleware"
+    },
+    {
+      "module_name": "vite",
+      "severity": "moderate",
+      "vulnerable_versions": ">=7.0.0 <=7.3.6",
+      "patched_versions": ">=7.3.7",
+      "url": "https://github.com/advisories/GHSA-rq7h-c2jc-7f22",
+      "title": "Vite: Files outside `server.fs.allow` could be served when project paths match system paths on non-Windows machine"
+    },
+    {
+      "module_name": "@vitest/mocker",
+      "severity": "moderate",
+      "vulnerable_versions": ">=2.1.0-beta.7 <4.1.12",
+      "patched_versions": ">=4.1.12",
+      "url": "https://github.com/advisories/GHSA-qxg6-89mg-rqv8",
+      "title": "Vitest: Code injection via unauthenticated manual mock registration"
+    },
+    {
+      "module_name": "next",
+      "severity": "critical",
+      "vulnerable_versions": ">=10.0.0 <=15.5.27",
+      "patched_versions": ">=15.5.28",
+      "url": "https://github.com/advisories/GHSA-2464-fhr4-w9xw",
+      "title": "Next.js: Unauthenticated Remote Code Execution in Image Optimization API when SVG files are used"
+    },
+    {
+      "module_name": "next",
+      "severity": "high",
+      "vulnerable_versions": ">=13.0.0 <=15.5.27",
+      "patched_versions": ">=15.5.28",
+      "url": "https://github.com/advisories/GHSA-p3m5-59mp-jv5r",
+      "title": "Next.js: Denial of Service in App Router using Server Actions"
+    },
+    {
+      "module_name": "zod",
+      "severity": "high",
+      "vulnerable_versions": "<4.6.6",
+      "patched_versions": ">=4.6.6",
+      "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+      "title": "Zod can exhaust memory while validating oversized constrained collections"
+    },
+    {
+      "module_name": "postcss-selector-parser",
+      "severity": "moderate",
+      "vulnerable_versions": "<6.1.5",
+      "patched_versions": ">=6.1.5",
+      "url": "https://github.com/advisories/GHSA-rj75-hqrm-r3gf",
+      "title": "PostCSS: Quadratic complexity in flat selector parsing allows CPU exhaustion"
+    },
+    {
+      "module_name": "minimatch",
+      "severity": "moderate",
+      "vulnerable_versions": ">=7.0.0 <11.0.1",
+      "patched_versions": ">=11.0.1",
+      "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+      "title": "minimatch has potential denial of service via globparts amplification"
+    },
+    {
+      "module_name": "next",
+      "severity": "moderate",
+      "vulnerable_versions": ">=15.0.0 <=15.5.28",
+      "patched_versions": ">=15.5.29",
+      "url": "https://github.com/advisories/GHSA-7qx7-33qx-rqx2",
+      "title": "Next.js: SVG rejection bypass in the image optimization"
+    },
+    {
+      "module_name": "next",
+      "severity": "moderate",
+      "vulnerable_versions": ">=15.0.0 <=15.5.28",
+      "patched_versions": ">=15.5.29",
+      "url": "https://github.com/advisories/GHSA-f3mh-rxg3-f5g2",
+      "title": "Next.js: HttpOnly cookie exposure through internal response header on Next.js Edge runtime routes"
+    },
+    {
+      "module_name": "next",
+      "severity": "moderate",
+      "vulnerable_versions": "<=15.5.28",
+      "patched_versions": ">=15.5.29",
+      "url": "https://github.com/advisories/GHSA-pc58-hwjq-p385",
+      "title": "Next.js: Cross-client response injection and disclosure in self-hosted Next.js applications forwarding fetched responses"
+    },
+    {
+      "module_name": "cross-spawn",
+      "severity": "critical",
+      "vulnerable_versions": ">=7.0.0 <7.1.0",
+      "patched_versions": ">=7.1.0",
+      "url": "https://github.com/advisories/GHSA-ghv9-86vm-4v8m",
+      "title": "cross-spawn: Command injection on Windows when spawning batch files"
+    },
+    {
+      "module_name": "ws",
+      "severity": "high",
+      "vulnerable_versions": ">=8.0.0 <8.23.0",
+      "patched_versions": ">=8.23.0",
+      "url": "https://github.com/advisories/GHSA-37g9-w4hg-h9qr",
+      "title": "ws: Memory exhaustion DoS via unbounded automatic pong responses"
+    },
+    {
+      "module_name": "minimatch",
+      "severity": "moderate",
+      "vulnerable_versions": ">=7.4.0 <=11.0.7",
+      "patched_versions": ">=11.0.8",
+      "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+      "title": "minimatch: minimatch.escape() output matches more or less than the literal input"
+    },
+    {
+      "module_name": "cross-spawn",
+      "severity": "high",
+      "vulnerable_versions": ">=7.0.4 <7.1.0",
+      "patched_versions": ">=7.1.0",
+      "url": "https://github.com/advisories/GHSA-m6qr-m48x-3xhh",
+      "title": "cross-spawn: Argument injection on Windows via backslashes before a double quote"
+    },
+    {
+      "module_name": "cross-spawn",
+      "severity": "high",
+      "vulnerable_versions": ">=7.0.0 <7.1.1",
+      "patched_versions": ">=7.1.1",
+      "url": "https://github.com/advisories/GHSA-w3gc-668g-rf8f",
+      "title": "cross-spawn: Command injection on Windows when the command is not a plain program name or path"
+    },
+    {
+      "module_name": "semver",
+      "severity": "moderate",
+      "vulnerable_versions": ">=7.0.0 <7.8.6",
+      "patched_versions": ">=7.8.6",
+      "url": "https://github.com/advisories/GHSA-rfgr-cjwv-66j6",
+      "title": "node-semver has Regular Expression Denial of Service (ReDoS) in range parsing"
+    },
+    {
+      "module_name": "semver",
+      "severity": "moderate",
+      "vulnerable_versions": ">=6.0.0 <6.3.2",
+      "patched_versions": ">=6.3.2",
+      "url": "https://github.com/advisories/GHSA-rfgr-cjwv-66j6",
+      "title": "node-semver has Regular Expression Denial of Service (ReDoS) in range parsing"
+    },
+    {
+      "module_name": "vite",
+      "severity": "critical",
+      "vulnerable_versions": ">=7.0.0 <7.3.8",
+      "patched_versions": ">=7.3.8",
+      "url": "https://github.com/advisories/GHSA-p4f5-76q4-ffq7",
+      "title": "Vite: Network-exposed development server permits remote code execution"
+    },
+    {
+      "module_name": "parse5",
+      "severity": "high",
+      "vulnerable_versions": ">=7.0.0 <8.1.1",
+      "patched_versions": ">=8.1.1",
+      "url": "https://github.com/advisories/GHSA-wp8c-jm64-5g84",
+      "title": "parse5: denial of service through incorrect low-surrogate pairing"
+    },
+    {
+      "module_name": "postcss-selector-parser",
+      "severity": "moderate",
+      "vulnerable_versions": ">=4.0.0-rc.0 <6.1.6",
+      "patched_versions": ">=6.1.6",
+      "url": "https://github.com/advisories/GHSA-67xj-gfww-g738",
+      "title": "postcss-selector-parser: Quadratic complexity in selector parsing allows CPU exhaustion"
+    }
+  ],
+  "pnpm_all": [
+    {
+      "module_name": "vitest",
+      "severity": "moderate",
+      "vulnerable_versions": ">=2.1.0 <4.1.11",
+      "patched_versions": ">=4.1.11",
+      "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9",
+      "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock"
+    },
+    {
+      "module_name": "@vitest/mocker",
+      "severity": "moderate",
+      "vulnerable_versions": ">=2.1.0 <4.1.11",
+      "patched_versions": ">=4.1.11",
+      "url": "https://github.com/advisories/GHSA-82fw-gwwq-j7x9",
+      "title": "Vitest: Path Traversal / Arbitrary File Read via @vitest/mocker Redirect Mock"
+    },
+    {
+      "module_name": "tinypool",
+      "severity": "critical",
+      "vulnerable_versions": "<=2.1.0",
+      "patched_versions": ">=2.1.1",
+      "url": "https://github.com/advisories/GHSA-5gmw-xhrv-c9v3",
+      "title": "Tinypool: Prototype Pollution gadget in worker options leads to Remote Code Execution"
+    },
+    {
+      "module_name": "tinypool",
+      "severity": "critical",
+      "vulnerable_versions": "<2.1.2",
+      "patched_versions": ">=2.1.2",
+      "url": "https://github.com/advisories/GHSA-85c8-ppgw-ccpr",
+      "title": "Tinypool: Prototype Pollution Gadget to RCE in run() options"
+    },
+    {
+      "module_name": "@vitest/mocker",
+      "severity": "moderate",
+      "vulnerable_versions": ">=2.1.0-beta.7 <4.1.12",
+      "patched_versions": ">=4.1.12",
+      "url": "https://github.com/advisories/GHSA-qxg6-89mg-rqv8",
+      "title": "Vitest: Code injection via unauthenticated manual mock registration"
+    },
+    {
+      "module_name": "zod",
+      "severity": "high",
+      "vulnerable_versions": "<4.6.6",
+      "patched_versions": ">=4.6.6",
+      "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+      "title": "Zod can exhaust memory while validating oversized constrained collections"
+    },
+    {
+      "module_name": "postcss-selector-parser",
+      "severity": "moderate",
+      "vulnerable_versions": "<6.1.5",
+      "patched_versions": ">=6.1.5",
+      "url": "https://github.com/advisories/GHSA-rj75-hqrm-r3gf",
+      "title": "PostCSS: Quadratic complexity in flat selector parsing allows CPU exhaustion"
+    },
+    {
+      "module_name": "minimatch",
+      "severity": "moderate",
+      "vulnerable_versions": ">=7.0.0 <11.0.1",
+      "patched_versions": ">=11.0.1",
+      "url": "https://github.com/advisories/GHSA-g3hv-75wg-m249",
+      "title": "minimatch has potential denial of service via globparts amplification"
+    },
+    {
+      "module_name": "minimatch",
+      "severity": "moderate",
+      "vulnerable_versions": ">=7.4.0 <=11.0.7",
+      "patched_versions": ">=11.0.8",
+      "url": "https://github.com/advisories/GHSA-c859-jr93-m5j4",
+      "title": "minimatch: minimatch.escape() output matches more or less than the literal input"
+    },
+    {
+      "module_name": "semver",
+      "severity": "moderate",
+      "vulnerable_versions": ">=7.0.0 <7.8.6",
+      "patched_versions": ">=7.8.6",
+      "url": "https://github.com/advisories/GHSA-rfgr-cjwv-66j6",
+      "title": "node-semver has Regular Expression Denial of Service (ReDoS) in range parsing"
+    },
+    {
+      "module_name": "semver",
+      "severity": "moderate",
+      "vulnerable_versions": ">=6.0.0 <6.3.2",
+      "patched_versions": ">=6.3.2",
+      "url": "https://github.com/advisories/GHSA-rfgr-cjwv-66j6",
+      "title": "node-semver has Regular Expression Denial of Service (ReDoS) in range parsing"
+    },
+    {
+      "module_name": "parse5",
+      "severity": "high",
+      "vulnerable_versions": ">=7.0.0 <8.1.1",
+      "patched_versions": ">=8.1.1",
+      "url": "https://github.com/advisories/GHSA-wp8c-jm64-5g84",
+      "title": "parse5: denial of service through incorrect low-surrogate pairing"
+    },
+    {
+      "module_name": "postcss-selector-parser",
+      "severity": "moderate",
+      "vulnerable_versions": ">=4.0.0-rc.0 <6.1.6",
+      "patched_versions": ">=6.1.6",
+      "url": "https://github.com/advisories/GHSA-67xj-gfww-g738",
+      "title": "postcss-selector-parser: Quadratic complexity in selector parsing allows CPU exhaustion"
+    }
+  ],
+  "pnpm_prod": [
+    {
+      "module_name": "zod",
+      "severity": "high",
+      "vulnerable_versions": "<4.6.6",
+      "patched_versions": ">=4.6.6",
+      "url": "https://github.com/advisories/GHSA-mrhx-c7xc-m3w5",
+      "title": "Zod can exhaust memory while validating oversized constrained collections"
+    },
+    {
+      "module_name": "semver",
+      "severity": "moderate",
+      "vulnerable_versions": ">=6.0.0 <6.3.2",
+      "patched_versions": ">=6.3.2",
+      "url": "https://github.com/advisories/GHSA-rfgr-cjwv-66j6",
+      "title": "node-semver has Regular Expression Denial of Service (ReDoS) in range parsing"
+    }
+  ],
+  "python_both_core_and_research": [
+    {
+      "name": "certifi",
+      "version": "2026.7.22",
+      "issues": [
+        {
+          "id": "PYSEC-2026-4320",
+          "fix_versions": [
+            "2026.10.18"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4320",
+          "fix_versions": [
+            "2026.10.18"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "pillow",
+      "version": "12.3.0",
+      "issues": [
+        {
+          "id": "PYSEC-2026-4327",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4328",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4326",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4339",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4340",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4343",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4334",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4337",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4341",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4330",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4338",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4335",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4336",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4331",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4332",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4329",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4333",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4342",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4363",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112895",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112400",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112897",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112395",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112404",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112899",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112900",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112893",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112891",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112390",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112401",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112391",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112894",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112406",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112399",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112892",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-112393",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-96638",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-96640",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-96778",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "GHSA-78g4-xqwv-q3g8",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-128067",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-128066",
+          "fix_versions": [
+            "13.0.0"
+          ]
+        },
+        {
+          "id": "CVE-2026-137940",
+          "fix_versions": []
+        }
+      ]
+    },
+    {
+      "name": "urllib3",
+      "version": "2.7.0",
+      "issues": [
+        {
+          "id": "PYSEC-2026-4177",
+          "fix_versions": [
+            "2.8.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4176",
+          "fix_versions": [
+            "2.8.0"
+          ]
+        },
+        {
+          "id": "PYSEC-2026-4175",
+          "fix_versions": [
+            "2.8.0"
+          ]
+        }
+      ]
+    }
+  ]
+}

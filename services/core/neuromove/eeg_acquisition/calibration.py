@@ -82,7 +82,7 @@ class EegCalibrationWorkflow:
         is_ready = True
         state = "CALIBRATED"
 
-        critical_channels = [ch for ch in channel_names if ch in ("C3", "Cz", "C4")]
+        critical_channels = ["C3", "Cz", "C4"]
         for ch in critical_channels:
             status = channel_health.get(ch, ChannelQcStatus.CHANNEL_MISSING)
             if status in (

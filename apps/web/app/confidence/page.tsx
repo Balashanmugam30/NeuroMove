@@ -213,6 +213,7 @@ export default function ConfidencePage() {
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <Gauge className="w-6 h-6 text-blue-600" /> Confidence Estimation & Temporal Confirmation
           </h1>
+              <p className="text-xs font-semibold text-slate-700">Synthetic confidence examples only. Scores are supplied test inputs.</p>
           <p className="text-xs sm:text-sm text-slate-500 max-w-2xl">
             Deterministic prediction-confidence calibration, multi-factor electrophysiological gating, and continuous temporal persistence confirmation.
           </p>

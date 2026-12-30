@@ -6,12 +6,12 @@ import logging
 import sqlite3
 from pathlib import Path
 
-import joblib
 from sklearn.pipeline import Pipeline
 
 from ..database.connection import DatabaseManager, default_db_manager
 from ..epoching.models import NormalizedLabel
 from ..experiments.models import FeatureRepresentation, ModelFamily
+from ..foundation import artifacts
 from .models import (
     CalibrationHistoryItem,
     CalibrationProfile,
@@ -377,7 +377,7 @@ class CalibrationStorage:
         """Serialize model pipeline to joblib, compute SHA-256, and persist metadata."""
         # 1. Save .joblib artifact
         artifact_path = self.base_dir / "models" / f"{model_artifact.model_id}.joblib"
-        joblib.dump(pipeline, artifact_path, compress=3)
+        artifacts.save(pipeline, artifact_path)
 
         # 2. Compute SHA-256 checksum
         hasher = hashlib.sha256()
@@ -519,7 +519,7 @@ class CalibrationStorage:
                 f"Checksum mismatch for model '{model_id}'! Possible tampering or corruption."
             )
 
-        return joblib.load(artifact_path)
+        return artifacts.load(artifact_path)
 
     def get_subject_history(self, subject_id: str) -> list[CalibrationHistoryItem]:
         """Fetch chronological calibration session history for a subject."""

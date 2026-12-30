@@ -90,7 +90,7 @@ class SimulatedSensorAdapter(SensorAcquisitionAdapter):
             modality=self.modality,
             timestamp=datetime.now(UTC).isoformat(),
             parameters=params,
-            quality_metrics={"r2_fit": 0.99, "residual_noise": 0.01},
+            quality_metrics={},
             manifest_hash=manifest_hash,
             is_calibrated=True,
             is_ready=True,

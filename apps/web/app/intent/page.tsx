@@ -229,6 +229,7 @@ export default function IntentPage() {
           <h1 className="text-2xl font-bold text-slate-900 tracking-tight flex items-center gap-2">
             <Workflow className="w-6 h-6 text-blue-600" /> Canonical Intent State Machine & Lifecycle
           </h1>
+              <p className="text-xs font-semibold text-slate-700">Synthetic intent examples only. Confidence values are test inputs.</p>
           <p className="text-xs sm:text-sm text-slate-500 max-w-2xl">
             Authoritative finite state machine governing intent candidate promotion, confirmation acceptance, active maintenance, and auditable transitions before Phase 17 safety arbitration.
           </p>

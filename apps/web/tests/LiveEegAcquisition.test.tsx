@@ -171,7 +171,7 @@ describe("Phase 21 Live EEG Acquisition Frontend Tests", () => {
 
     expect(screen.getByText("EEG Acquisition Source & Device Interface")).toBeInTheDocument();
     expect(screen.getByText("Synthetic Simulator")).toBeInTheDocument();
-    expect(screen.getByText("Recorded Fixture")).toBeInTheDocument();
+    expect(screen.getByText("Synthetic Fixture")).toBeInTheDocument();
     expect(screen.getByText("Physical BioAmp")).toBeInTheDocument();
     expect(screen.getByText(/Laboratory Ingestion Boundary/i)).toBeInTheDocument();
   });
@@ -191,7 +191,7 @@ describe("Phase 21 Live EEG Acquisition Frontend Tests", () => {
       />
     );
 
-    fireEvent.click(screen.getByText("Recorded Fixture"));
+    fireEvent.click(screen.getByText("Synthetic Fixture"));
     expect(onSelectSource).toHaveBeenCalledWith("RECORDED");
   });
 
@@ -277,11 +277,11 @@ describe("Phase 21 Live EEG Acquisition Frontend Tests", () => {
     );
 
     expect(screen.getByText("End-to-End Live Neurophysiology Pipeline Lineage")).toBeInTheDocument();
-    expect(screen.getByText("Trigger Forward")).toBeInTheDocument();
-    expect(screen.getByText("Trigger Stop")).toBeInTheDocument();
+    expect(screen.getByText("Check window")).toBeInTheDocument();
+    expect(screen.queryByText("Trigger Stop")).toBeNull();
 
-    fireEvent.click(screen.getByText("Trigger Forward"));
-    expect(onInference).toHaveBeenCalledWith("MOVE_FORWARD");
+    fireEvent.click(screen.getByText("Check window"));
+    expect(onInference).toHaveBeenCalledWith();
   });
 
   // 7. E2EScenariosLab Tests

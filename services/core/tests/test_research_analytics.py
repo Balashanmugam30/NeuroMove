@@ -470,7 +470,8 @@ def test_service_lifecycle_and_run():
     completed = svc.run_experiment(exp.experiment_id, trial_count=10)
     assert completed.status == ResearchExperimentStatus.COMPLETED
     assert completed.metrics is not None
-    assert completed.confidence_analytics is not None
+    assert completed.confidence_analytics is None
+    assert completed.metrics.accuracy is None and completed.metrics.rejected_trials == 10
 
 
 def test_service_ablation_and_comparison():
@@ -483,7 +484,7 @@ def test_service_ablation_and_comparison():
     assert child.parent_experiment_id == exp1.experiment_id
 
     comp = svc.run_comparison(exp1.experiment_id, child.experiment_id)
-    assert comp.sample_size > 0
+    assert comp.sample_size == 0 and comp.p_value is None and not comp.metric_deltas
 
 
 # ============================================================================

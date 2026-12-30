@@ -97,48 +97,32 @@ class PhysicalEegAcquisitionAdapter(EegAcquisitionAdapter):
             source_type=EegAcquisitionSource.PHYSICAL,
             vendor="Upside Down Labs / BioAmp",
             model="BioAmp Hardware",
-            firmware_version="bioamp-hw-v1.0" if self._is_hardware_present else None,
+            firmware_version=None,
             protocol="1.0",
             channel_count=8,
             supported_sampling_rates=[125, 250, 500],
             default_sampling_rate=250,
             adc_resolution_bits=24,
-            is_available=self._is_hardware_present,
+            is_available=False,
             is_connected=self._state == EegAcquisitionState.STREAMING,
             connection_path=self.port_or_stream,
         )
 
     def connect(self, device_id: str | None = None) -> bool:
-        if not self._is_hardware_present:
-            self._state = EegAcquisitionState.ERROR
-            logger.warning(
-                "Cannot connect physical adapter: No compatible physical BioAmp hardware present in environment"
-            )
-            return False
-
-        self._state = EegAcquisitionState.CONNECTING
-        logger.info("Connecting to physical BioAmp on %s", self.port_or_stream)
-        return True
+        self._state = EegAcquisitionState.ERROR
+        return False
 
     def configure(self, config: EegAcquisitionConfig) -> bool:
-        self._config = config
-        self._state = EegAcquisitionState.CONFIGURING
-        return True
+        return False
 
     def start_stream(self) -> bool:
-        if not self._is_hardware_present:
-            self._state = EegAcquisitionState.ERROR
-            return False
-        self._state = EegAcquisitionState.STREAMING
-        return True
+        return False
 
     def pause(self) -> bool:
-        self._state = EegAcquisitionState.PAUSED
-        return True
+        return False
 
     def resume(self) -> bool:
-        self._state = EegAcquisitionState.STREAMING
-        return True
+        return False
 
     def stop_stream(self) -> bool:
         self._state = EegAcquisitionState.STOPPING

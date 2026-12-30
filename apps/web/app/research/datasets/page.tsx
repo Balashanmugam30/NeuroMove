@@ -31,88 +31,15 @@ import {
   X,
 } from "lucide-react";
 
-const FALLBACK_DATASET: DatasetDefinition = {
-  dataset_id: "physionet-eegbci",
-  name: "PhysioNet EEG Motor Movement/Imagery Dataset",
-  version: "1.0.0",
-  provider: "PhysioNet / MNE-Python",
-  source_reference: "https://physionet.org/content/eegmmidb/1.0.0/",
-  official_reference: "Schalk et al. 2004; Goldberger et al. 2000",
-  license: "Open Data Commons Attribution License v1.0 (ODC-By)",
-  description: "64-channel 160 Hz motor execution and motor imagery EEG recordings from 109 subjects.",
-  modality: "EEG (64-channel 10-10 montage, 160 Hz)",
-  tasks: ["motor_imagery_fists", "motor_imagery_feet", "baseline_eyes_open"],
-  default_loader: "MNE_EEGBCI_EDF_LOADER",
-  supported: true,
-  schema_version: "EEG_DATASET_INGESTION_V1",
-  cache_status: "VERIFIED",
-  subjects_count: 109,
-  recordings_count: 1526,
-  total_size_bytes: 3000000000,
-};
-
-const FALLBACK_SUBJECTS: DatasetSubject[] = [
-  {
-    dataset_id: "physionet-eegbci",
-    subject_id: "public_subject_001",
-    source_subject_id: "S001",
-    recording_count: 14,
-    runs: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
-    available_tasks: ["motor_imagery_fists", "baseline_eyes_open"],
-  },
-];
-
-const FALLBACK_RECORDINGS: DatasetRecording[] = [
-  {
-    recording_id: "rec_eegbci_S001_R04",
-    dataset_id: "physionet-eegbci",
-    dataset_version: "1.0.0",
-    subject_id: "public_subject_001",
-    source_subject_id: "S001",
-    session_id: "ses_eegbci_S001",
-    run_id: "R04",
-    file_reference: "physionet-eegbci/S001/S001R04.edf",
-    checksum_sha256: "a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4e5f67890",
-    sample_rate_hz: 160,
-    channel_count: 64,
-    channel_names: ["Fc5", "C3", "Cz", "C4"],
-    duration_seconds: 125.0,
-    task: "motor_imagery_fists",
-    normalized_task_label: "Motor Imagery: Left vs Right Fist",
-    event_count: 15,
-    source_kind: "RECORDED",
-    ingestion_version: "EEG_DATASET_INGESTION_V1",
-    loader_version: "MNE-1.12.1",
-    cache_status: "VERIFIED",
-    created_at: "2026-09-01T00:00:00.000Z",
-    events: [],
-  },
-];
-
-const FALLBACK_QUALITY: IngestionQualityReport = {
-  dataset_id: "physionet-eegbci",
-  generated_at: "2026-09-01T00:00:00.000Z",
-  files_discovered: 14,
-  files_downloaded: 14,
-  files_verified: 14,
-  files_failed: 0,
-  recordings_indexed: 14,
-  recordings_failed: 0,
-  metadata_missing: 0,
-  channel_anomalies: 0,
-  event_anomalies: 0,
-  overall_status: "EXCELLENT",
-};
-
 export default function DatasetWorkspacePage() {
   const { operatingMode } = useMode();
 
-  const [datasets, setDatasets] = useState<DatasetDefinition[]>([FALLBACK_DATASET]);
-  const [subjects, setSubjects] = useState<DatasetSubject[]>(FALLBACK_SUBJECTS);
+  const [datasets, setDatasets] = useState<DatasetDefinition[]>([]);
+  const [subjects, setSubjects] = useState<DatasetSubject[]>([]);
   const [selectedSubject, setSelectedSubject] = useState<string>("public_subject_001");
-  const [recordings, setRecordings] = useState<DatasetRecording[]>(FALLBACK_RECORDINGS);
+  const [recordings, setRecordings] = useState<DatasetRecording[]>([]);
   const [manifest, setManifest] = useState<DatasetManifest | null>(null);
-  const [qualityReport, setQualityReport] = useState<IngestionQualityReport | null>(FALLBACK_QUALITY);
+  const [qualityReport, setQualityReport] = useState<IngestionQualityReport | null>(null);
 
   const [loading, setLoading] = useState<boolean>(false);
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
@@ -138,7 +65,7 @@ export default function DatasetWorkspacePage() {
         setQualityReport(rep);
       }
     } catch {
-      // Offline development fallback
+      setDatasets([]); setRecordings([]); setSubjects([]); setQualityReport(null); setStatusMessage("Dataset service unavailable. Refresh to retry.");
     } finally {
       setLoading(false);
     }
@@ -156,7 +83,7 @@ export default function DatasetWorkspacePage() {
         const recs = await fetchDatasetRecordings(datasets[0].dataset_id, subId);
         setRecordings(recs);
       } catch (e) {
-        console.error("Failed to load recordings:", e);
+        setRecordings([]); setStatusMessage("Recordings unavailable.");
       }
     }
   };
@@ -186,9 +113,9 @@ export default function DatasetWorkspacePage() {
     try {
       await downloadDatasetRun(datasets[0].dataset_id, subjectId, runId);
       setStatusMessage(`Synchronized run ${runId} for subject ${subjectId}.`);
-      await handleSubjectChange(selectedSubject);
+      await loadCatalog();
     } catch (e) {
-      console.error("Download failed:", e);
+      setStatusMessage("Could not verify this run. Check the connection and cache.");
     } finally {
       setIsDownloading(false);
     }
@@ -236,7 +163,7 @@ export default function DatasetWorkspacePage() {
             <span>{statusMessage}</span>
           </div>
           <button
-            onClick={() => setStatusMessage(null)}
+            aria-label="Dismiss notification" onClick={() => setStatusMessage(null)}
             className="text-blue-500 hover:text-blue-700"
           >
             <X className="w-4 h-4" />
@@ -254,15 +181,15 @@ export default function DatasetWorkspacePage() {
           isVerifying={isVerifying}
         />
       ) : (
-        <SectionCard title="Dataset Catalog" description="Loading registered datasets...">
-          <div className="py-8 text-center text-slate-400 text-xs">
-            Connecting to Control Station dataset registry...
+        <SectionCard title="Dataset Catalog" description="Public recording status">
+          <div className="py-8 text-center text-slate-600 text-xs">
+            {loading ? "Checking local cache…" : "No verified catalog available."}
           </div>
         </SectionCard>
       )}
 
       {/* 3. Ingestion Quality & Subject Leakage Invariant */}
-      {qualityReport && <IngestionQualityCard report={qualityReport} />}
+      <IngestionQualityCard report={qualityReport} />
 
       {/* 4. Subject & Run Recording Browser */}
       <SectionCard

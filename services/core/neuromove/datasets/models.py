@@ -1,9 +1,20 @@
 """Canonical Pydantic domain models for Public EEG Dataset Ingestion."""
 
+import platform
 from datetime import UTC, datetime
 from enum import StrEnum
+from importlib.metadata import version
 
 from pydantic import BaseModel, Field
+
+
+class Origin(StrEnum):
+    PUBLIC = "AUTHENTIC_PUBLIC_DATASET"
+    LOCAL = "AUTHENTIC_LOCAL_RECORDING"
+    SYNTHETIC = "SYNTHETIC_TEST_DATA"
+    VIRTUAL = "SIMULATED_TELEMETRY"
+    LIVE = "LIVE_DEVICE_DATA"
+    UNKNOWN = "UNKNOWN_OR_UNVERIFIED"
 
 
 class DatasetCacheStatus(StrEnum):
@@ -96,7 +107,9 @@ class DatasetRecording(BaseModel):
     task: str
     normalized_task_label: str
     event_count: int = 0
-    source_kind: str = "RECORDED"
+    source_kind: str = "UNKNOWN"
+    provenance: Origin = Origin.UNKNOWN
+    units: str | None = None
     ingestion_version: str = "EEG_DATASET_INGESTION_V1"
     loader_version: str = "MNE-1.12.1"
     cache_status: DatasetCacheStatus = DatasetCacheStatus.NOT_DOWNLOADED
@@ -123,11 +136,12 @@ class DatasetManifest(BaseModel):
     source: dict[str, str]
     retrieved_at: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
     records_count: int = 0
+    recordings: list[DatasetRecording] = Field(default_factory=list)
     checksums: list[DatasetChecksumRecord] = Field(default_factory=list)
     environment: dict[str, str] = Field(
         default_factory=lambda: {
-            "python_version": "3.13.6",
-            "mne_version": "1.12.1",
+            "python_version": platform.python_version(),
+            "mne_version": version("mne"),
             "neuromove_version": "0.1.0",
         }
     )
@@ -153,8 +167,8 @@ class IngestionQualityReport(BaseModel):
 class DatasetDownloadRequest(BaseModel):
     """Download request for specific subjects and runs."""
 
-    subject_ids: list[str] | None = None
-    run_ids: list[str] | None = None
+    subject_ids: list[str] | None = Field(None, min_length=1, max_length=5)
+    run_ids: list[str] | None = Field(None, min_length=1, max_length=14)
     force_recheck: bool = False
 
 
@@ -165,6 +179,9 @@ class DatasetVerifyRequest(BaseModel):
 
 
 class DatasetSignalResponse(BaseModel):
+    provenance: Origin
+    units: str
+    checksum_sha256: str
     """Signal snippet response for interactive EEG Lab replay."""
 
     recording_id: str

@@ -94,7 +94,7 @@ export default function LiveEegAcquisitionPage() {
 
   // WebSocket Live Telemetry Connection
   useEffect(() => {
-    const wsUrl = process.env.NEXT_PUBLIC_WS_URL || "ws://127.0.0.1:8000/ws/eeg/acquisition";
+    const wsUrl = (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/^http/,"ws")+"/ws/eeg/acquisition";
     let ws: WebSocket | null = null;
     let reconnectTimer: NodeJS.Timeout | null = null;
 
@@ -137,7 +137,7 @@ export default function LiveEegAcquisitionPage() {
 
     return () => {
       if (reconnectTimer) clearTimeout(reconnectTimer);
-      if (ws) ws.close();
+      if (ws) { ws.onclose=null; ws.close(); }
     };
   }, []);
 
@@ -306,7 +306,7 @@ export default function LiveEegAcquisitionPage() {
             Real EEG / BioAmp Acquisition Laboratory
           </h1>
           <p className="text-sm text-slate-500 mt-1">
-            Unified acquisition interface linking physical BioAmps, synthetic motor-imagery simulators, and replay fixtures into the end-to-end safety & HIL pipeline.
+            Synthetic signals and test fixtures only. No compatible live model or physical acquisition is available.
           </p>
         </div>
 

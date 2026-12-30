@@ -198,7 +198,7 @@ export default function CalibrationPage() {
       <PageHeader
         category="Personalization Engine (Phase 13)"
         title="Personalized Motor-Imagery Calibration"
-        description="Standardized Graz visual cue presentation, research trial quality control, and subject-specific decoder adaptation."
+        description="Synthetic cue practice only. Practice completion cannot qualify a participant or device for live control."
         mode={operatingMode}
       />
 
@@ -206,7 +206,7 @@ export default function CalibrationPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           title="Participant Subject"
-          value={selectedProfile?.subject_id || "sub-001"}
+          value={selectedProfile?.subject_id || "Not started"}
           subtitle={selectedProfile?.display_name || "Standard Profile"}
           variant="brand"
           icon={<Crosshair className="w-4 h-4 text-blue-600" />}

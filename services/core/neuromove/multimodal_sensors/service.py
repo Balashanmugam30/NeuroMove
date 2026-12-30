@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import math
 from datetime import UTC, datetime
 from typing import Any
 
@@ -212,10 +213,10 @@ class MultimodalSensorService:
         imu_energy = 0.0
         if imu_pkt and imu_pkt.data:
             accel_data = imu_pkt.data[:3]
-            if accel_data and len(accel_data[0]) > 0:
-                imu_energy = sum(abs(accel_data[0][i]) for i in range(len(accel_data[0]))) / len(
-                    accel_data[0]
-                )
+            if len(accel_data) >= 2 and accel_data[0]:
+                imu_energy = sum(
+                    math.hypot(x, y) for x, y in zip(accel_data[0], accel_data[1], strict=True)
+                ) / len(accel_data[0])
 
         eog_pkt = next((p for p in packets.values() if p.modality == SensorModality.EOG), None)
         eog_blink = False
@@ -291,14 +292,13 @@ class MultimodalSensorService:
             hil_dispatched = False
             hil_reason = f"Safety hold due to multimodal context invalidation: {fusion.contradiction_reason or 'Context invalid'}"
         else:
-            safety_verdict = (
-                SafetyDecision.AUTHORIZED if final_confidence >= 0.70 else SafetyDecision.HELD
-            )
-            is_authorized = safety_verdict == SafetyDecision.AUTHORIZED
-            hil_dispatched = is_authorized
-            hil_reason = "Authorized intent dispatched to Phase 20 ESP32 virtual emulator (0 physical motors)"
+            safety_verdict = SafetyDecision.HELD
+            is_authorized = False
+            hil_dispatched = False
+            hil_reason = "Synthetic context only. No command sent to the virtual emulator. 0 physical motors."
 
         return {
+            "provenance": "SYNTHETIC_TEST_DATA",
             "session_id": self._active_session_id,
             "timestamp": datetime.now(UTC).isoformat(),
             "candidate_intent": candidate_intent,

@@ -1,0 +1,9 @@
+{"command":"node browser.cjs browser","exit":0,"seconds":66.98}
+{"command":"pnpm --filter @neuromove/web exec playwright test --reporter=line --workers=1","exit":1,"seconds":14.38,"passed":0,"failed":1,"skipped":0}
+{"command":"node diagnostics/node_modules/lighthouse/cli/index.js http://127.0.0.1:3101/overview --quiet --chrome-flags=--headless --output=json --output-path=./browser-lh.json","exit":0,"seconds":16.6}
+{"command":"node scripts/nm01_workflow.cjs","exit":1,"seconds":50.95,"passed":5,"failed":1,"skipped":0}
+{"command":"node diagnostics/node_modules/lighthouse/cli/index.js http://127.0.0.1:3101/overview --quiet --chrome-flags=--headless --preset=desktop --output=json --output-path=./browser-desktop.json","exit":0,"seconds":14.39}
+{"command":"node scripts/nm01_workflow.cjs","exit":0,"seconds":9.18,"passed":7,"failed":0,"skipped":0}
+{"command":"pnpm --filter @neuromove/web exec playwright test --reporter=line --workers=1","exit":0,"seconds":11.24,"passed":1,"failed":0,"skipped":0}
+{"command":"node browser.cjs final","exit":0,"seconds":65.61}
+{"command":"node scripts/nm01_workflow.cjs","exit":0,"seconds":5.76,"passed":7,"failed":0,"skipped":0}

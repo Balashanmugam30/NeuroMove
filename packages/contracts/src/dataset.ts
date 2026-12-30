@@ -84,7 +84,9 @@ export const DatasetRecordingSchema = z.object({
   task: z.string(),
   normalized_task_label: z.string(),
   event_count: z.number().int(),
-  source_kind: EEGSourceKindEnum.default("RECORDED"),
+  source_kind: z.union([EEGSourceKindEnum,z.literal("UNKNOWN")]).default("UNKNOWN"),
+  provenance: z.enum(["AUTHENTIC_PUBLIC_DATASET","UNKNOWN_OR_UNVERIFIED"]).optional(),
+  units: z.string().nullable().optional(),
   ingestion_version: z.string().default("EEG_DATASET_INGESTION_V1"),
   loader_version: z.string().default("MNE-1.12.1"),
   cache_status: DatasetCacheStatusEnum.default("NOT_DOWNLOADED"),
@@ -114,6 +116,7 @@ export const DatasetManifestSchema = z.object({
   retrieved_at: z.string(),
   records_count: z.number().int(),
   checksums: z.array(DatasetChecksumRecordSchema),
+  recordings:z.array(DatasetRecordingSchema).optional(),
   environment: z.object({
     python_version: z.string(),
     mne_version: z.string(),
@@ -134,7 +137,7 @@ export const IngestionQualityReportSchema = z.object({
   metadata_missing: z.number().int(),
   channel_anomalies: z.number().int(),
   event_anomalies: z.number().int(),
-  overall_status: z.enum(["EXCELLENT", "DEGRADED", "FAILED"]),
+  overall_status: z.enum(["EXCELLENT", "DEGRADED", "FAILED", "UNVERIFIED","VERIFIED","PARTIAL"]),
 });
 export type IngestionQualityReport = z.infer<typeof IngestionQualityReportSchema>;
 
@@ -151,6 +154,7 @@ export const DatasetVerifyRequestSchema = z.object({
 export type DatasetVerifyRequest = z.infer<typeof DatasetVerifyRequestSchema>;
 
 export const DatasetSignalResponseSchema = z.object({
+  provenance:z.literal("AUTHENTIC_PUBLIC_DATASET"),units:z.literal("uV"),checksum_sha256:z.string().regex(/^[a-f0-9]{64}$/),
   recording_id: z.string(),
   dataset_id: z.string(),
   subject_id: z.string(),

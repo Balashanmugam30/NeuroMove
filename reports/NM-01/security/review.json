@@ -1,0 +1,36 @@
+{
+  "base": "f85c4c6104937a8286d026b889bf467225cf4bc9",
+  "scope": "Implementation and evidence staged before delivery report",
+  "review": [
+    "staged path and binary inventory",
+    "added lines and report paths",
+    "external hosts",
+    "SQLite migration",
+    "model serialization and replay trust",
+    "dependency lock and policy",
+    "physical dispatch boundaries"
+  ],
+  "patterns": [
+    "private key headers",
+    "common provider key formats",
+    "literal credential assignments",
+    "credential-bearing URLs",
+    "Windows home directory",
+    "recording, database, model, archive and secret extensions"
+  ],
+  "matches": 0,
+  "limitations": "Pattern-based review cannot prove absence of secrets or security flaws. No adversarial testing or physical validation.",
+  "pnpm_initial": {
+    "low": 1,
+    "moderate": 21,
+    "high": 15,
+    "critical": 5
+  },
+  "python_core_export": "uv export --frozen --no-dev --no-emit-project --no-hashes --format requirements-txt --no-annotate",
+  "python_findings": {
+    "certifi": 2,
+    "pillow": 43,
+    "urllib3": 3
+  },
+  "notes": "The core export and separate scientific environment returned the same Python package versions and findings. One or more advisories have no listed fix."
+}

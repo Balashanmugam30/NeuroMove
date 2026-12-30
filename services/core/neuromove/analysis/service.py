@@ -99,7 +99,7 @@ class EEGAnalysisService:
         """Compute or retrieve cached Power Spectral Density."""
         cache_key = f"psd:{request.recording_id}:{request.method}:{request.channels}:{request.fmin}:{request.fmax}:{request.window_duration_seconds}"
         cached = analysis_cache.get(cache_key)
-        if cached:
+        if cached and not request.recording_id:
             return cached
 
         if request.recording_id:
@@ -115,9 +115,7 @@ class EEGAnalysisService:
                 duration_sec=request.window_duration_seconds,
             )
             sample_rate = sig_res.sampling_rate_hz
-            matrix = [
-                sig_res.signals.get(ch, [0.0] * len(sig_res.timestamps)) for ch in request.channels
-            ]
+            matrix = [sig_res.signals[ch] for ch in request.channels]
             data = np.array(matrix, dtype=np.float64)
             mode = OperatingMode.REPLAY
             source_kind = EEGSourceKind.RECORDED
@@ -149,7 +147,7 @@ class EEGAnalysisService:
         """Compute or retrieve cached frequency band powers."""
         cache_key = f"bp:{request.recording_id}:{request.method}:{request.channels}:{request.window_duration_seconds}"
         cached = analysis_cache.get(cache_key)
-        if cached:
+        if cached and not request.recording_id:
             return cached
 
         if request.recording_id:
@@ -165,9 +163,7 @@ class EEGAnalysisService:
                 duration_sec=request.window_duration_seconds,
             )
             sample_rate = sig_res.sampling_rate_hz
-            matrix = [
-                sig_res.signals.get(ch, [0.0] * len(sig_res.timestamps)) for ch in request.channels
-            ]
+            matrix = [sig_res.signals[ch] for ch in request.channels]
             data = np.array(matrix, dtype=np.float64)
             mode = OperatingMode.REPLAY
             source_kind = EEGSourceKind.RECORDED
@@ -195,7 +191,7 @@ class EEGAnalysisService:
         """Compute or retrieve cached Morlet wavelet Time-Frequency Representation."""
         cache_key = f"tfr:{request.recording_id}:{request.channel}:{request.fmin}:{request.fmax}:{request.window_duration_seconds}"
         cached = analysis_cache.get(cache_key)
-        if cached:
+        if cached and not request.recording_id:
             return cached
 
         if request.recording_id:

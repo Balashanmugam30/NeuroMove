@@ -368,6 +368,7 @@ export default function LiveControlPage() {
   return (
     <div className="space-y-6 max-w-7xl font-sans">
       {/* 1. Flagship Live Command Center Header */}
+      <p className="text-sm font-medium text-slate-700">Simulation only. Signal quality and class probabilities are scripted scenario values. Physical control is disabled.</p>
       <LiveHeader
         mode={operatingMode}
         connectionState={connectionState}

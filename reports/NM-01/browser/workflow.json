@@ -1,0 +1,109 @@
+{
+  "checks": [
+    {
+      "name": "session, movement, latch, release, replay, termination",
+      "pass": true
+    },
+    {
+      "name": "public EEG replay, classification, repeatability",
+      "pass": true
+    },
+    {
+      "name": "registry and filtered model comparison after refresh",
+      "pass": true
+    },
+    {
+      "name": "benchmark unavailable",
+      "pass": true
+    },
+    {
+      "name": "persisted session list and safe replay",
+      "pass": true
+    },
+    {
+      "name": "empty calibration",
+      "pass": true
+    },
+    {
+      "name": "verified dataset, navigation, recorded signal, pause",
+      "pass": true
+    }
+  ],
+  "exceptions": [],
+  "failed": [],
+  "longTasks": [
+    [
+      "session, movement, latch, release, replay, termination",
+      []
+    ],
+    [
+      "public EEG replay, classification, repeatability",
+      []
+    ],
+    [
+      "registry and filtered model comparison after refresh",
+      []
+    ],
+    [
+      "benchmark unavailable",
+      []
+    ],
+    [
+      "persisted session list and safe replay",
+      []
+    ],
+    [
+      "empty calibration",
+      []
+    ],
+    [
+      "verified dataset, navigation, recorded signal, pause",
+      []
+    ]
+  ],
+  "snapshots": [
+    {
+      "Nodes": 772,
+      "TaskDuration": 0.53539,
+      "JSHeapUsedSize": 12144440
+    },
+    {
+      "Nodes": 1596,
+      "TaskDuration": 0.266883,
+      "JSHeapUsedSize": 19055788
+    },
+    {
+      "Nodes": 3113,
+      "TaskDuration": 0.163169,
+      "JSHeapUsedSize": 29226068
+    },
+    {
+      "Nodes": 3609,
+      "TaskDuration": 0.116778,
+      "JSHeapUsedSize": 34171088
+    },
+    {
+      "Nodes": 4261,
+      "TaskDuration": 0.165002,
+      "JSHeapUsedSize": 44907620
+    },
+    {
+      "Nodes": 4950,
+      "TaskDuration": 0.092135,
+      "JSHeapUsedSize": 54523056
+    },
+    {
+      "Nodes": 8484,
+      "TaskDuration": 0.772385,
+      "JSHeapUsedSize": 57936240
+    }
+  ],
+  "recording": {
+    "channels": [
+      "C3",
+      "Cz",
+      "C4"
+    ],
+    "events": 30
+  }
+}

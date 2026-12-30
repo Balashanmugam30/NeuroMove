@@ -28,8 +28,7 @@ class TransportStorage:
         self.db_manager = db_manager or default_db_manager
 
     def _get_connection(self) -> sqlite3.Connection:
-        db_path = self.db_manager.get_db_path()
-        conn = sqlite3.connect(db_path, timeout=5.0)
+        conn = self.db_manager.get_connection()
         conn.row_factory = sqlite3.Row
         return conn
 

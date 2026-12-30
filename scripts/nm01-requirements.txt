@@ -1,0 +1,4 @@
+# Optional CPU benchmark environment, tested on Windows Python 3.13 with uv.lock
+moabb==1.7.2
+pyriemann==0.12
+torch==2.16.0

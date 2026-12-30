@@ -1,0 +1,189 @@
+{
+  "real_seconds": 5.434085900000355,
+  "seed": 42,
+  "steps": 90000,
+  "serialized": 9000,
+  "phase": "stopped",
+  "samples": [
+    {
+      "sim_s": 60.0,
+      "heap_bytes": 273604,
+      "peak": 278470,
+      "queue": 256
+    },
+    {
+      "sim_s": 120.0,
+      "heap_bytes": 340964,
+      "peak": 346044,
+      "queue": 256
+    },
+    {
+      "sim_s": 180.0,
+      "heap_bytes": 404560,
+      "peak": 410385,
+      "queue": 256
+    },
+    {
+      "sim_s": 240.0,
+      "heap_bytes": 404302,
+      "peak": 411728,
+      "queue": 256
+    },
+    {
+      "sim_s": 300.0,
+      "heap_bytes": 405118,
+      "peak": 412129,
+      "queue": 256
+    },
+    {
+      "sim_s": 360.0,
+      "heap_bytes": 405414,
+      "peak": 412425,
+      "queue": 256
+    },
+    {
+      "sim_s": 420.0,
+      "heap_bytes": 405126,
+      "peak": 412569,
+      "queue": 256
+    },
+    {
+      "sim_s": 480.0,
+      "heap_bytes": 405942,
+      "peak": 412953,
+      "queue": 256
+    },
+    {
+      "sim_s": 540.0,
+      "heap_bytes": 405654,
+      "peak": 413097,
+      "queue": 256
+    },
+    {
+      "sim_s": 600.0,
+      "heap_bytes": 406534,
+      "peak": 413545,
+      "queue": 256
+    },
+    {
+      "sim_s": 660.0,
+      "heap_bytes": 406798,
+      "peak": 413809,
+      "queue": 256
+    },
+    {
+      "sim_s": 720.0,
+      "heap_bytes": 406510,
+      "peak": 413953,
+      "queue": 256
+    },
+    {
+      "sim_s": 780.0,
+      "heap_bytes": 407326,
+      "peak": 414337,
+      "queue": 256
+    },
+    {
+      "sim_s": 840.0,
+      "heap_bytes": 407038,
+      "peak": 414481,
+      "queue": 256
+    },
+    {
+      "sim_s": 900.0,
+      "heap_bytes": 407854,
+      "peak": 414865,
+      "queue": 256
+    },
+    {
+      "sim_s": 960.0,
+      "heap_bytes": 408118,
+      "peak": 415129,
+      "queue": 256
+    },
+    {
+      "sim_s": 1020.0,
+      "heap_bytes": 407830,
+      "peak": 415273,
+      "queue": 256
+    },
+    {
+      "sim_s": 1080.0,
+      "heap_bytes": 408710,
+      "peak": 415721,
+      "queue": 256
+    },
+    {
+      "sim_s": 1140.0,
+      "heap_bytes": 408422,
+      "peak": 415865,
+      "queue": 256
+    },
+    {
+      "sim_s": 1200.0,
+      "heap_bytes": 409238,
+      "peak": 416249,
+      "queue": 256
+    },
+    {
+      "sim_s": 1260.0,
+      "heap_bytes": 409502,
+      "peak": 416513,
+      "queue": 256
+    },
+    {
+      "sim_s": 1320.0,
+      "heap_bytes": 409214,
+      "peak": 416657,
+      "queue": 256
+    },
+    {
+      "sim_s": 1380.0,
+      "heap_bytes": 410030,
+      "peak": 417041,
+      "queue": 256
+    },
+    {
+      "sim_s": 1440.0,
+      "heap_bytes": 409742,
+      "peak": 417185,
+      "queue": 256
+    },
+    {
+      "sim_s": 1500.0,
+      "heap_bytes": 410558,
+      "peak": 417569,
+      "queue": 256
+    },
+    {
+      "sim_s": 1560.0,
+      "heap_bytes": 410918,
+      "peak": 417928,
+      "queue": 256
+    },
+    {
+      "sim_s": 1620.0,
+      "heap_bytes": 410637,
+      "peak": 418080,
+      "queue": 256
+    },
+    {
+      "sim_s": 1680.0,
+      "heap_bytes": 411453,
+      "peak": 418464,
+      "queue": 256
+    },
+    {
+      "sim_s": 1740.0,
+      "heap_bytes": 411165,
+      "peak": 418608,
+      "queue": 256
+    },
+    {
+      "sim_s": 1800.0,
+      "heap_bytes": 411981,
+      "peak": 418992,
+      "queue": 256
+    }
+  ]
+}

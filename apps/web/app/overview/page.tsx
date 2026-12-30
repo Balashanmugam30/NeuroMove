@@ -86,7 +86,7 @@ export default function OverviewPage() {
         </h1>
 
         <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
-          Translating multimodal bio-signals and EEG motor imagery into verified intent through a deterministic, fail-closed neurotechnology pipeline. Validated with 12 Phase 17 safety invariants and Phase 20 ESP32 Hardware-in-the-Loop virtual emulation.
+          Explore simulated streams and verified public motor imagery recordings. Models are experimental and all robot movement is virtual.
         </p>
 
         <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -125,29 +125,29 @@ export default function OverviewPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <MetricCard
           title="Pipeline Subsystems"
-          value="7 / 7 Active"
+          value="Research mode"
           subtitle="Acquisition, DSP, AI, Safety, HIL, Research"
           variant="brand"
           icon={<Layers className="w-4 h-4 text-blue-600" />}
         />
         <MetricCard
           title="Safety Core Status"
-          value="ARMED"
-          subtitle="12 Invariants Active (0 Actuators Connected)"
+          value="Virtual only"
+          subtitle="Physical actuation disabled"
           variant="safe"
           icon={<ShieldCheck className="w-4 h-4 text-emerald-600" />}
         />
         <MetricCard
           title="Hardware HIL Endpoint"
-          value="CONNECTED"
+          value="Simulated"
           subtitle="ESP32 Virtual Protocol Emulator"
           variant="brand"
           icon={<Cpu className="w-4 h-4 text-sky-600" />}
         />
         <MetricCard
           title="Research Replay Integrity"
-          value="100% REPRODUCIBLE"
-          subtitle="SHA-256 Verified Experiment Manifests"
+          value="Per recording"
+          subtitle="Verify source checksums before replay"
           variant="safe"
           icon={<Database className="w-4 h-4 text-teal-600" />}
         />

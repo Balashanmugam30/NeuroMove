@@ -13,10 +13,8 @@ from neuromove.research_analytics.comparison import ComparisonEngine
 from neuromove.research_analytics.confidence import ConfidenceAnalyticsEngine
 from neuromove.research_analytics.dataset import ResearchDatasetManager
 from neuromove.research_analytics.hil import HilAnalyticsEngine
-from neuromove.research_analytics.intent import IntentAnalyticsEngine
 from neuromove.research_analytics.latency import (
     LatencyAnalyticsEngine,
-    SignalQualityAnalyticsEngine,
 )
 from neuromove.research_analytics.manifest import ExperimentManifestManager
 from neuromove.research_analytics.metrics import ScientificMetricsEngine
@@ -61,7 +59,7 @@ class ResearchAnalyticsService:
     def _seed_default_state(self) -> None:
         """Create initial baseline benchmark experiment and default dataset."""
         ds = ResearchDatasetManager.create_dataset(
-            name="Motor Imagery Standard 8-Channel Benchmark",
+            name="Synthetic generator diagnostics",
             description="8-Channel biopotential MI benchmark (C3, Cz, C4, FC1, FC2, CP1, CP2, Pz)",
             session_ids=["sess_mi_sub01_01", "sess_mi_sub01_02", "sess_mi_sub02_01"],
             subjects=["sub-01", "sub-02"],
@@ -72,11 +70,12 @@ class ResearchAnalyticsService:
         manifest = ExperimentManifestManager.create_manifest(
             experiment_id=exp_id,
             source_session_ids=ds.session_ids,
-            source_checksums=dict.fromkeys(ds.session_ids, "a1b2c3d4e5f67890abcdef"),
+            source_checksums={},
         )
         exp = ResearchExperiment(
+            provenance="SYNTHETIC_TEST_DATA",
             experiment_id=exp_id,
-            title="Baseline Motor Imagery CSP+LDA Benchmark",
+            title="Synthetic abstention and safety diagnostics",
             description="Reference offline calibration benchmark with strict non-actuation verification.",
             analysis_type=AnalysisType.BENCHMARK,
             status=ResearchExperimentStatus.READY,
@@ -111,7 +110,7 @@ class ResearchAnalyticsService:
         """Create a fresh draft research experiment with an immutable initial manifest."""
         exp_id = f"exp_{uuid.uuid4().hex[:10]}"
         sources = source_session_ids or ["sess_mi_sub01_01"]
-        checksums = {s: f"chk_{s}_{seed}" for s in sources}
+        checksums: dict[str, str] = {}
 
         manifest = ExperimentManifestManager.create_manifest(
             experiment_id=exp_id,
@@ -123,6 +122,7 @@ class ResearchAnalyticsService:
         )
 
         experiment = ResearchExperiment(
+            provenance="SYNTHETIC_TEST_DATA",
             experiment_id=exp_id,
             title=title,
             description=description,
@@ -192,35 +192,28 @@ class ResearchAnalyticsService:
             )
         )
 
-        # Compute scientific classification metrics
-        y_true = [p["ground_truth"] for p in predictions]
-        y_pred = [p["predicted_class"] for p in predictions]
-        y_prob = [p["probabilities"] for p in predictions]
-        classes = ["MOVE_FORWARD", "TURN_LEFT", "TURN_RIGHT", "STOP"]
-
+        exp.provenance = "SYNTHETIC_TEST_DATA"
+        accepted = [
+            p
+            for p in predictions
+            if p["confidence"] is not None and p["predicted_class"] != "ABSTAIN"
+        ]
         metrics = ScientificMetricsEngine.compute_metrics(
             experiment_id=exp.experiment_id,
-            y_true=y_true,
-            y_pred=y_pred,
-            y_prob=y_prob,
-            classes=classes,
+            y_true=[p["ground_truth"] for p in accepted],
+            y_pred=[p["predicted_class"] for p in accepted],
+            rejected_count=len(predictions) - len(accepted),
         )
-
-        # Confidence Analytics
-        confidences = [p["confidence"] for p in predictions]
-        conf_analytics = ConfidenceAnalyticsEngine.analyze(
-            confidences=confidences,
-            predictions=y_pred,
-            ground_truth=y_true,
-            threshold=exp.manifest.confidence_policy.get("threshold", 0.80),
+        conf_analytics = (
+            ConfidenceAnalyticsEngine.analyze(
+                [p["confidence"] for p in accepted],
+                [p["predicted_class"] for p in accepted],
+                [p["ground_truth"] for p in accepted],
+            )
+            if accepted
+            else None
         )
-
-        # Intent Analytics
-        intent_events = [
-            {"intent_state": "CONFIRMED", "confirmation_latency_ms": 12.5} for _ in predictions
-        ]
-        intent_analytics = IntentAnalyticsEngine.analyze(intent_events)
-
+        intent_analytics = None
         # Safety Analytics
         safety_analytics = SafetyAnalyticsEngine.analyze(safety_decisions)
 
@@ -228,17 +221,12 @@ class ResearchAnalyticsService:
         hil_analytics = HilAnalyticsEngine.analyze(hil_events)
 
         # Latency Analytics
-        stage_latencies = {stg.stage: [stg.latency_ms] for stg in stages}
+        stage_latencies = {
+            stg.stage: [stg.latency_ms] for stg in stages if stg.latency_ms is not None
+        }
         latency_analytics = LatencyAnalyticsEngine.aggregate_stage_latencies(stage_latencies)
 
-        # Signal Quality Analytics
-        qc_analytics = SignalQualityAnalyticsEngine.aggregate_qc_metrics(
-            channel_health_snapshots=[
-                {"channel_name": ch, "is_healthy": True, "variance": 200.0}
-                for ch in exp.manifest.channel_names
-            ]
-        )
-
+        qc_analytics = None
         exp.stages = stages
         exp.metrics = metrics
         exp.confidence_analytics = conf_analytics

@@ -124,7 +124,7 @@ export const AcquisitionDevicePanel: React.FC<AcquisitionDevicePanelProps> = ({
         >
           <div className="flex items-center gap-2 mb-1">
             <FileText className="w-4 h-4 text-blue-600" />
-            <span className="text-sm font-semibold text-slate-900">Recorded Fixture</span>
+            <span className="text-sm font-semibold text-slate-900">Synthetic Fixture</span>
           </div>
           <p className="text-xs text-slate-500">
             SHA-256 hashed compact replay fixture with zero sensitive data.
@@ -132,7 +132,7 @@ export const AcquisitionDevicePanel: React.FC<AcquisitionDevicePanelProps> = ({
         </button>
 
         <button
-          onClick={() => onSelectSource("PHYSICAL")}
+          disabled aria-disabled="true"
           className={`flex flex-col items-start p-3.5 rounded-lg border text-left transition-all ${
             activeSource === "PHYSICAL"
               ? "border-blue-600 bg-blue-50/40 ring-1 ring-blue-600/30"
@@ -144,7 +144,7 @@ export const AcquisitionDevicePanel: React.FC<AcquisitionDevicePanelProps> = ({
             <span className="text-sm font-semibold text-slate-900">Physical BioAmp</span>
           </div>
           <p className="text-xs text-slate-500">
-            Real USB/UART/LSL hardware boundary (honest availability check).
+            Unavailable in this research phase.
           </p>
         </button>
       </div>

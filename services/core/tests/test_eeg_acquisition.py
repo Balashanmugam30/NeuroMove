@@ -156,7 +156,7 @@ def test_recorded_adapter_load_and_checksum():
     assert len(adapter._fixture_hash) == 64
     devices = adapter.discover()
     assert len(devices) == 1
-    assert devices[0].source_type == EegAcquisitionSource.RECORDED
+    assert devices[0].source_type == EegAcquisitionSource.SIMULATOR
 
 
 def test_recorded_adapter_lifecycle(default_config):
@@ -391,7 +391,7 @@ def test_calibration_failure_on_flatline_c3():
 # ============================================================================
 
 
-def test_live_bridge_authorized_execution():
+def test_live_bridge_rejects_override_without_model():
     bridge = LiveNeurophysiologyBridge()
     data = np.random.normal(0, 15.0, (8, 250))
     channels = ["C3", "Cz", "C4", "FC1", "FC2", "CP1", "CP2", "Pz"]
@@ -402,10 +402,10 @@ def test_live_bridge_authorized_execution():
         calibration_ready=True,
         override_intent="MOVE_FORWARD",
     )
-    assert summary.safety_decision == SafetyDecision.AUTHORIZED
-    assert summary.will_transmit is True
-    assert summary.predicted_class == "MOVE_FORWARD"
-    assert summary.calibrated_confidence >= 0.75
+    assert summary.safety_decision == SafetyDecision.DENIED
+    assert not summary.will_transmit
+    assert summary.predicted_class == "ABSTAIN"
+    assert summary.calibrated_confidence is None and summary.predicted_probability is None
     assert len(summary.lineage_hash) == 64
 
 
@@ -448,7 +448,7 @@ def test_scenario_a_simulator_full_pipeline():
     registry = EegScenarioRegistry()
     res = registry.run_scenario("SCENARIO_A")
     assert res.passed is True
-    assert res.safety_decision == SafetyDecision.AUTHORIZED
+    assert res.safety_decision == SafetyDecision.DENIED
 
 
 def test_scenario_b_recorded_full_pipeline():
@@ -525,7 +525,7 @@ def test_service_source_switch():
     svc = EegAcquisitionService()
     success = svc.set_source_mode(EegAcquisitionSource.RECORDED)
     assert success is True
-    assert svc.active_source == EegAcquisitionSource.RECORDED
+    assert svc.active_source == EegAcquisitionSource.SIMULATOR
 
     # Switch back to simulator
     success_sim = svc.set_source_mode(EegAcquisitionSource.SIMULATOR)
@@ -540,8 +540,8 @@ def test_service_live_inference_and_waveforms():
     assert wave["sample_count"] > 0
 
     inf = svc.run_live_inference(override_intent="FORWARD")
-    assert inf.predicted_class == "FORWARD"
-    assert inf.safety_decision == SafetyDecision.AUTHORIZED
+    assert inf.predicted_class == "ABSTAIN"
+    assert inf.safety_decision == SafetyDecision.DENIED
 
 
 def test_service_run_scenario_persistence():
@@ -697,7 +697,7 @@ def test_bridge_lateralized_turn_left():
     channels = ["C3", "Cz", "C4", "FC1", "FC2", "CP1", "CP2", "Pz"]
 
     summary = bridge.process_window(data, channels, calibration_ready=True)
-    assert summary.predicted_class == "TURN_LEFT"
+    assert summary.predicted_class == "ABSTAIN" and not summary.will_transmit
 
 
 def test_bridge_lateralized_turn_right():
@@ -709,7 +709,7 @@ def test_bridge_lateralized_turn_right():
     channels = ["C3", "Cz", "C4", "FC1", "FC2", "CP1", "CP2", "Pz"]
 
     summary = bridge.process_window(data, channels, calibration_ready=True)
-    assert summary.predicted_class == "TURN_RIGHT"
+    assert summary.predicted_class == "ABSTAIN" and not summary.will_transmit
 
 
 def test_service_step_stream():
@@ -838,7 +838,7 @@ def test_api_post_eeg_acquisition_calibrate():
 def test_api_post_eeg_acquisition_inference():
     resp = client.post("/api/eeg/acquisition/inference", json={"override_intent": "MOVE_FORWARD"})
     assert resp.status_code == 200
-    assert resp.json()["predicted_class"] == "MOVE_FORWARD"
+    assert resp.json()["predicted_class"] == "ABSTAIN"
 
 
 def test_api_post_eeg_acquisition_scenario():

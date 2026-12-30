@@ -164,6 +164,7 @@ export default function ResiliencePage() {
               <h1 className="text-2xl font-bold tracking-tight text-slate-900">
                 Failure Injection & Resilience Laboratory
               </h1>
+              <p className="text-xs font-semibold text-slate-700">Simulated faults only. No physical reliability measurements are available.</p>
               <span className="px-2.5 py-0.5 rounded text-xs font-semibold bg-teal-100 text-teal-800 border border-teal-300">
                 Phase 18
               </span>

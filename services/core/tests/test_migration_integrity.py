@@ -69,6 +69,7 @@ class TestDatabaseMigrationIntegrity:
                 "016_research_analytics",
                 "017_multimodal_sensors",
                 "018_product_foundation",
+                "019_virtual_lab",
             ]
 
             for mig in expected_migrations:
@@ -84,6 +85,7 @@ class TestDatabaseMigrationIntegrity:
                 "product_sessions",
                 "product_demo_runs",
                 "product_demo_results",
+                "lab_log",
             ]
 
             for tbl in critical_tables:

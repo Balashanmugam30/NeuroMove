@@ -7,8 +7,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
-import joblib
-
+from ..foundation import artifacts
 from .models import ModelManifest
 
 logger = logging.getLogger("neuromove.decoding.storage")
@@ -53,7 +52,7 @@ class DecoderStorage:
         meta_path = self.base_dir / f"{model_id}.meta.json"
 
         # Save pipeline with compression
-        joblib.dump(pipeline, artifact_path, compress=3)
+        artifacts.save(pipeline, artifact_path)
         checksum = self._compute_file_sha256(artifact_path)
 
         # Update manifest with checksum and relative path
@@ -97,7 +96,7 @@ class DecoderStorage:
                 f"Model integrity check failed for {model_id}! Expected {manifest.artifact_checksum_sha256}, got {current_checksum}."
             )
 
-        pipeline = joblib.load(artifact_path)
+        pipeline = artifacts.load(artifact_path)
         return pipeline, manifest
 
     def generate_csv_exports(self, model_id: str, manifest: ModelManifest) -> Path:

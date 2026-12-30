@@ -549,8 +549,8 @@ def test_calibration_manager_flow():
         modality=SensorModality.IMU,
         parameters={"zero_bias": [0.0, 0.0, 0.0]},
     )
-    assert snap.is_calibrated is True
-    assert mgr.is_calibrated("sensor_imu_01") is True
+    assert not snap.is_calibrated and not snap.quality_metrics
+    assert not mgr.is_calibrated("sensor_imu_01")
 
     mgr.invalidate_calibration("sensor_imu_01")
     assert mgr.is_calibrated("sensor_imu_01") is False
@@ -561,7 +561,7 @@ def test_calibration_manager_check_all_ready():
     mgr.calibrate_sensor("s1", SensorModality.EEG)
     mgr.calibrate_sensor("s2", SensorModality.IMU)
 
-    assert mgr.check_all_ready(["s1", "s2"]) is True
+    assert not mgr.check_all_ready(["s1", "s2"])
     assert mgr.check_all_ready(["s1", "s2", "s3_uncalib"]) is False
 
 
@@ -732,14 +732,14 @@ def test_context_engine_quiet_vs_contaminated():
 def test_golden_scenario_a_eeg_imu_healthy(golden_scenarios):
     res = golden_scenarios.scenario_a_eeg_imu_healthy()
     assert res["passed"] is True
-    assert res["data"]["is_authorized"] is True
-    assert res["data"]["hil_dispatched"] is True
+    assert res["data"]["is_authorized"] is False
+    assert res["data"]["hil_dispatched"] is False
 
 
 def test_golden_scenario_b_eeg_only(golden_scenarios):
     res = golden_scenarios.scenario_b_eeg_only()
     assert res["passed"] is True
-    assert res["data"]["is_authorized"] is True
+    assert res["data"]["is_authorized"] is False
     assert res["data"]["participating_sensors"] == ["sensor_eeg_sim"]
 
 
@@ -794,8 +794,8 @@ def test_golden_scenario_j_fault_recovery(golden_scenarios):
 def test_golden_scenario_k_authorized_end_to_end(golden_scenarios):
     res = golden_scenarios.scenario_k_authorized_end_to_end()
     assert res["passed"] is True
-    assert res["data"]["is_authorized"] is True
-    assert res["data"]["hil_dispatched"] is True
+    assert res["data"]["is_authorized"] is False
+    assert res["data"]["hil_dispatched"] is False
     assert "virtual emulator" in res["data"]["hil_reason"].lower()
 
 
@@ -861,7 +861,7 @@ def test_ablation_all_modalities_active(service):
     service.start_session("s_all_mods", modalities)
     res = service.process_inference_frame()
     assert len(res["participating_sensors"]) == 6
-    assert res["is_authorized"] is True
+    assert res["is_authorized"] is False
 
 
 def test_ablation_eeg_plus_emg_only(service):
@@ -874,7 +874,7 @@ def test_ablation_eeg_plus_emg_only(service):
 
     res = service.process_inference_frame()
     assert set(res["participating_sensors"]) == {"sensor_eeg_sim", "sensor_emg_sim"}
-    assert res["is_authorized"] is True
+    assert res["is_authorized"] is False
 
 
 def test_ablation_eeg_plus_eog_only(service):
@@ -887,7 +887,7 @@ def test_ablation_eeg_plus_eog_only(service):
 
     res = service.process_inference_frame()
     assert set(res["participating_sensors"]) == {"sensor_eeg_sim", "sensor_eog_sim"}
-    assert res["is_authorized"] is True
+    assert res["is_authorized"] is False
 
 
 def test_ablation_eeg_plus_pressure_only(service):
@@ -900,7 +900,7 @@ def test_ablation_eeg_plus_pressure_only(service):
 
     res = service.process_inference_frame()
     assert set(res["participating_sensors"]) == {"sensor_eeg_sim", "sensor_press_sim"}
-    assert res["is_authorized"] is True
+    assert res["is_authorized"] is False
 
 
 def test_ablation_loss_of_seating_pressure(service):
@@ -1012,7 +1012,7 @@ def test_safety_non_actuation_guarantee(service):
     res = service.process_inference_frame(candidate_intent="FORWARD", eeg_confidence=0.95)
 
     # Downstream target must strictly be Phase 20 ESP32 virtual emulator (0 physical motors)
-    assert res["is_authorized"] is True
+    assert res["is_authorized"] is False
     assert "virtual emulator" in res["hil_reason"].lower()
     assert "0 physical motors" in res["hil_reason"].lower()
 

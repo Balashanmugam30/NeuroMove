@@ -13,9 +13,7 @@ import {
   fetchBandPower,
   fetchTFR,
   fetchDatasetSignal,
-  getExportPsdUrl,
-  getExportBandPowerUrl,
-  getExportAnalysisUrl,
+  fetchDatasetRecording,
 } from "@/lib/api-client";
 import {
   SimulationStatus,
@@ -126,49 +124,42 @@ function EEGLabContent() {
     return () => clearInterval(rateInterval);
   }, [packetCount]);
 
-  // Load recorded signal when in REPLAY mode
-  useEffect(() => {
-    if (sourceMode === "REPLAY") {
-      const loadRecording = async () => {
-        try {
-          // Fetch signal snippet around current replay time
-          const sig = await fetchDatasetSignal(
-            queryDataset,
-            activeRecordingId,
-            ["C3", "Cz", "C4"],
-            Math.max(0, replayTimeSec - 4.0),
-            4.0
-          );
-          if (sig && sig.signals) {
-            // Push recorded snippet into ring buffer
-            const chunk: Record<string, number[]> = {
-              C3: sig.signals.C3 || [],
-              Cz: sig.signals.Cz || [],
-              C4: sig.signals.C4 || [],
-            };
-            ringBufferRef.current.pushChunk(chunk);
-          }
-        } catch (e) {
-          console.error("Failed to load recording signal:", e);
-        }
-      };
-      loadRecording();
+  const [record,setRecord]=useState<Awaited<ReturnType<typeof fetchDatasetSignal>>|null>(null);
+  const [recordError,setRecordError]=useState(false);
+  useEffect(()=>{
+    let current=true;
+    ringBufferRef.current.clear();
+    setRecord(null); setRecordError(false);setReplayTimeSec(4);
+    setPsdData(null);setBandData(null);setTfrData(null);
+    if(sourceMode==="REPLAY"){
+      fetchDatasetRecording(queryDataset,activeRecordingId).then(meta=>{
+        if(meta.cache_status!=="VERIFIED")throw new Error("Unverified");
+        return fetchDatasetSignal(queryDataset,activeRecordingId,["C3","Cz","C4"],0,meta.duration_seconds)
+      }).then(signal=>{if(current)setRecord(signal)}).catch(()=>{if(current)setRecordError(true)});
     }
-  }, [sourceMode, activeRecordingId, queryDataset, replayTimeSec]);
-
+    return ()=>{current=false};
+  },[sourceMode,activeRecordingId,queryDataset]);
+  useEffect(()=>{
+    if(!record||record.recording_id!==activeRecordingId||sourceMode!=="REPLAY")return;
+    const end=Math.round(replayTimeSec*record.sampling_rate_hz);
+    ringBufferRef.current.clear();
+    ringBufferRef.current.pushChunk(Object.fromEntries(Object.entries(record.signals).map(([name,row])=>[name,row.slice(Math.max(0,end-640),end)])));
+  },[record,replayTimeSec,activeRecordingId,sourceMode]);
+  const duration=record?.duration_seconds??0;
+  const cue=record?.events.find(e=>e.onset_seconds<=replayTimeSec && e.onset_seconds+e.duration_seconds>replayTimeSec);
   // Replay timer loop
   useEffect(() => {
-    if (sourceMode !== "REPLAY" || !isReplayPlaying) return;
+    if (sourceMode !== "REPLAY" || !isReplayPlaying || !duration) return;
 
     const interval = setInterval(() => {
       setReplayTimeSec((prev) => {
         const next = prev + 0.2 * replaySpeed;
-        return next > 125.0 ? 0.0 : next;
+        return next > duration ? 0.0 : next;
       });
     }, 200);
 
     return () => clearInterval(interval);
-  }, [sourceMode, isReplayPlaying, replaySpeed]);
+  }, [sourceMode, isReplayPlaying, replaySpeed,duration]);
 
   // Run spectral analyses (Welch, Multitaper, Band power, TFR)
   const runSpectralAnalyses = async (
@@ -209,7 +200,7 @@ function EEGLabContent() {
       setBandData(bp);
       setTfrData(tfr);
     } catch {
-      // Offline fallback
+      setPsdData(null);setBandData(null);setTfrData(null);
     } finally {
       setIsComputingAnalysis(false);
     }
@@ -228,19 +219,14 @@ function EEGLabContent() {
     init();
   }, [sourceMode, activeRecordingId]);
 
-  // Export handlers
-  const handleExportPsd = () => {
-    window.open(getExportPsdUrl(), "_blank");
-  };
-
-  const handleExportBandPower = () => {
-    window.open(getExportBandPowerUrl(), "_blank");
-  };
-
-  const handleExportAnalysisJson = () => {
-    window.open(getExportAnalysisUrl("ses_sim_001"), "_blank");
-  };
-
+  function download(label:string,value:unknown){
+    if(!value || (sourceMode==="REPLAY" && !record))return;
+    const blob=new Blob([JSON.stringify({source:sourceMode==="REPLAY"?record?.provenance:"SYNTHETIC_TEST_DATA",recording:record?.recording_id,checksum:record?.checksum_sha256,window_start_s:0,value})],{type:"application/json"});
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="neuromove-"+label+".json";a.click();URL.revokeObjectURL(a.href);
+  }
+  const handleExportPsd=()=>download("psd",psdData);
+  const handleExportBandPower=()=>download("bands",bandData);
+  const handleExportAnalysisJson=()=>download("analysis",{psdData,bandData,tfrData});
   const isConnected = connectionState === "CONNECTED" || connectionState === "STREAMING";
   const isRecorded = sourceMode === "REPLAY";
 
@@ -387,14 +373,14 @@ function EEGLabContent() {
             <input
               type="range"
               min="0"
-              max="125"
+              max={duration}
               step="0.5"
               value={replayTimeSec}
               onChange={(e) => setReplayTimeSec(parseFloat(e.target.value))}
               className="flex-1 accent-blue-600 cursor-pointer"
             />
             <span className="font-bold text-blue-700">
-              {replayTimeSec.toFixed(1)}s / 125.0s
+              {replayTimeSec.toFixed(1)}s / {duration.toFixed(1)}s
             </span>
           </div>
 
@@ -417,6 +403,7 @@ function EEGLabContent() {
         </div>
       )}
 
+      {isRecorded&&!record&&<p role="status">{recordError?"Recording unavailable. Verify this run in Public Datasets.":"Checking recording…"}</p>}
       {/* Level 1: Electrophysiology Source Summary & 10-20 Topology */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <EEGSourceSummaryCard
@@ -424,7 +411,7 @@ function EEGLabContent() {
           mode={sourceMode}
           channels={["C3", "Cz", "C4"]}
           sampleRateHz={isRecorded ? 160 : 250}
-          connectionState={isRecorded ? "VERIFIED" : connectionState}
+          connectionState={isRecorded ? (record ? "VERIFIED" : "UNAVAILABLE") : connectionState}
           datasetName={isRecorded ? "PhysioNet EEG Motor Movement/Imagery" : undefined}
           recordingId={isRecorded ? activeRecordingId : undefined}
         />
@@ -441,18 +428,18 @@ function EEGLabContent() {
         selectedChannel={selectedChannel}
         sampleRateHz={isRecorded ? 160 : 250}
         activeIntent={isRecorded ? "NONE" : simStatus.current_intent}
-        activeCue={isRecorded ? (replayTimeSec > 4.0 ? "LEFT_IMAGERY" : "REST") : simStatus.current_cue}
-        signalQuality={latestSnapshot?.signal_quality || null}
+        activeCue={isRecorded ? (cue?.neuromove_event_type??"No marker") : simStatus.current_cue}
+        signalQuality={isRecorded ? null : latestSnapshot?.signal_quality || null}
         isRunning={isRecorded ? isReplayPlaying : simStatus.is_running && !simStatus.is_paused}
         ringBuffer={ringBufferRef.current}
-        packetRate={isRecorded ? 16 : packetRate}
-        latencyMs={isRecorded ? 0.4 : latencyMs}
+        packetRate={isRecorded ? null : packetRate}
+        latencyMs={isRecorded ? null : latencyMs}
       />
 
       {/* Level 2 Sub-panel: Electrode Signal Quality & Continuity Matrix */}
       <SignalQualityPanel
-        metrics={latestSnapshot?.signal_quality || null}
-        isConnected={isConnected || isRecorded}
+        metrics={isRecorded ? null : latestSnapshot?.signal_quality || null}
+        isConnected={!isRecorded && isConnected}
         activeFaults={simStatus.active_faults}
       />
 
@@ -490,8 +477,8 @@ function EEGLabContent() {
       {/* Scientific Analysis Provenance & Reproducibility Footer */}
       <AnalysisProvenanceFooter
         version="EEG_ANALYSIS_V1"
-        sessionId={isRecorded ? "ses_eegbci_S001" : "ses_sim_001"}
-        trialId={isRecorded ? "R04" : "trl_001"}
+        sessionId={isRecorded ? activeRecordingId.slice(0,-4) : "ses_sim_001"}
+        trialId={isRecorded ? activeRecordingId.slice(-3) : "trl_001"}
         mode={sourceMode}
         engine="MNE-Python 1.12.1"
       />

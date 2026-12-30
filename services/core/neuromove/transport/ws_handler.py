@@ -33,6 +33,12 @@ logger = logging.getLogger("neuromove.transport.handler")
 
 async def handle_websocket_session(websocket: WebSocket, default_stream: str = "live") -> None:
     """Handle the complete lifecycle of a client WebSocket session."""
+    import re
+
+    origin = websocket.headers.get("origin")
+    if origin and not re.fullmatch(r"https?://(localhost|127\.0\.0\.1)(:[0-9]+)?", origin):
+        await websocket.close(code=1008)
+        return
     await websocket.accept()
 
     conn = ClientConnection(websocket=websocket)

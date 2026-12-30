@@ -298,6 +298,7 @@ export default function AdaptationPage() {
             <h1 className="text-xl font-bold text-slate-900">
               Adaptive Learning & Controlled Model Update Pipeline
             </h1>
+              <p className="text-xs font-semibold text-slate-700">Simulated adaptation only. This workspace cannot deploy a model.</p>
           </div>
           <p className="text-xs text-slate-500 max-w-3xl">
             Controlled, auditable, reversible, and versioned subject-specific model adaptation with zero data leakage guarantees and explicit promotion gates.

@@ -67,7 +67,7 @@ export default function AIModelLaboratoryPage() {
         const epIds = epData.map((e: EpochSummary) => e.epoch_set_id);
         setEpochSets(epIds);
       } catch {
-        setEpochSets(["ep_synthetic_v1"]);
+        setEpochSets([]);
       }
 
 
@@ -169,6 +169,7 @@ export default function AIModelLaboratoryPage() {
                 <h1 className="text-xl font-black text-slate-900 tracking-tight">
                   AI Model Laboratory &amp; Rigorous Evaluation
                 </h1>
+              <p className="text-xs font-semibold text-slate-700">Legacy experiments may have unverified origins. Use Benchmark results for verified public EEG comparisons.</p>
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-200">
                   Phase 12
                 </span>

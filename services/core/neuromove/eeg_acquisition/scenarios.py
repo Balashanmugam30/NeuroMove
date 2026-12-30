@@ -84,11 +84,7 @@ class EegScenarioRegistry:
         )
 
         passed = (
-            cal_snap.is_ready
-            and summary.safety_decision == SafetyDecision.AUTHORIZED
-            and summary.will_transmit is True
-            and summary.transport_status
-            in ("COMMAND_ACCEPTED", "COMMAND_RECEIVED", "COMMAND_DUPLICATE", "COMMAND_ACK")
+            summary.abstain and not summary.will_transmit and summary.predicted_probability is None
         )
 
         return EegE2EResult(
@@ -99,13 +95,13 @@ class EegScenarioRegistry:
                 "acquisition": True,
                 "calibration": cal_snap.is_ready,
                 "safety": True,
-                "hil": passed,
+                "transmission_blocked": passed,
             },
             predicted_intent=summary.predicted_class,
             confidence_score=summary.calibrated_confidence,
             safety_decision=summary.safety_decision,
             hil_status=summary.transport_status,
-            latency_breakdown_ms={"dsp": 1.2, "inference": 2.1, "hil": 2.5},
+            latency_breakdown_ms={},
             passed=passed,
             timestamp=datetime.now(UTC).isoformat(),
         )
@@ -143,9 +139,7 @@ class EegScenarioRegistry:
             calibration_ready=cal_snap.is_ready,
         )
 
-        passed = (
-            cal_snap.is_ready and summary.will_transmit is True and len(adapter._fixture_hash) == 64
-        )
+        passed = summary.abstain and not summary.will_transmit and len(adapter._fixture_hash) == 64
 
         return EegE2EResult(
             result_id=res_id,
@@ -155,13 +149,13 @@ class EegScenarioRegistry:
                 "fixture_hash_verified": True,
                 "replay": True,
                 "safety": True,
-                "hil": passed,
+                "transmission_blocked": passed,
             },
             predicted_intent=summary.predicted_class,
             confidence_score=summary.calibrated_confidence,
             safety_decision=summary.safety_decision,
             hil_status=summary.transport_status,
-            latency_breakdown_ms={"fixture_read": 0.5, "dsp": 1.1, "hil": 2.2},
+            latency_breakdown_ms={},
             passed=passed,
             timestamp=datetime.now(UTC).isoformat(),
         )
@@ -185,7 +179,7 @@ class EegScenarioRegistry:
             confidence_score=0.0,
             safety_decision=SafetyDecision.DENIED,
             hil_status="NO_TRANSMISSION",
-            latency_breakdown_ms={"probe": 0.2},
+            latency_breakdown_ms={},
             passed=passed,
             timestamp=datetime.now(UTC).isoformat(),
         )
@@ -237,7 +231,7 @@ class EegScenarioRegistry:
             confidence_score=summary.calibrated_confidence,
             safety_decision=summary.safety_decision,
             hil_status=summary.transport_status,
-            latency_breakdown_ms={"qc": 0.8},
+            latency_breakdown_ms={},
             passed=passed,
             timestamp=datetime.now(UTC).isoformat(),
         )
@@ -269,7 +263,7 @@ class EegScenarioRegistry:
             confidence_score=0.0,
             safety_decision=SafetyDecision.INVALID,
             hil_status="NO_TRANSMISSION",
-            latency_breakdown_ms={"clock": 0.1},
+            latency_breakdown_ms={},
             passed=passed,
             timestamp=datetime.now(UTC).isoformat(),
         )
@@ -284,12 +278,12 @@ class EegScenarioRegistry:
             data_uv=data_uv,
             channel_names=channels,
             session_id="sess_sc_f",
-            calibration_ready=True,
+            calibration_ready=False,
             force_low_confidence=True,
         )
 
         passed = (
-            (summary.calibrated_confidence < 0.75)
+            (summary.calibrated_confidence is None)
             and (summary.safety_decision == SafetyDecision.HELD)
             and (summary.will_transmit is False)
         )
@@ -306,14 +300,16 @@ class EegScenarioRegistry:
             confidence_score=summary.calibrated_confidence,
             safety_decision=summary.safety_decision,
             hil_status=summary.transport_status,
-            latency_breakdown_ms={"confidence": 0.3},
+            latency_breakdown_ms={},
             passed=passed,
             timestamp=datetime.now(UTC).isoformat(),
         )
 
     def _run_scenario_g(self) -> EegE2EResult:
         """Scenario G — Authorized End-to-End: Valid EEG, confirmed confidence, Phase 17 AUTHORIZED -> HIL ACK."""
-        return self._run_scenario_a()
+        return self._run_scenario_a().model_copy(
+            update={"scenario_id": "SCENARIO_G", "experiment_id": "exp_sc_g"}
+        )
 
     def _run_scenario_h(self) -> EegE2EResult:
         """Scenario H — Disconnect During Streaming: Adapter disconnects -> Stream enters STOPPED/DISCONNECTED."""
@@ -334,7 +330,7 @@ class EegScenarioRegistry:
             confidence_score=0.0,
             safety_decision=SafetyDecision.DENIED,
             hil_status="NO_TRANSMISSION",
-            latency_breakdown_ms={"disconnect": 0.1},
+            latency_breakdown_ms={},
             passed=passed,
             timestamp=datetime.now(UTC).isoformat(),
         )
@@ -357,7 +353,7 @@ class EegScenarioRegistry:
             confidence_score=0.0,
             safety_decision=SafetyDecision.DENIED,
             hil_status="NO_TRANSMISSION",
-            latency_breakdown_ms={"reset": 0.1},
+            latency_breakdown_ms={},
             passed=passed,
             timestamp=datetime.now(UTC).isoformat(),
         )
@@ -391,10 +387,10 @@ class EegScenarioRegistry:
                 "checksum_matching": p1.checksum == p2.checksum if p1 and p2 else False,
             },
             predicted_intent="REPLAY_MATCHED",
-            confidence_score=1.0,
-            safety_decision=SafetyDecision.AUTHORIZED,
+            confidence_score=None,
+            safety_decision=SafetyDecision.DENIED,
             hil_status="DETERMINISTIC_MATCH",
-            latency_breakdown_ms={"replay": 0.4},
+            latency_breakdown_ms={},
             passed=passed,
             timestamp=datetime.now(UTC).isoformat(),
         )

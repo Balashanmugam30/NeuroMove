@@ -130,7 +130,7 @@ export const StageResultSchema = z.object({
   input_count: z.number(),
   output_count: z.number(),
   rejected_count: z.number(),
-  latency_ms: z.number(),
+  latency_ms: z.number().nullable(),
   configuration_hash: z.string(),
   stage_checksum: z.string(),
   warnings: z.array(z.string()),

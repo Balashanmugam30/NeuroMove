@@ -59,7 +59,7 @@ export default function DocsPage() {
         >
           <div className="space-y-2 text-xs text-slate-600 font-sans leading-relaxed">
             <p>
-              The physical mobility control loop is completely hosted on the local Control Station. Sensorimotor decoding, safety state arbitration, and serial ESP32 dispatch execute strictly on <code className="text-code">127.0.0.1:8000</code>.
+              Only virtual motion is available. The local API defaults to <code className="text-code">127.0.0.1:8000</code>.
             </p>
             <p>
               No safety-critical decision is ever delegated to external cloud services or network APIs.

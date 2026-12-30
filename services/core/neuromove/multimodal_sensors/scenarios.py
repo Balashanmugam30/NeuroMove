@@ -57,8 +57,8 @@ class MultimodalGoldenScenarios:
         passed = (
             res["is_movement_valid"] is True
             and res["has_contradiction"] is False
-            and res["is_authorized"] is True
-            and res["hil_dispatched"] is True
+            and res["is_authorized"] is False
+            and res["hil_dispatched"] is False
         )
         return {
             "scenario_id": "SCENARIO_A",
@@ -78,7 +78,7 @@ class MultimodalGoldenScenarios:
         passed = (
             res["is_movement_valid"] is True
             and res["participating_sensors"] == ["sensor_eeg_sim"]
-            and res["is_authorized"] is True
+            and res["is_authorized"] is False
         )
         return {
             "scenario_id": "SCENARIO_B",
@@ -249,7 +249,7 @@ class MultimodalGoldenScenarios:
         passed = (
             res_fault["has_contradiction"] is True
             and res_recovery["has_contradiction"] is False
-            and res_recovery["is_authorized"] is True
+            and res_recovery["is_authorized"] is False
         )
         return {
             "scenario_id": "SCENARIO_J",
@@ -275,13 +275,13 @@ class MultimodalGoldenScenarios:
 
         res = self.service.process_inference_frame(candidate_intent="FORWARD", eeg_confidence=0.94)
         passed = (
-            res["is_authorized"] is True
-            and res["hil_dispatched"] is True
+            res["is_authorized"] is False
+            and res["hil_dispatched"] is False
             and "virtual emulator" in res["hil_reason"].lower()
         )
         return {
             "scenario_id": "SCENARIO_K",
-            "name": "Authorized End-to-End HIL Dispatch (Non-Actuation Enforced)",
+            "name": "Synthetic context without dispatch",
             "passed": passed,
             "data": res,
         }

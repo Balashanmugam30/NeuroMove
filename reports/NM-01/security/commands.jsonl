@@ -1,0 +1,3 @@
+{"command":"pnpm audit --json","exit":1,"seconds":2.66,"remaining":{"info":0,"low":0,"moderate":9,"high":2,"critical":2}}
+{"command":"pnpm audit --prod --json","exit":1,"seconds":2.07,"remaining":{"info":0,"low":0,"moderate":1,"high":1,"critical":0}}
+{"command":"uvx pip-audit --no-deps --disable-pip -r core-deps.txt -f json -o core-audit.json","exit":1,"seconds":17.28}

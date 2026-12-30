@@ -101,7 +101,7 @@ class PreprocessingService:
         # RECORDED EEG from public dataset
         recording_id = request.recording_id or "rec_eegbci_S001_R04"
         raw = self.provider.get_raw_mne(recording_id)
-        source_id = f"rec_{recording_id}"
+        source_id = f"verified_v2_{recording_id}"
         source_meta = {
             "kind": "RECORDED",
             "recording_id": recording_id,
@@ -371,9 +371,21 @@ class PreprocessingService:
         channels: list[str] | None = None,
         start_sec: float = 0.0,
         duration_sec: float = 5.0,
+        original: bool = False,
     ) -> PreprocessingSignalResponse:
         """Extract multi-channel sliced signal snippet from preprocessed artifact."""
-        raw = self.storage.load_processed_raw(result_id)
+        if original:
+            result = self.get_result(result_id)
+            if not result:
+                raise FileNotFoundError(result_id)
+            if result.source_kind == EEGSourceKind.SYNTHETIC:
+                raw = self._get_synthetic_raw(duration_sec=10.0)
+            elif result.recording_id:
+                raw = self.provider.get_raw_mne(result.recording_id)
+            else:
+                raise ValueError("Missing recording")
+        else:
+            raw = self.storage.load_processed_raw(result_id)
         sfreq = float(raw.info["sfreq"])
         total_samples = len(raw.times)
         max_duration = float(raw.times[-1]) if total_samples > 0 else 0.0

@@ -62,6 +62,14 @@ class TestDatasetStorage:
         assert not DatasetStorage().verify_file_checksum(test_file, "wrong_hash")
 
 
+@pytest.fixture(scope="module")
+def authentic():
+    provider = PhysioNetEEGBCIProvider()
+    record = provider.download(["S001"], ["R04"])[0]
+    assert record.provenance == "AUTHENTIC_PUBLIC_DATASET"
+    return record
+
+
 class TestDatasetRegistryAndProvider:
     """Tests for dataset registry and provider metadata extraction."""
 
@@ -84,7 +92,7 @@ class TestDatasetRegistryAndProvider:
         assert subjects[0].source_subject_id == "S001"
         assert len(subjects[0].runs) == 14
 
-    def test_eegbci_recordings_and_events(self) -> None:
+    def test_eegbci_recordings_and_events(self, authentic) -> None:
         """Verify canonical recording models and experimental event markers."""
         provider = PhysioNetEEGBCIProvider(total_subjects=5)
         recs = provider.list_recordings(subject_id="public_subject_001")
@@ -96,14 +104,18 @@ class TestDatasetRegistryAndProvider:
         assert r4.sample_rate_hz == 160
         assert r4.channel_count == 64
         assert len(r4.events) > 0
-        assert r4.events[0].mapping_status == EventMappingStatus.EXACT
-        assert r4.events[0].neuromove_event_type in ("LEFT_IMAGERY", "RIGHT_IMAGERY")
+        assert all(e.mapping_status == EventMappingStatus.EXACT for e in r4.events)
+        assert {e.neuromove_event_type for e in r4.events} == {
+            "REST",
+            "LEFT_IMAGERY",
+            "RIGHT_IMAGERY",
+        }
 
 
 class TestDatasetService:
     """Tests for dataset download, indexing, and replay extraction."""
 
-    def test_download_and_verify(self, dataset_service: DatasetService) -> None:
+    def test_download_and_verify(self, authentic, dataset_service: DatasetService) -> None:
         """Test downloading a run fixture and verifying checksum."""
         downloaded = dataset_service.download_recordings(
             dataset_id="physionet-eegbci",
@@ -120,8 +132,15 @@ class TestDatasetService:
         res = dataset_service.verify_dataset("physionet-eegbci")
         assert res["dataset_id"] == "physionet-eegbci"
 
-    def test_get_signal_replay(self, dataset_service: DatasetService) -> None:
+    def test_get_signal_replay(self, authentic, dataset_service: DatasetService) -> None:
         """Test signal snippet extraction for interactive replay."""
+        import shutil
+
+        from neuromove.datasets.storage import default_storage
+
+        target = dataset_service.storage.resolve_safe_path(authentic.file_reference)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(default_storage.resolve_safe_path(authentic.file_reference), target)
         sig_res = dataset_service.get_signal(
             dataset_id="physionet-eegbci",
             recording_id="rec_eegbci_S001_R04",
@@ -146,13 +165,13 @@ class TestDatasetService:
         """Test dataset quality report."""
         report = dataset_service.get_quality_report("physionet-eegbci")
         assert report.dataset_id == "physionet-eegbci"
-        assert report.overall_status == "EXCELLENT"
+        assert report.overall_status == "UNVERIFIED"
 
 
 class TestAnalysisWithRecordedEEG:
     """Tests for Phase 07 analysis compatibility with Phase 08 recorded EEG."""
 
-    def test_psd_on_recorded_eeg(self) -> None:
+    def test_psd_on_recorded_eeg(self, authentic) -> None:
         """Test computing PSD from recorded EEG run with 160 Hz sample rate."""
         analysis_srv = EEGAnalysisService()
         req = PSDRequest(
@@ -171,7 +190,7 @@ class TestAnalysisWithRecordedEEG:
         assert len(res.frequencies) > 0
         assert res.frequencies[-1] <= 80.0  # Respects Nyquist
 
-    def test_band_power_on_recorded_eeg(self) -> None:
+    def test_band_power_on_recorded_eeg(self, authentic) -> None:
         """Test computing frequency band powers on recorded EEG."""
         analysis_srv = EEGAnalysisService()
         req = BandPowerRequest(
@@ -222,7 +241,7 @@ class TestDatasetAPIEndpoints:
         data = res.json()
         assert len(data) == 14
 
-    def test_api_get_recording_signal(self, client: TestClient) -> None:
+    def test_api_get_recording_signal(self, authentic, client: TestClient) -> None:
         """Test GET /api/datasets/physionet-eegbci/recordings/rec_eegbci_S001_R04/signal."""
         res = client.get(
             "/api/datasets/physionet-eegbci/recordings/rec_eegbci_S001_R04/signal?channels=C3,Cz,C4"
@@ -255,4 +274,4 @@ class TestDatasetAPIEndpoints:
 
         q_res = client.get("/api/datasets/physionet-eegbci/quality-report")
         assert q_res.status_code == 200
-        assert q_res.json()["overall_status"] == "EXCELLENT"
+        assert q_res.json()["overall_status"] in {"PARTIAL", "UNVERIFIED", "VERIFIED"}

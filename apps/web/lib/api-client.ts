@@ -811,9 +811,10 @@ export async function fetchPreprocessingSignal(
   resultId: string,
   channels?: string[],
   startSec?: number,
-  durationSec?: number
+  durationSec?: number, original=false
 ): Promise<PreprocessingSignalResponse> {
   const params = new URLSearchParams();
+  if(original) params.set("original","true");
   if (channels && channels.length > 0) params.append("channels", channels.join(","));
   if (startSec !== undefined) params.append("start_sec", startSec.toString());
   if (durationSec !== undefined) params.append("duration_sec", durationSec.toString());

@@ -76,11 +76,7 @@ export default function HardwarePage() {
     let reconnectTimeout: NodeJS.Timeout;
 
     const connectWs = () => {
-      const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-      const host = window.location.hostname;
-      const port = "8000"; // FastAPI backend port
-      const wsUrl = `${protocol}//${host}:${port}/ws/hardware`;
-
+      const wsUrl=(process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000").replace(/^http/,"ws")+"/ws/hardware";
       try {
         ws = new WebSocket(wsUrl);
 
@@ -120,6 +116,7 @@ export default function HardwarePage() {
     connectWs();
 
     return () => {
+      if(ws) ws.onclose=null;
       clearTimeout(reconnectTimeout);
       ws?.close();
     };
@@ -216,6 +213,7 @@ export default function HardwarePage() {
                   Phase 20
                 </span>
               </h1>
+              <p className="text-xs font-semibold text-slate-700">Virtual diagnostics only. Physical connections and command dispatch are disabled.</p>
               <p className="text-xs text-slate-500">
                 ESP32 protocol validation, deterministic simulation, and hardware abstraction boundary
               </p>

@@ -8,7 +8,6 @@ import json
 import logging
 from pathlib import Path
 
-import joblib
 from sklearn.pipeline import Pipeline
 
 from neuromove.experiments.models import (
@@ -16,6 +15,8 @@ from neuromove.experiments.models import (
     ModelCard,
     OutOfFoldPredictionSet,
 )
+
+from ..foundation import artifacts
 
 logger = logging.getLogger("neuromove.experiments.storage")
 
@@ -47,7 +48,7 @@ class ExperimentStorage:
         """Serialize scikit-learn pipeline to compressed joblib file with SHA-256 checksum."""
         self.models_dir.mkdir(parents=True, exist_ok=True)
         artifact_path = self.models_dir / f"{model_id}.joblib"
-        joblib.dump(pipeline, artifact_path, compress=3)
+        artifacts.save(pipeline, artifact_path)
         checksum = self.compute_file_sha256(artifact_path)
         logger.info("Saved model artifact %s (SHA-256: %s)", artifact_path, checksum)
         return artifact_path, checksum
@@ -68,7 +69,7 @@ class ExperimentStorage:
                     f"Expected SHA-256: {expected_checksum}, Found: {current_checksum}"
                 )
 
-        return joblib.load(path)
+        return artifacts.load(path)
 
     def save_experiment_detail(self, detail: ExperimentDetail) -> Path:
         """Save full experiment metadata JSON."""

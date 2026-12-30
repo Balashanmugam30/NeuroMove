@@ -46,144 +46,24 @@ const FALLBACK_DEFAULT_CONFIG: PreprocessingConfig = {
   },
 };
 
-const FALLBACK_RESULT: PreprocessingResult = {
-  result_id: "pre_5c162ad331ee_default",
-  pipeline_version: "EEG_PREPROCESSING_V1",
-  config_hash: "5c162ad331ee6af3",
-  source_kind: "SYNTHETIC",
-  input_sample_rate_hz: 250.0,
-  output_sample_rate_hz: 250.0,
-  input_channels: ["Fc5", "C3", "Cz", "C4"],
-  output_channels: ["Fc5", "C3", "Cz", "C4"],
-  duration_seconds: 10.0,
-  event_count: 3,
-  artifact_file_path: "data/processed/pre_5c162ad331ee_default_raw.fif",
-  artifact_checksum_sha256: "a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4e5f67890a1b2c3d4e5f67890",
-  integrity_report: {
-    sample_count: 2500,
-    channel_count: 4,
-    nan_count: 0,
-    inf_count: 0,
-    min_amplitude_uv: -42.5,
-    max_amplitude_uv: 38.2,
-    flatline_channels: [],
-    amplitude_outlier_candidates: 0,
-    status: "HEALTHY",
-  },
-  stage_audit: [
-    {
-      stage: "VALIDATE",
-      status: "COMPLETED",
-      started_at: "2026-09-01T00:00:00Z",
-      completed_at: "2026-09-01T00:00:00Z",
-      duration_ms: 1.2,
-      parameters: { channels: 4, sampling_rate: 250.0 },
-      warnings: [],
-    },
-    {
-      stage: "REFERENCE",
-      status: "COMPLETED",
-      started_at: "2026-09-01T00:00:00Z",
-      completed_at: "2026-09-01T00:00:00Z",
-      duration_ms: 2.4,
-      parameters: { reference: "average" },
-      warnings: [],
-    },
-    {
-      stage: "FILTER",
-      status: "COMPLETED",
-      started_at: "2026-09-01T00:00:00Z",
-      completed_at: "2026-09-01T00:00:00Z",
-      duration_ms: 8.5,
-      parameters: { highpass_hz: 0.5, lowpass_hz: 40.0, method: "fir" },
-      warnings: [],
-    },
-    {
-      stage: "NOTCH",
-      status: "SKIPPED",
-      started_at: "2026-09-01T00:00:00Z",
-      completed_at: "2026-09-01T00:00:00Z",
-      duration_ms: 0.1,
-      parameters: { reason: "disabled" },
-      warnings: [],
-    },
-    {
-      stage: "RESAMPLE",
-      status: "SKIPPED",
-      started_at: "2026-09-01T00:00:00Z",
-      completed_at: "2026-09-01T00:00:00Z",
-      duration_ms: 0.1,
-      parameters: { reason: "disabled" },
-      warnings: [],
-    },
-    {
-      stage: "ARTIFACT",
-      status: "SKIPPED",
-      started_at: "2026-09-01T00:00:00Z",
-      completed_at: "2026-09-01T00:00:00Z",
-      duration_ms: 0.1,
-      parameters: { method: "NONE" },
-      warnings: [],
-    },
-    {
-      stage: "FINAL_VALIDATE",
-      status: "COMPLETED",
-      started_at: "2026-09-01T00:00:00Z",
-      completed_at: "2026-09-01T00:00:00Z",
-      duration_ms: 1.5,
-      parameters: { status: "HEALTHY" },
-      warnings: [],
-    },
-  ],
-  warnings: [],
-  software_versions: { mne: "1.12.1", numpy: "2.5.2", scipy: "1.18.1" },
-  created_at: "2026-09-01T00:00:00Z",
-};
-
-const FALLBACK_RAW_SIGNAL: PreprocessingSignalResponse = {
-  result_id: "raw_mock",
-  sampling_rate_hz: 250.0,
-  channels: ["Fc5", "C3", "Cz", "C4"],
-  timestamps: Array.from({ length: 500 }, (_, i) => i / 250.0),
-  signals: {
-    C3: Array.from({ length: 500 }, (_, i) => 15 * Math.sin(2 * Math.PI * 12 * (i / 250)) + 12 * Math.sin(2 * Math.PI * 0.3 * (i / 250))),
-    Cz: Array.from({ length: 500 }, (_, i) => 25 * Math.sin(2 * Math.PI * 0.3 * (i / 250)) + 5 * Math.sin(2 * Math.PI * 10 * (i / 250))),
-    C4: Array.from({ length: 500 }, (_, i) => 20 * Math.sin(2 * Math.PI * 12 * (i / 250))),
-    Fc5: Array.from({ length: 500 }, (_, i) => 10 * Math.sin(2 * Math.PI * 10 * (i / 250))),
-  },
-  events: [],
-};
-
-const FALLBACK_PROC_SIGNAL: PreprocessingSignalResponse = {
-  result_id: "pre_5c162ad331ee_default",
-  sampling_rate_hz: 250.0,
-  channels: ["Fc5", "C3", "Cz", "C4"],
-  timestamps: Array.from({ length: 500 }, (_, i) => i / 250.0),
-  signals: {
-    C3: Array.from({ length: 500 }, (_, i) => 15 * Math.sin(2 * Math.PI * 12 * (i / 250))),
-    Cz: Array.from({ length: 500 }, (_, i) => 5 * Math.sin(2 * Math.PI * 10 * (i / 250))),
-    C4: Array.from({ length: 500 }, (_, i) => 20 * Math.sin(2 * Math.PI * 12 * (i / 250))),
-    Fc5: Array.from({ length: 500 }, (_, i) => 10 * Math.sin(2 * Math.PI * 10 * (i / 250))),
-  },
-  events: [],
-};
-
 export default function PreprocessingWorkspacePage() {
   const [sourceKind, setSourceKind] = useState<EEGSourceKind>("SYNTHETIC");
   const selectedRecordingId = "rec_eegbci_S001_R04";
   const [config, setConfig] = useState<PreprocessingConfig>(FALLBACK_DEFAULT_CONFIG);
   const [preview, setPreview] = useState<PreprocessingPreview | null>(null);
-  const [result, setResult] = useState<PreprocessingResult | null>(FALLBACK_RESULT);
-  const [rawSignal] = useState<PreprocessingSignalResponse | null>(FALLBACK_RAW_SIGNAL);
-  const [procSignal, setProcSignal] = useState<PreprocessingSignalResponse | null>(FALLBACK_PROC_SIGNAL);
+  const [result, setResult] = useState<PreprocessingResult | null>(null);
+  const [rawSignal,setRawSignal] = useState<PreprocessingSignalResponse | null>(null);
+  const [procSignal, setProcSignal] = useState<PreprocessingSignalResponse | null>(null);
   const [manifest, setManifest] = useState<PreprocessingManifest | null>(null);
   const [selectedChannel, setSelectedChannel] = useState<string>("C3");
 
   const [isRunning, setIsRunning] = useState<boolean>(false);
   const [activeStep, setActiveStep] = useState<string | null>(null);
 
+  const [error,setError]=useState("");
   // Load initial preview when config or source changes
   useEffect(() => {
+    setResult(null);setProcSignal(null);setRawSignal(null);setManifest(null);setError("");
     const updatePreview = async () => {
       try {
         const req: PreprocessingRequest = {
@@ -194,7 +74,7 @@ export default function PreprocessingWorkspacePage() {
         const prev = await previewPreprocessingPipeline(req);
         setPreview(prev);
       } catch {
-        // Fallback preview
+        setPreview(null);setError("Source unavailable or configuration invalid.");
       }
     };
     updatePreview();
@@ -211,21 +91,18 @@ export default function PreprocessingWorkspacePage() {
         config,
       };
 
-      // Simulated step transitions for visual feedback
-      setTimeout(() => setActiveStep("FILTERING"), 200);
-      setTimeout(() => setActiveStep("FINAL_VALIDATE"), 400);
-
       const res = await runPreprocessingPipeline(req);
       setResult(res);
 
-      const [procSig, man] = await Promise.all([
-        fetchPreprocessingSignal(res.result_id, ["Fc5", "C3", "Cz", "C4"], 0.0, 2.0).catch(() => FALLBACK_PROC_SIGNAL),
-        fetchPreprocessingManifest(res.result_id).catch(() => null),
+      const [procSig, man,raw] = await Promise.all([
+        fetchPreprocessingSignal(res.result_id, ["C3", "Cz", "C4"], 0.0, 2.0),
+        fetchPreprocessingManifest(res.result_id),
+        fetchPreprocessingSignal(res.result_id,["C3","Cz","C4"],0,2,true),
       ]);
-      setProcSignal(procSig);
+      setProcSignal(procSig);setRawSignal(raw);setError("");
       setManifest(man);
     } catch {
-      // Retain fallback result on offline error
+      setResult(null);setError("Processing failed. Verify the source and settings.");
     } finally {
       setIsRunning(false);
       setActiveStep(null);
@@ -337,6 +214,7 @@ export default function PreprocessingWorkspacePage() {
         />
       )}
 
+      {!result && <p role="status">Pipeline Execution Stage Audit · {error || "Run the pipeline to view measured stages."}</p>}
       {/* 5. Stage Audit Trail & Export Manifest */}
       {result && (
         <StageAuditCard

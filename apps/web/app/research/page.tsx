@@ -74,123 +74,7 @@ export default function ResearchLabPage() {
         setSelectedExperiment(data[0]);
       }
     } catch {
-      // Fallback mock baseline for offline preview
-      const mockExp: ResearchExperiment = {
-        experiment_id: "exp_baseline_benchmark_01",
-        title: "Baseline Motor Imagery CSP+LDA Benchmark",
-        description: "Reference offline calibration benchmark with strict non-actuation verification.",
-        analysis_type: "BENCHMARK",
-        status: "READY",
-        replay_mode: "DETERMINISTIC_ACCELERATED",
-        source_session_ids: ["sess_mi_sub01_01", "sess_mi_sub01_02"],
-        dataset_id: "ds_mi_standard",
-        grouping_strategy: "GROUP_BY_SUBJECT",
-        manifest: {
-          manifest_id: "man_baseline_01",
-          experiment_id: "exp_baseline_benchmark_01",
-          app_version: "1.0.0",
-          git_commit: "63c8584",
-          source_session_ids: ["sess_mi_sub01_01", "sess_mi_sub01_02"],
-          source_checksums: { sess_mi_sub01_01: "chk_sub01_01", sess_mi_sub01_02: "chk_sub01_02" },
-          channel_names: ["C3", "Cz", "C4", "FC1", "FC2", "CP1", "CP2", "Pz"],
-          sampling_rate: 250,
-          montage: "10_20_STANDARD",
-          clock_config: { normalization: "INTERPOLATED_UNIFORM" },
-          qc_config: { flatline_threshold_uv: 0.1, saturation_threshold_uv: 450.0 },
-          dsp_config: { lowcut: 8.0, highcut: 30.0, notch: 50.0, order: 4 },
-          epoch_config: { tmin: 0.5, tmax: 2.5, baseline: [-0.5, 0.0] },
-          feature_config: { methods: ["BAND_POWER_MU", "BAND_POWER_BETA"] },
-          csp_config: { n_components: 4 },
-          model_id: "lda_csp_mi_v1",
-          model_version: "1.0.0",
-          personalization_profile: { enabled: true, adaptation_rate: 0.05 },
-          adaptation_state: { mode: "ONLINE_EMA", alpha: 0.95 },
-          confidence_policy: { threshold: 0.80, confirmation_window_ms: 250 },
-          intent_policy: { mode: "VELOCITY_MODULATED" },
-          safety_policy: { strict_boundary: true },
-          hil_profile: { target: "ESP32_EMULATOR_VIRTUAL" },
-          seed: 42,
-          numerical_tolerances: { absolute: 0.0001, relative: 0.001 },
-          analysis_parameters: {},
-          export_version: "1.0.0",
-          is_sealed: true,
-          manifest_hash: "3a7b9c4d8e1f029384756abcdef1234567890abcdef1234567890abcdef123456",
-          created_at: new Date().toISOString(),
-          sealed_at: new Date().toISOString(),
-        },
-        stages: [
-          { stage: "SOURCE", status: "PASSED", input_count: 30, output_count: 30, rejected_count: 0, latency_ms: 0.4, configuration_hash: "cfg_01", stage_checksum: "src_hash_01", warnings: [], errors: [], metadata: {}, timestamp: new Date().toISOString() },
-          { stage: "ACQUISITION", status: "PASSED", input_count: 30, output_count: 30, rejected_count: 0, latency_ms: 1.1, configuration_hash: "cfg_01", stage_checksum: "acq_hash_01", warnings: [], errors: [], metadata: {}, timestamp: new Date().toISOString() },
-          { stage: "CLOCK", status: "PASSED", input_count: 30, output_count: 30, rejected_count: 0, latency_ms: 0.3, configuration_hash: "cfg_01", stage_checksum: "clk_hash_01", warnings: [], errors: [], metadata: {}, timestamp: new Date().toISOString() },
-          { stage: "QC", status: "PASSED", input_count: 30, output_count: 30, rejected_count: 0, latency_ms: 0.7, configuration_hash: "cfg_01", stage_checksum: "qc_hash_01", warnings: [], errors: [], metadata: {}, timestamp: new Date().toISOString() },
-          { stage: "DSP", status: "PASSED", input_count: 30, output_count: 30, rejected_count: 0, latency_ms: 1.4, configuration_hash: "cfg_01", stage_checksum: "dsp_hash_01", warnings: [], errors: [], metadata: {}, timestamp: new Date().toISOString() },
-          { stage: "EPOCH", status: "PASSED", input_count: 30, output_count: 30, rejected_count: 0, latency_ms: 0.8, configuration_hash: "cfg_01", stage_checksum: "ep_hash_01", warnings: [], errors: [], metadata: {}, timestamp: new Date().toISOString() },
-          { stage: "FEATURES", status: "PASSED", input_count: 30, output_count: 30, rejected_count: 0, latency_ms: 1.6, configuration_hash: "cfg_01", stage_checksum: "ft_hash_01", warnings: [], errors: [], metadata: {}, timestamp: new Date().toISOString() },
-          { stage: "CSP", status: "PASSED", input_count: 30, output_count: 30, rejected_count: 0, latency_ms: 1.2, configuration_hash: "cfg_01", stage_checksum: "csp_hash_01", warnings: [], errors: [], metadata: {}, timestamp: new Date().toISOString() },
-          { stage: "MODEL", status: "PASSED", input_count: 30, output_count: 30, rejected_count: 0, latency_ms: 1.5, configuration_hash: "cfg_01", stage_checksum: "mdl_hash_01", warnings: [], errors: [], metadata: {}, timestamp: new Date().toISOString() },
-          { stage: "PERSONALIZATION", status: "PASSED", input_count: 30, output_count: 30, rejected_count: 0, latency_ms: 0.5, configuration_hash: "cfg_01", stage_checksum: "pers_hash_01", warnings: [], errors: [], metadata: {}, timestamp: new Date().toISOString() },
-          { stage: "ADAPTATION", status: "PASSED", input_count: 30, output_count: 30, rejected_count: 0, latency_ms: 0.6, configuration_hash: "cfg_01", stage_checksum: "adp_hash_01", warnings: [], errors: [], metadata: {}, timestamp: new Date().toISOString() },
-          { stage: "CONFIDENCE", status: "PASSED", input_count: 30, output_count: 30, rejected_count: 0, latency_ms: 0.4, configuration_hash: "cfg_01", stage_checksum: "cnf_hash_01", warnings: [], errors: [], metadata: {}, timestamp: new Date().toISOString() },
-          { stage: "INTENT", status: "PASSED", input_count: 30, output_count: 30, rejected_count: 0, latency_ms: 0.5, configuration_hash: "cfg_01", stage_checksum: "int_hash_01", warnings: [], errors: [], metadata: {}, timestamp: new Date().toISOString() },
-          { stage: "SAFETY", status: "PASSED", input_count: 30, output_count: 30, rejected_count: 0, latency_ms: 1.2, configuration_hash: "cfg_01", stage_checksum: "sft_hash_01", warnings: [], errors: [], metadata: {}, timestamp: new Date().toISOString() },
-          { stage: "HIL", status: "PASSED", input_count: 30, output_count: 30, rejected_count: 0, latency_ms: 2.1, configuration_hash: "cfg_01", stage_checksum: "hil_hash_01", warnings: [], errors: [], metadata: {}, timestamp: new Date().toISOString() },
-        ],
-        metrics: {
-          experiment_id: "exp_baseline_benchmark_01",
-          accuracy: 0.90,
-          balanced_accuracy: 0.895,
-          precision_macro: 0.89,
-          recall_macro: 0.90,
-          f1_macro: 0.895,
-          per_class_precision: { MOVE_FORWARD: 0.92, TURN_LEFT: 0.88, TURN_RIGHT: 0.89, STOP: 0.91 },
-          per_class_recall: { MOVE_FORWARD: 0.91, TURN_LEFT: 0.90, TURN_RIGHT: 0.88, STOP: 0.91 },
-          per_class_f1: { MOVE_FORWARD: 0.915, TURN_LEFT: 0.89, TURN_RIGHT: 0.885, STOP: 0.91 },
-          confusion_matrix: {
-            classes: ["MOVE_FORWARD", "TURN_LEFT", "TURN_RIGHT", "STOP"],
-            matrix: [[7, 0, 1, 0], [0, 7, 0, 1], [1, 0, 6, 0], [0, 0, 0, 8]],
-            normalized_matrix: [[0.875, 0, 0.125, 0], [0, 0.875, 0, 0.125], [0.14, 0, 0.86, 0], [0, 0, 0, 1.0]],
-            total_samples: 30,
-          },
-          expected_calibration_error: 0.042,
-          brier_score: 0.081,
-          roc_auc_macro: 0.94,
-          pr_auc_macro: 0.93,
-          total_trials: 30,
-          evaluated_trials: 30,
-          rejected_trials: 0,
-          rejection_rate: 0.0,
-          evaluated_at: new Date().toISOString(),
-        },
-        latency_analytics: {
-          per_stage: {
-            SOURCE: { min_ms: 0.3, max_ms: 0.6, mean_ms: 0.4, median_ms: 0.4, p50_ms: 0.4, p90_ms: 0.5, p95_ms: 0.6, p99_ms: 0.6, sample_count: 30 },
-            ACQUISITION: { min_ms: 0.9, max_ms: 1.4, mean_ms: 1.1, median_ms: 1.1, p50_ms: 1.1, p90_ms: 1.3, p95_ms: 1.4, p99_ms: 1.4, sample_count: 30 },
-            DSP: { min_ms: 1.1, max_ms: 1.8, mean_ms: 1.4, median_ms: 1.4, p50_ms: 1.4, p90_ms: 1.7, p95_ms: 1.8, p99_ms: 1.8, sample_count: 30 },
-            FEATURES: { min_ms: 1.2, max_ms: 2.1, mean_ms: 1.6, median_ms: 1.6, p50_ms: 1.6, p90_ms: 1.9, p95_ms: 2.0, p99_ms: 2.1, sample_count: 30 },
-            CSP: { min_ms: 0.9, max_ms: 1.6, mean_ms: 1.2, median_ms: 1.2, p50_ms: 1.2, p90_ms: 1.5, p95_ms: 1.6, p99_ms: 1.6, sample_count: 30 },
-            MODEL: { min_ms: 1.1, max_ms: 1.9, mean_ms: 1.5, median_ms: 1.5, p50_ms: 1.5, p90_ms: 1.8, p95_ms: 1.9, p99_ms: 1.9, sample_count: 30 },
-            SAFETY: { min_ms: 0.8, max_ms: 1.5, mean_ms: 1.2, median_ms: 1.2, p50_ms: 1.2, p90_ms: 1.4, p95_ms: 1.5, p99_ms: 1.5, sample_count: 30 },
-            HIL: { min_ms: 1.5, max_ms: 2.8, mean_ms: 2.1, median_ms: 2.1, p50_ms: 2.1, p90_ms: 2.6, p95_ms: 2.7, p99_ms: 2.8, sample_count: 30 },
-          },
-          total_pipeline: {
-            min_ms: 7.8,
-            max_ms: 18.2,
-            mean_ms: 14.2,
-            median_ms: 14.0,
-            p50_ms: 14.0,
-            p90_ms: 16.8,
-            p95_ms: 17.5,
-            p99_ms: 18.2,
-            sample_count: 30,
-          },
-        },
-        is_sealed: true,
-        result_hash: "9f8e7d6c5b4a3210fedcba0987654321fedcba0987654321fedcba0987654321",
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-      };
-      setExperiments([mockExp]);
-      setSelectedExperiment(mockExp);
+      setExperiments([]);setSelectedExperiment(null);
     } finally {
       setIsLoading(false);
     }
@@ -200,7 +84,7 @@ export default function ResearchLabPage() {
     try {
       const exp = await createResearchExperiment({
         title: `Research Study ${experiments.length + 1}`,
-        description: "Evaluative offline MI benchmark",
+        description: "Synthetic diagnostic replay",
         analysis_type: "BENCHMARK",
         seed: 42,
       });
@@ -297,8 +181,8 @@ export default function ResearchLabPage() {
     <div className="space-y-6 font-sans">
       <PageHeader
         category="Research & Evidence"
-        title="Research Lab & Scientific Evaluation Platform"
-        description="Deterministic replay, multi-stage provenance, scientific classification & calibration metrics, ablations, robustness sweeps, and reproducibility audits."
+        title="Synthetic research lab"
+        description="Ablation and robustness values are illustrative simulations. See Benchmark results for measured public EEG evaluations."
         mode={operatingMode}
       />
 

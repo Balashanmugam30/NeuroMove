@@ -186,6 +186,7 @@ export default function SafetyWorkspacePage() {
           <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mt-1">
             Safety Arbitration & Constraint Evaluation Gate
           </h1>
+              <p className="text-xs font-semibold text-slate-700">Simulation only. Test inputs cannot authorize hardware.</p>
           <p className="text-sm text-slate-600 mt-1 max-w-3xl">
             Deterministic software safety gate arbitrating Phase 16 intent lifecycle states against 13 modular
             constraints, fail-safe precedence rules, rate limits, and fail-closed policies before downstream execution.

@@ -1,0 +1,2 @@
+{"command":".venv/Scripts/python scripts/nm01_stream.py --seconds 300","exit":1,"seconds":2.75}
+{"command":".venv/Scripts/python scripts/nm01_stream.py --seconds 300","exit":0,"seconds":302.13}

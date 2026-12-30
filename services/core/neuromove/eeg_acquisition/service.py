@@ -135,6 +135,8 @@ class EegAcquisitionService:
         self, source_type: EegAcquisitionSource, device_id: str | None = None
     ) -> bool:
         """Switch active acquisition adapter mode."""
+        if source_type == EegAcquisitionSource.PHYSICAL:
+            return False
         self.adapter.stop_stream()
         self.adapter.disconnect()
 
@@ -144,6 +146,7 @@ class EegAcquisitionService:
             self.active_device_id = device_id or "sim_bioamp_01"
         elif source_type == EegAcquisitionSource.RECORDED:
             self.adapter = self.recorded_adapter
+            self.active_source = EegAcquisitionSource.SIMULATOR
             self.active_device_id = device_id or "recorded_fixture_01"
         elif source_type == EegAcquisitionSource.PHYSICAL:
             self.adapter = self.physical_adapter
@@ -239,6 +242,9 @@ class EegAcquisitionService:
             "sample_count": downsampled.shape[1] if len(downsampled.shape) == 2 else 0,
             "sampling_rate": self._active_config.sampling_rate if self._active_config else 250,
             "data": downsampled.tolist(),
+            "provenance": "SYNTHETIC_TEST_DATA"
+            if self.active_source == EegAcquisitionSource.SIMULATOR
+            else "UNKNOWN_OR_UNVERIFIED",
             "timestamp": datetime.now(UTC).isoformat(),
         }
 

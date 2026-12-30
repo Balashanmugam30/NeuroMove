@@ -15,6 +15,7 @@ from .models import (
     CalibrationReport,
     CalibrationSession,
     CalibrationSessionStatus,
+    CalibrationSourceMode,
     CalibrationTrial,
     CalibrationTrialStatus,
     CreateSubjectProfileRequest,
@@ -83,27 +84,15 @@ class CalibrationService:
 
     def list_subject_profiles(self) -> list[SubjectProfile]:
         """List all registered subject profiles."""
-        profiles = self.storage.list_subject_profiles()
-        if not profiles:
-            # Seed default demo profiles if empty
-            p1 = self.create_subject_profile(
-                CreateSubjectProfileRequest(
-                    subject_id="sub-001", preferred_hand="RIGHT", display_name="Subject 001"
-                )
-            )
-            p2 = self.create_subject_profile(
-                CreateSubjectProfileRequest(
-                    subject_id="sub-002", preferred_hand="LEFT", display_name="Subject 002"
-                )
-            )
-            return [p1, p2]
-        return profiles
+        return self.storage.list_subject_profiles()
 
     # 2. Calibration Sessions
     def start_session(
         self, request: StartCalibrationSessionRequest
     ) -> tuple[CalibrationSession, list[CalibrationTrial]]:
         """Initialize and arm a calibration session with deterministic trial schedule."""
+        if request.source_mode != CalibrationSourceMode.SIMULATION:
+            raise ValueError("Cue practice supports synthetic simulation only")
         now_iso = datetime.now(UTC).isoformat()
         protocol = request.protocol or CalibrationProtocolEngine.get_default_protocol()
 
@@ -216,7 +205,10 @@ class CalibrationService:
                 f"Insufficient valid calibration trials ({len(valid_trials)}) to personalize model (minimum 4)."
             )
 
-        # If synthetic epochs not provided, generate realistic motor-imagery signals for each trial
+        if session.source_mode != CalibrationSourceMode.SIMULATION:
+            raise ValueError("Only synthetic practice sessions support this operation")
+        if (epochs_data is None) != (labels is None):
+            raise ValueError("Expected paired samples and labels")
         if epochs_data is None or labels is None:
             epochs_data, labels = self._generate_synthetic_trial_epochs(
                 valid_trials, config.random_state

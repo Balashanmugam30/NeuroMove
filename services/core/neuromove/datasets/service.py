@@ -45,7 +45,7 @@ class DatasetService:
         defn = provider.get_definition()
 
         # Check local cache for actual files
-        recordings = provider.list_recordings()
+        recordings = provider.list_recordings(storage=self.storage)
         downloaded_count = 0
         verified_count = 0
         total_bytes = 0
@@ -55,7 +55,7 @@ class DatasetService:
             if path.exists() and path.stat().st_size > 0:
                 downloaded_count += 1
                 total_bytes += path.stat().st_size
-                if r.checksum_sha256 and r.checksum_sha256 != "0" * 64:
+                if r.cache_status == DatasetCacheStatus.VERIFIED:
                     verified_count += 1
 
         if downloaded_count == 0:
@@ -86,14 +86,14 @@ class DatasetService:
     ) -> list[DatasetRecording]:
         """Query recordings for a dataset with optional filters."""
         provider = self.registry.get_provider(dataset_id)
-        recs = provider.list_recordings(subject_id=subject_id)
+        recs = provider.list_recordings(subject_id=subject_id, storage=self.storage)
         if task:
             recs = [r for r in recs if r.task == task or task in r.normalized_task_label]
         return recs
 
     def get_recording(self, dataset_id: str, recording_id: str) -> DatasetRecording:
         """Get single recording details and annotations."""
-        recs = self.get_recordings(dataset_id)
+        recs = self.get_recordings(dataset_id, recording_id[-8:-4])
         for r in recs:
             if r.recording_id == recording_id:
                 return r
@@ -118,7 +118,7 @@ class DatasetService:
     def verify_dataset(self, dataset_id: str) -> dict[str, Any]:
         """Run integrity check on cached files."""
         provider = self.registry.get_provider(dataset_id)
-        recordings = provider.list_recordings()
+        recordings = provider.list_recordings(storage=self.storage)
 
         total = len(recordings)
         verified = 0
@@ -175,6 +175,9 @@ class DatasetService:
         ]
 
         return DatasetSignalResponse(
+            provenance=raw_dict["provenance"],
+            checksum_sha256=raw_dict["checksum_sha256"],
+            units="uV",
             recording_id=recording_id,
             dataset_id=dataset_id,
             subject_id=raw_dict["subject_id"],
@@ -194,7 +197,7 @@ class DatasetService:
         """Generate reproducibility manifest."""
         provider = self.registry.get_provider(dataset_id)
         defn = provider.get_definition()
-        recordings = provider.list_recordings()
+        recordings = provider.list_recordings(storage=self.storage)
 
         checksums: list[DatasetChecksumRecord] = []
         for r in recordings:
@@ -205,7 +208,8 @@ class DatasetService:
                         relative_path=r.file_reference,
                         size_bytes=path.stat().st_size,
                         sha256=r.checksum_sha256,
-                        verification_status="VERIFIED",
+                        verification_status=r.cache_status.value,
+                        retrieved_at=r.created_at,
                     )
                 )
 
@@ -219,13 +223,14 @@ class DatasetService:
                 "license": defn.license,
             },
             records_count=len(checksums),
+            recordings=[r for r in recordings if r.checksum_sha256],
             checksums=checksums,
         )
 
     def get_quality_report(self, dataset_id: str) -> IngestionQualityReport:
         """Produce scientific ingestion quality report."""
         provider = self.registry.get_provider(dataset_id)
-        recordings = provider.list_recordings()
+        recordings = provider.list_recordings(storage=self.storage)
         verified = sum(1 for r in recordings if r.cache_status == DatasetCacheStatus.VERIFIED)
 
         return IngestionQualityReport(
@@ -233,13 +238,15 @@ class DatasetService:
             files_discovered=len(recordings),
             files_downloaded=verified,
             files_verified=verified,
-            files_failed=0,
+            files_failed=sum(r.cache_status == DatasetCacheStatus.CORRUPT for r in recordings),
             recordings_indexed=len(recordings),
             recordings_failed=0,
             metadata_missing=0,
             channel_anomalies=0,
             event_anomalies=0,
-            overall_status="EXCELLENT",
+            overall_status="VERIFIED"
+            if verified == len(recordings)
+            else ("PARTIAL" if verified else "UNVERIFIED"),
         )
 
     def _persist_recordings(self, dataset_id: str, recordings: list[DatasetRecording]) -> None:

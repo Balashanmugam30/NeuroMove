@@ -179,6 +179,7 @@ export default function MultimodalSensorsPage() {
                 <h1 className="text-2xl font-bold text-slate-900">
                   Multimodal Sensors & Fusion Engine
                 </h1>
+              <p className="text-xs font-semibold text-slate-700">Simulated sensors and scripted EEG confidence. No physical device is connected.</p>
                 <span className="px-2.5 py-0.5 text-2xs font-mono font-bold bg-teal-50 text-teal-700 border border-teal-200 rounded-full">
                   Phase 23
                 </span>

@@ -219,8 +219,14 @@ class EegLiveInferenceSummary(BaseModel):
     inference_id: str
     timestamp: str
     predicted_class: str
-    predicted_probability: float
-    calibrated_confidence: float
+    predicted_probability: float | None
+    calibrated_confidence: float | None
+    provenance: str = "UNKNOWN_OR_UNVERIFIED"
+    quality: list[str] = Field(default_factory=list)
+    model_available: bool = False
+    abstain: bool = True
+    reason: str = "model_unavailable"
+    processing_ms: float | None = None
     confidence_policy: str
     temporal_confirmation_state: str
     intent_state: str
@@ -252,7 +258,7 @@ class EegE2EResult(BaseModel):
     scenario_id: str
     stage_results: dict[str, bool]
     predicted_intent: str
-    confidence_score: float
+    confidence_score: float | None
     safety_decision: SafetyDecision
     hil_status: str
     latency_breakdown_ms: dict[str, float]

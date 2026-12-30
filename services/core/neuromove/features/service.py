@@ -86,6 +86,10 @@ class EpochingFeatureService:
                 raise FileNotFoundError(
                     f"Preprocessing result '{request.preprocessing_result_id}' not found."
                 )
+            if res.source_kind != request.source_kind or (
+                res.recording_id and res.recording_id != request.recording_id
+            ):
+                raise ValueError("Preprocessing lineage mismatch")
             raw = self.preprocessing_service.storage.load_processed_raw(
                 request.preprocessing_result_id
             )
@@ -109,7 +113,7 @@ class EpochingFeatureService:
         # Recorded PhysioNet EDF
         recording_id = request.recording_id or "rec_eegbci_S001_R04"
         raw = self.dataset_provider.get_raw_mne(recording_id)
-        source_id = f"rec_{recording_id}"
+        source_id = f"verified_v2_{recording_id}"
         parts = recording_id.split("_")
         for p in parts:
             if p.startswith("S"):

@@ -1,0 +1,10 @@
+{
+  "real_seconds": 300.1726509,
+  "ticks": 14960,
+  "simulation_ms": 299200,
+  "frames": 1507,
+  "resumed": true,
+  "stale_cursor_response": "snapshot",
+  "exact_final_replay": true,
+  "phase": "stopped"
+}

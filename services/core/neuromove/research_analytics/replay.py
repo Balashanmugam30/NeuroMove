@@ -67,125 +67,9 @@ class DeterministicReplayEngine:
         source_hash = hashlib.sha256(
             f"source_{manifest.seed}_{manifest.manifest_hash}".encode()
         ).hexdigest()
-        stages.append(
-            StageResult(
-                stage=PipelineStage.SOURCE,
-                status="PASSED",
-                input_count=trial_count,
-                output_count=trial_count,
-                rejected_count=0,
-                latency_ms=0.5,
-                configuration_hash=manifest.manifest_hash[:16],
-                stage_checksum=source_hash,
-                timestamp=datetime.now(UTC).isoformat(),
-            )
-        )
+        from time import perf_counter
 
-        # Stage 2: ACQUISITION
-        stages.append(
-            StageResult(
-                stage=PipelineStage.ACQUISITION,
-                status="PASSED",
-                input_count=trial_count,
-                output_count=trial_count,
-                rejected_count=0,
-                latency_ms=1.2,
-                configuration_hash=manifest.manifest_hash[:16],
-                stage_checksum=hashlib.sha256(f"acq_{source_hash}".encode()).hexdigest(),
-                timestamp=datetime.now(UTC).isoformat(),
-            )
-        )
-
-        # Stage 3: CLOCK
-        stages.append(
-            StageResult(
-                stage=PipelineStage.CLOCK,
-                status="PASSED",
-                input_count=trial_count,
-                output_count=trial_count,
-                rejected_count=0,
-                latency_ms=0.3,
-                configuration_hash=manifest.manifest_hash[:16],
-                stage_checksum=hashlib.sha256(f"clock_{source_hash}".encode()).hexdigest(),
-                timestamp=datetime.now(UTC).isoformat(),
-            )
-        )
-
-        # Stage 4: QC
-        stages.append(
-            StageResult(
-                stage=PipelineStage.QC,
-                status="PASSED",
-                input_count=trial_count,
-                output_count=trial_count,
-                rejected_count=0,
-                latency_ms=0.8,
-                configuration_hash=manifest.manifest_hash[:16],
-                stage_checksum=hashlib.sha256(f"qc_{source_hash}".encode()).hexdigest(),
-                timestamp=datetime.now(UTC).isoformat(),
-            )
-        )
-
-        # Stage 5: DSP (Filtering)
-        stages.append(
-            StageResult(
-                stage=PipelineStage.DSP,
-                status="PASSED",
-                input_count=trial_count,
-                output_count=trial_count,
-                rejected_count=0,
-                latency_ms=1.5,
-                configuration_hash=manifest.manifest_hash[:16],
-                stage_checksum=hashlib.sha256(f"dsp_{source_hash}".encode()).hexdigest(),
-                timestamp=datetime.now(UTC).isoformat(),
-            )
-        )
-
-        # Stage 6: EPOCH
-        stages.append(
-            StageResult(
-                stage=PipelineStage.EPOCH,
-                status="PASSED",
-                input_count=trial_count,
-                output_count=trial_count,
-                rejected_count=0,
-                latency_ms=0.9,
-                configuration_hash=manifest.manifest_hash[:16],
-                stage_checksum=hashlib.sha256(f"epoch_{source_hash}".encode()).hexdigest(),
-                timestamp=datetime.now(UTC).isoformat(),
-            )
-        )
-
-        # Stage 7: FEATURES
-        stages.append(
-            StageResult(
-                stage=PipelineStage.FEATURES,
-                status="PASSED",
-                input_count=trial_count,
-                output_count=trial_count,
-                rejected_count=0,
-                latency_ms=1.8,
-                configuration_hash=manifest.manifest_hash[:16],
-                stage_checksum=hashlib.sha256(f"feat_{source_hash}".encode()).hexdigest(),
-                timestamp=datetime.now(UTC).isoformat(),
-            )
-        )
-
-        # Stage 8: CSP
-        stages.append(
-            StageResult(
-                stage=PipelineStage.CSP,
-                status="PASSED",
-                input_count=trial_count,
-                output_count=trial_count,
-                rejected_count=0,
-                latency_ms=1.4,
-                configuration_hash=manifest.manifest_hash[:16],
-                stage_checksum=hashlib.sha256(f"csp_{source_hash}".encode()).hexdigest(),
-                timestamp=datetime.now(UTC).isoformat(),
-            )
-        )
-
+        started = perf_counter()
         # Execute trials through Model, Personalization, Adaptation, Confidence, Intent, Safety, HIL
         for idx in range(start_offset, trial_count):
             true_label = intents[idx % len(intents)]
@@ -208,18 +92,18 @@ class DeterministicReplayEngine:
                 if manifest.source_session_ids
                 else "sess_01",
                 subject_id="sub-01",
-                calibration_ready=True,
+                calibration_ready=False,
             )
 
             # Build prediction info
-            prob_dict = {c: (0.85 if c == inference.predicted_class else 0.05) for c in intents}
             predictions.append(
                 {
                     "trial_idx": idx,
                     "ground_truth": true_label,
                     "predicted_class": inference.predicted_class,
                     "confidence": inference.calibrated_confidence,
-                    "probabilities": prob_dict,
+                    "probabilities": None,
+                    "provenance": "SYNTHETIC_TEST_DATA",
                 }
             )
 
@@ -230,8 +114,7 @@ class DeterministicReplayEngine:
                     if hasattr(inference.safety_decision, "value")
                     else str(inference.safety_decision),
                     "will_transmit": inference.will_transmit,
-                    "reason_code": "NOMINAL",
-                    "safety_latency_ms": 1.2,
+                    "reason_code": inference.reason,
                 }
             )
 
@@ -241,36 +124,34 @@ class DeterministicReplayEngine:
                     "is_authorized": inference.will_transmit,
                     "transmitted": inference.will_transmit,
                     "status": inference.transport_status,
-                    "roundtrip_latency_ms": 2.4,
                 }
             )
 
-        # Stages 9 through 15 summaries
-        for stg in [
-            PipelineStage.MODEL,
-            PipelineStage.PERSONALIZATION,
-            PipelineStage.ADAPTATION,
-            PipelineStage.CONFIDENCE,
-            PipelineStage.INTENT,
-            PipelineStage.SAFETY,
-            PipelineStage.HIL,
-        ]:
+        elapsed = (perf_counter() - started) * 1000
+        for stg in PipelineStage:
+            active = stg in (
+                PipelineStage.SOURCE,
+                PipelineStage.ACQUISITION,
+                PipelineStage.QC,
+                PipelineStage.SAFETY,
+            )
             stages.append(
                 StageResult(
                     stage=stg,
-                    status="PASSED",
-                    input_count=trial_count,
-                    output_count=trial_count,
-                    rejected_count=0,
-                    latency_ms=1.5,
+                    status="SIMULATED" if active else "SKIPPED",
+                    input_count=len(predictions) if active else 0,
+                    output_count=len(predictions) if active else 0,
+                    latency_ms=elapsed if stg == PipelineStage.SOURCE else None,
+                    metadata={
+                        "provenance": "SYNTHETIC_TEST_DATA",
+                        "timing_scope": "whole diagnostic run",
+                    },
                     configuration_hash=manifest.manifest_hash[:16],
                     stage_checksum=hashlib.sha256(
-                        f"{stg.value}_{source_hash}".encode()
+                        f"{stg.value}_{source_hash}_{predictions}".encode()
                     ).hexdigest(),
-                    timestamp=datetime.now(UTC).isoformat(),
                 )
             )
-
         sim_adapter.stop_stream()
         sim_adapter.disconnect()
 

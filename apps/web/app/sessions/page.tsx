@@ -1,163 +1,105 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { z } from "zod";
 import { useMode } from "@/components/providers/ModeProvider";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SectionCard } from "@/components/ui/SectionCard";
-import { MetricCard } from "@/components/ui/MetricCard";
 import { DataTable, Column } from "@/components/ui/DataTable";
-import { StatusBadge } from "@/components/ui/StatusBadge";
-import { Button } from "@/components/ui/Button";
-import { Notice } from "@/components/ui/Notice";
-import { History, Download, Database, CheckCircle2 } from "lucide-react";
-import { Session } from "@neuromove/contracts";
+
+const endpoint =
+  (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000") +
+  "/api/lab/sessions";
+const row = z.object({
+  session: z.string().regex(/^[a-f0-9]{32}$/),
+  seq: z.number().int().positive(),
+  phase: z.string(),
+  clock_ms: z.number().nonnegative(),
+  active: z.boolean(),
+});
+type Session = z.infer<typeof row>;
+
+const columns: Column<Session>[] = [
+  { key: "session", header: "Virtual session" },
+  { key: "phase", header: "Last saved phase" },
+  { key: "clock_ms", header: "Simulated time (ms)" },
+  { key: "seq", header: "Last event" },
+  {
+    key: "active",
+    header: "Memory",
+    render: (s) => (s.active ? "Loaded" : "History only"),
+  },
+  {
+    key: "replay",
+    header: "Review",
+    render: (s) => (
+      <a
+        className="text-blue-700 underline"
+        href={endpoint + "/" + s.session + "/replay"}
+        target="_blank"
+        rel="noreferrer"
+      >
+        Replay JSON
+      </a>
+    ),
+  },
+];
 
 export default function SessionsPage() {
   const { operatingMode } = useMode();
-
-  const [sessions] = useState<Session[]>([
-    {
-      session_id: "ses_benchmark_sim_01",
-      user_id: "usr_subject_001",
-      mode: "SIMULATION",
-      status: "COMPLETED",
-      started_at: "2026-09-01T08:00:00.000Z",
-      ended_at: "2026-09-01T08:10:00.000Z",
-      source: "synthetic.generator",
-      application_version: "0.1.0",
-      model_version: "baseline_csp_lda_v1",
-      notes: "Graz visual cue 20-trial simulation benchmark.",
-      metadata: { trials_count: 20, success_rate: 0.95 },
-    },
-    {
-      session_id: "ses_right_turn_obstacle",
-      user_id: "usr_subject_001",
-      mode: "SIMULATION",
-      status: "COMPLETED",
-      started_at: "2026-09-01T07:00:00.000Z",
-      ended_at: "2026-09-01T07:10:00.000Z",
-      source: "synthetic.generator",
-      application_version: "0.1.0",
-      model_version: "baseline_csp_lda_v1",
-      notes: "Right turn motor imagery with proximity obstacle trigger.",
-      metadata: { trials_count: 10, safety_interventions: 2 },
-    },
-  ]);
-
-  const columns: Column<Session>[] = [
-    {
-      key: "session_id",
-      header: "Session ID",
-      render: (item) => (
-        <span className="font-mono text-2xs font-bold text-blue-700">
-          {item.session_id}
-        </span>
-      ),
-    },
-    {
-      key: "user_id",
-      header: "Subject ID",
-      render: (item) => (
-        <span className="font-mono text-2xs text-slate-700">{item.user_id}</span>
-      ),
-    },
-    {
-      key: "mode",
-      header: "Mode",
-      render: (item) => (
-        <span className="px-2 py-0.5 rounded text-2xs font-mono font-bold uppercase bg-blue-50 text-blue-700 border border-blue-200">
-          {item.mode}
-        </span>
-      ),
-    },
-    {
-      key: "status",
-      header: "Status",
-      render: (item) => <StatusBadge status={item.status} size="sm" />,
-    },
-    {
-      key: "notes",
-      header: "Protocol Notes",
-      render: (item) => (
-        <span className="text-2xs text-slate-600 font-normal">{item.notes}</span>
-      ),
-    },
-    {
-      key: "actions",
-      header: "Actions",
-      align: "right",
-      render: () => (
-        <Button variant="ghost" size="xs" icon={<Download className="w-3.5 h-3.5" />}>
-          Export
-        </Button>
-      ),
-    },
-  ];
-
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(endpoint, { signal: controller.signal, cache: "no-store" })
+      .then((response) => response.json())
+      .then((data) => setSessions(row.array().parse(data)))
+      .catch(() => {
+        if (!controller.signal.aborted) setFailed(true);
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+    return () => controller.abort();
+  }, []);
   return (
     <div className="space-y-6 font-sans">
       <PageHeader
         category="Research & Evidence"
         title="Experiment Sessions & Audit Protocol"
-        description="Historical electrophysiology recording sessions, trial sequence timelines, and offline playback audit logs."
+        description="Local virtual sessions. Replay reconstructs the final state without resuming commands."
         mode={operatingMode}
-        actions={
-          <Button
-            variant="outline"
-            size="sm"
-            icon={<Download className="w-3.5 h-3.5 text-slate-500" />}
-          >
-            Export All Sessions (JSON)
-          </Button>
-        }
       />
-
-      {/* Session Metrics */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          title="Recorded Sessions"
-          value="2 Completed"
-          subtitle="Persistent SQLite store"
-          variant="brand"
-          icon={<History className="w-4 h-4 text-blue-600" />}
-        />
-        <MetricCard
-          title="Total Trials"
-          value="30 Trials"
-          subtitle="Graz visual cue paradigm"
-          icon={<Database className="w-4 h-4 text-teal-600" />}
-        />
-        <MetricCard
-          title="Protocol Integrity"
-          value="100% VALID"
-          subtitle="Monotonic sequences verified"
-          variant="safe"
-          icon={<CheckCircle2 className="w-4 h-4 text-emerald-600" />}
-        />
-        <MetricCard
-          title="Storage Mode"
-          value="Local SQLite"
-          subtitle="Air-gapped database"
-          variant="accent"
-          source="LOCAL STORE"
-        />
-      </div>
-
-      {/* Session Records Table */}
       <SectionCard
         title="Session History Audit Log"
-        description="Chronological session records with trial quotas and model weights metadata"
+        description="Up to 100 recent sessions. Public EEG replay requires the original verified local recording and projection."
       >
         <DataTable
           columns={columns}
           data={sessions}
-          keyExtractor={(item) => item.session_id}
+          keyExtractor={(s) => s.session}
+          loading={loading}
+          emptyTitle={
+            failed ? "History unavailable" : "No virtual sessions yet"
+          }
+          emptyDescription={
+            failed
+              ? "Check the local service and refresh."
+              : "Start a session in Virtual drive."
+          }
         />
+        {!loading && !failed && (
+          <a
+            href={endpoint}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-4 inline-block text-sm text-blue-700 underline"
+          >
+            Open session list as JSON
+          </a>
+        )}
       </SectionCard>
-
-      <Notice variant="info" title="Offline Replay Architecture">
-        Recorded session envelopes store raw electrophysiological samples and canonical state transitions with exact UTC microsecond timestamps, enabling bit-for-bit replay in Phase 14.
-      </Notice>
     </div>
   );
 }

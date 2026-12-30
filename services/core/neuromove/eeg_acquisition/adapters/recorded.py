@@ -26,9 +26,9 @@ logger = logging.getLogger(__name__)
 
 
 class RecordedEegAcquisitionAdapter(EegAcquisitionAdapter):
-    """Deterministic recorded EEG fixture replay adapter.
+    """Deterministic synthetic EEG fixture replay adapter.
 
-    Reads non-sensitive recorded fixtures from disk, verifies SHA-256 hashes,
+    Reads synthetic generator configuration from disk, verifies SHA-256 hashes,
     and replays sample chunks in real-time or accelerated test mode.
     """
 
@@ -86,13 +86,7 @@ class RecordedEegAcquisitionAdapter(EegAcquisitionAdapter):
                 noise = rng.normal(0, 10.0, self._total_samples)
                 self._data_matrix[i, :] = alpha + beta + noise
         else:
-            logger.warning(
-                "Fixture path %s does not exist; creating empty fallback", self.fixture_path
-            )
-            self._data_matrix = np.zeros(
-                (len(self._channels), self._total_samples), dtype=np.float64
-            )
-            self._fixture_hash = hashlib.sha256(b"empty_fallback").hexdigest()
+            raise FileNotFoundError("Synthetic replay fixture missing")
 
     def discover(self) -> list[EegDeviceDescriptor]:
         return [self.get_device_descriptor()]
@@ -100,8 +94,8 @@ class RecordedEegAcquisitionAdapter(EegAcquisitionAdapter):
     def get_device_descriptor(self) -> EegDeviceDescriptor:
         return EegDeviceDescriptor(
             device_id=self.device_id,
-            name=self.name,
-            source_type=EegAcquisitionSource.RECORDED,
+            name="Synthetic replay fixture",
+            source_type=EegAcquisitionSource.SIMULATOR,
             vendor="NeuroMove Replay Engine",
             model="Fixture-Replayer-v1",
             firmware_version="fixture-0.1.0",
@@ -117,7 +111,7 @@ class RecordedEegAcquisitionAdapter(EegAcquisitionAdapter):
                 EegAcquisitionState.STREAMING,
                 EegAcquisitionState.PAUSED,
             ),
-            connection_path=str(self.fixture_path),
+            connection_path=None,
         )
 
     def connect(self, device_id: str | None = None) -> bool:
