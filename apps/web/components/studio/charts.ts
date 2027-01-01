@@ -1,2 +1,3 @@
-import dynamic from "next/dynamic";
-export const Chart = dynamic(() => import("./Chart"), { ssr: false });
+// Mount the chart frame and accessible data immediately. Only the rendering
+// engine needs to wait for a browser and a separate JS chunk.
+export { default as Chart } from "./Chart";

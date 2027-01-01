@@ -226,17 +226,22 @@ function Shell({ children }: { children: ReactNode }) {
           Skip to workspace
         </a>
         <aside className="rail">
-          <Link className="brand" href="/" aria-label="NeuroMove home">
+          <Link
+            prefetch={false}
+            className="brand"
+            href="/"
+            aria-label="NeuroMove home"
+          >
             <Mark />
             <span>NeuroMove</span>
           </Link>
           <nav aria-label="Workspaces">{areas.map((_, i) => nav(i, true))}</nav>
           <div className="tail">
-            <Link href="/docs" aria-label="Field guide">
+            <Link prefetch={false} href="/docs" aria-label="Field guide">
               <BookOpen size={19} />
               <span>Field guide</span>
             </Link>
-            <Link href="/demo" aria-label="Guided tour">
+            <Link prefetch={false} href="/demo" aria-label="Guided tour">
               <Box size={19} />
               <span>Guided tour</span>
             </Link>
@@ -254,6 +259,7 @@ function Shell({ children }: { children: ReactNode }) {
                 <PanelLeft size={19} />
               </button>
               <Link
+                prefetch={false}
                 className="mobilebrand"
                 aria-label="NeuroMove home"
                 href="/"
@@ -279,6 +285,7 @@ function Shell({ children }: { children: ReactNode }) {
                   : "Core offline"}
               </span>
               <Link
+                prefetch={false}
                 href="/robot"
                 className="btn dark"
                 aria-label="Simulation Lab"
@@ -380,7 +387,7 @@ function Shell({ children }: { children: ReactNode }) {
                     ]
                       .filter((v) => !secondary[index][v])
                       .map((v) => (
-                        <Link key={v} href={v}>
+                        <Link prefetch={false} key={v} href={v}>
                           {secondary.find((s) => s[v])?.[v]}
                         </Link>
                       ))}
@@ -408,8 +415,12 @@ function Shell({ children }: { children: ReactNode }) {
           </button>
           <nav>
             {areas.map((_, i) => nav(i))}
-            <Link href="/docs">Field guide</Link>
-            <Link href="/demo">Guided tour</Link>
+            <Link prefetch={false} href="/docs">
+              Field guide
+            </Link>
+            <Link prefetch={false} href="/demo">
+              Guided tour
+            </Link>
           </nav>
         </dialog>
       </div>

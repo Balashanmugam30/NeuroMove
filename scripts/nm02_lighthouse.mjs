@@ -20,7 +20,8 @@ const dir = "reports/NM-02/performance/";
 fs.mkdirSync(dir, { recursive: true });
 const count = Number(process.argv[2] || 3);
 const routes = process.argv.slice(3);
-const file = dir + "lighthouse-" + routes.join("-") + ".json";
+const prefix = process.env.NM_PROBE === "final" ? "final-" : "lighthouse-";
+const file = dir + prefix + routes.join("-") + ".json";
 const runs = [];
 for (const route of routes) {
   for (const preset of ["desktop", "mobile"]) {

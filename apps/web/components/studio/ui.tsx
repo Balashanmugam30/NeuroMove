@@ -59,7 +59,7 @@ export function Jump({
   primary?: boolean;
 }) {
   return (
-    <Link className={primary ? "btn ink" : "jump"} href={href}>
+    <Link prefetch={false} className={primary ? "btn ink" : "jump"} href={href}>
       {children}
       <ArrowUpRight size={16} />
     </Link>
@@ -90,7 +90,9 @@ export function Pending({
       {error && (
         <p>
           Check the local service and recording cache.{" "}
-          <Link href="/docs">Troubleshooting</Link>
+          <Link prefetch={false} href="/docs">
+            Troubleshooting
+          </Link>
         </p>
       )}
     </div>
@@ -112,8 +114,10 @@ export function Pick({
   label,
   value,
   options,
+  disabled = false,
   onChange,
 }: {
+  disabled?: boolean;
   label: string;
   value: string;
   options: Record<string, string> | string[];
@@ -122,7 +126,11 @@ export function Pick({
   return (
     <label>
       {label}
-      <select value={value} onChange={(e) => onChange(e.target.value)}>
+      <select
+        disabled={disabled}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      >
         {(Array.isArray(options)
           ? options.map((v) => [v, v])
           : Object.entries(options)

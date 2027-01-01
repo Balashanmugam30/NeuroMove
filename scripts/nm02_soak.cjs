@@ -2,7 +2,10 @@
 const { chromium } = require("../apps/web/node_modules/@playwright/test");
 const fs = require("node:fs"),
   assert = require("node:assert/strict");
-const root = process.env.NM_PROBE === "stop" ? "reports/NM-02/simulation/stop-check/" : "reports/NM-02/simulation/",
+const root =
+    process.env.NM_PROBE === "stop"
+      ? "reports/NM-02/simulation/stop-check/"
+      : "reports/NM-02/simulation/",
   wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const api = "http://127.0.0.1:8102/api/lab/sessions",
   duration = Number(process.argv[2] || 1800);
@@ -77,7 +80,10 @@ async function run() {
     });
     const cdp = await p.context().newCDPSession(p);
     await cdp.send("Performance.enable");
-    await p.goto("http://127.0.0.1:3102/robot");
+    const host =
+      process.env.PLAYWRIGHT_TEST_BASE_URL || "http://127.0.0.1:3102";
+    assert(/^http:\/\/127\.0\.0\.1:\d+$/.test(host));
+    await p.goto(host + "/robot");
     await p.getByRole("button", { name: "Create session" }).click();
     await p.getByRole("button", { name: "Start", exact: true }).click();
     await p.getByText(/Rapier · footprint clear/).waitFor({ timeout: 60000 });

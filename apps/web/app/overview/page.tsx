@@ -98,12 +98,16 @@ export default function Overview() {
             robot.
           </p>
           <div className="tools">
-            <Link className="btn ink" href="/robot">
+            <Link prefetch={false} className="btn ink" href="/robot">
               <Box size={18} />
               {active ? "Continue session" : "Start simulation"}
               <ArrowRight size={16} />
             </Link>
-            <Link href="/eeg?source=public" className="btn glass">
+            <Link
+              prefetch={false}
+              href="/eeg?source=public"
+              className="btn glass"
+            >
               <AudioLines size={18} />
               Open EEG replay
             </Link>
@@ -154,7 +158,7 @@ export default function Overview() {
         ].map(([Icon, k, v, href]) => {
           const I = Icon as typeof Cpu;
           return (
-            <Link key={String(k)} href={String(href)}>
+            <Link prefetch={false} key={String(k)} href={String(href)}>
               <I size={18} />
               <span>{String(k)}</span>
               <b>{String(v)}</b>
@@ -213,13 +217,14 @@ export default function Overview() {
           <section className="panel">
             <header>
               <h2>Recent research</h2>
-              <Link href="/sessions" aria-label="All sessions">
+              <Link prefetch={false} href="/sessions" aria-label="All sessions">
                 <History size={20} />
               </Link>
             </header>
             {recent.data?.length ? (
               recent.data.map((r) => (
                 <Link
+                  prefetch={false}
                   key={r.session}
                   className="between"
                   href={"/sessions?id=" + r.session}
@@ -237,7 +242,7 @@ export default function Overview() {
                   : "Saved simulations will appear here."}
               </p>
             )}
-            <Link href="/demo" className="jump">
+            <Link prefetch={false} href="/demo" className="jump">
               Take the guided tour <ArrowUpRight size={16} />
             </Link>
           </section>

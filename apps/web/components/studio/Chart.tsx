@@ -36,25 +36,9 @@ export default function Chart({
     let gone = false;
     const node = ref.current!;
     let observer: ResizeObserver;
-    Promise.all([
-      import("echarts/core"),
-      import("echarts/charts"),
-      import("echarts/components"),
-      import("echarts/renderers"),
-    ])
-      .then(([ec, c, f, r]) => {
+    import("./chart-engine")
+      .then((ec) => {
         if (gone) return;
-        ec.use([
-          c.BarChart,
-          c.HeatmapChart,
-          c.LineChart,
-          c.ScatterChart,
-          f.GridComponent,
-          f.TooltipComponent,
-          f.VisualMapComponent,
-          f.DataZoomComponent,
-          r.SVGRenderer,
-        ]);
         const instance = ec.init(node, undefined, { renderer: "svg" });
         chart.current = instance;
         observer = new ResizeObserver(() => instance.resize());
@@ -179,8 +163,9 @@ export default function Chart({
             Object.fromEntries(headers.map((k, i) => [k, r[i]])),
           )}
         />
-        {ready && (
+        {!failed && (
           <button
+            disabled={!ready}
             onClick={() => {
               if (chart.current)
                 save(meta, chart.current.renderToSVGString(), "svg");

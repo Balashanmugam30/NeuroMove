@@ -117,46 +117,44 @@ export default function Lab() {
                 trail={history.map((f) => f.pose)}
               />
               <div className="tools">
-                {active &&
-                  (running ? (
-                    <button onClick={() => act("pause")}>
-                      <Pause size={16} />
-                      Pause
-                    </button>
-                  ) : (
-                    <button
-                      className="ink"
-                      disabled={busy || !!hold}
-                      onClick={() => act(start)}
-                    >
-                      <Play size={16} />
-                      {start === "start"
-                        ? "Start"
-                        : start === "resume"
-                          ? "Resume"
-                          : "Reconnect"}
-                    </button>
-                  ))}
-                {active && (
-                  <>
-                    <Pick
-                      label="Ticks per step"
-                      value={ticks}
-                      onChange={step}
-                      options={["1", "5", "10", "50"]}
-                    />
-                    <button
-                      disabled={stop}
-                      onClick={() => act("step", { ticks: +ticks })}
-                    >
-                      Step {+ticks * 20} ms
-                    </button>
-                    <button disabled={busy} onClick={() => act("reset")}>
-                      Reset pose
-                    </button>
-                    <button onClick={() => act("stop")}>End session</button>
-                  </>
+                {running ? (
+                  <button onClick={() => act("pause")}>
+                    <Pause size={16} />
+                    Pause
+                  </button>
+                ) : (
+                  <button
+                    className="ink"
+                    disabled={!active || busy || !!hold}
+                    onClick={() => act(start)}
+                  >
+                    <Play size={16} />
+                    {start === "start"
+                      ? "Start"
+                      : start === "resume"
+                        ? "Resume"
+                        : "Reconnect"}
+                  </button>
                 )}
+                <Pick
+                  label="Ticks per step"
+                  disabled={!active}
+                  value={ticks}
+                  onChange={step}
+                  options={["1", "5", "10", "50"]}
+                />
+                <button
+                  disabled={stop}
+                  onClick={() => act("step", { ticks: +ticks })}
+                >
+                  Step {+ticks * 20} ms
+                </button>
+                <button disabled={!active || busy} onClick={() => act("reset")}>
+                  Reset pose
+                </button>
+                <button disabled={!active} onClick={() => act("stop")}>
+                  End session
+                </button>
                 <Jump href={"/sessions?id=" + s.session}>Replay session</Jump>
               </div>
               <small>
@@ -197,46 +195,52 @@ export default function Lab() {
                   <button onClick={refresh}>Recover snapshot</button>
                 )}
               </Panel>
-              {active && (
-                <Panel title="Manual movement" aside={<Flag>Virtual</Flag>}>
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "repeat(2,1fr)",
-                      gap: 8,
-                    }}
-                  >
-                    {[
-                      ["forward", ArrowUp],
-                      ["reverse", ArrowDown],
-                      ["left", RotateCcw],
-                      ["right", RotateCw],
-                    ].map(([name, C]) => {
-                      const Icon = C as typeof ArrowUp;
-                      return (
-                        <button
-                          key={String(name)}
-                          disabled={stop}
-                          onClick={() => act("command", { movement: name })}
-                        >
-                          <Icon size={16} />
-                          {String(name)[0].toUpperCase() +
-                            String(name).slice(1)}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  <p>
-                    {stop
+              <Panel title="Manual movement" aside={<Flag>Virtual</Flag>}>
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(2,1fr)",
+                    gap: 8,
+                  }}
+                >
+                  {[
+                    ["forward", ArrowUp],
+                    ["reverse", ArrowDown],
+                    ["left", RotateCcw],
+                    ["right", RotateCw],
+                  ].map(([name, C]) => {
+                    const Icon = C as typeof ArrowUp;
+                    return (
+                      <button
+                        key={String(name)}
+                        disabled={stop}
+                        onClick={() => act("command", { movement: name })}
+                      >
+                        <Icon size={16} />
+                        {String(name)[0].toUpperCase() + String(name).slice(1)}
+                      </button>
+                    );
+                  })}
+                </div>
+                <p>
+                  {!active
+                    ? "Session ended. Create a virtual session below to move again."
+                    : stop
                       ? busy
                         ? "Waiting for a confirmed state."
                         : "Requires a running, connected session with the latch released."
                       : "One press requests up to 400 ms at 80% power. The core can block or interrupt movement."}
-                  </p>
-                </Panel>
-              )}
+                </p>
+              </Panel>
             </div>
           </div>
+          <Panel
+            title="Virtual sensor telemetry"
+            aside={<Flag>{s.sensors.provenance}</Flag>}
+          >
+            <Telemetry s={s} />
+            <RangePlot history={history} />
+          </Panel>
         </>
       )}
       {!active && (
@@ -320,13 +324,6 @@ export default function Lab() {
       )}
       {s && (
         <>
-          <Panel
-            title="Virtual sensor telemetry"
-            aside={<Flag>{s.sensors.provenance}</Flag>}
-          >
-            <Telemetry s={s} />
-            <RangePlot history={history} />
-          </Panel>
           {active && (
             <div className="cols">
               <Panel
