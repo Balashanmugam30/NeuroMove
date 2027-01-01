@@ -1,0 +1,29 @@
+{
+  "scene": "indoor",
+  "moved": {
+    "x": 0.12160000000000004,
+    "y": 0,
+    "yaw": 0,
+    "v": 0,
+    "omega": 0,
+    "left_rad": 3.474285714285714,
+    "right_rad": 3.474285714285714
+  },
+  "final": {
+    "x": 0.12160000000000004,
+    "y": 0,
+    "yaw": 0,
+    "v": 0,
+    "omega": 0,
+    "left_rad": 3.474285714285714,
+    "right_rad": 3.474285714285714
+  },
+  "decision": "stop",
+  "replay": true,
+  "events": 16,
+  "errors": [],
+  "responses": [
+    "SheenChair.glb 200",
+    "GlamVelvetSofa.glb 200"
+  ]
+}

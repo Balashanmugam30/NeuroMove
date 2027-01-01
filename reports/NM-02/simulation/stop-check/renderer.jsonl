@@ -1,0 +1,4 @@
+{"seconds":0.01,"heap":14272172,"nodes":790,"frames":3,"cursor":3,"server":3,"connections":1,"gaps":0,"errors":0,"draws":3,"raf":70,"long":6,"cls":0.000300852099527511,"buffered":0,"canvases":1,"renderHz":null}
+{"seconds":8.36,"heap":19201000,"nodes":1546,"frames":61,"cursor":61,"server":61,"connections":1,"gaps":0,"errors":0,"draws":58,"raf":312,"long":52,"cls":0.00616276005282689,"buffered":0,"canvases":1,"renderHz":6.58}
+{"seconds":16.4,"heap":21216104,"nodes":3136,"frames":109,"cursor":109,"server":110,"connections":2,"gaps":0,"errors":0,"draws":105,"raf":610,"long":87,"cls":0.008277970447477943,"buffered":0,"canvases":1,"renderHz":5.85}
+{"seconds":25.99,"heap":21035124,"nodes":1738,"frames":158,"cursor":158,"server":158,"connections":2,"gaps":0,"errors":0,"draws":156,"raf":960,"long":129,"cls":0.06578049982853224,"buffered":0,"canvases":1,"renderHz":5.31}

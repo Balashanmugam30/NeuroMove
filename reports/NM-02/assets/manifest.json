@@ -1,0 +1,91 @@
+[
+  {
+    "id": "GlamVelvetSofa",
+    "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/GlamVelvetSofa",
+    "license_records": [
+      {
+        "license": "CC-BY-4.0",
+        "licenseUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
+        "artist": "Eric Chadwick",
+        "year": "2021",
+        "owner": "Wayfair, LLC",
+        "what": "Everything",
+        "text": "Creative Commons Attribution 4.0 International",
+        "spdx": "CC-BY-4.0",
+        "icon": "https://licensebuttons.net/l/by/4.0/88x31.png"
+      }
+    ],
+    "source_bytes": 3149844,
+    "sha256": "67202c74a1a33377771f162dc7fad612a6c9bd51ee15124c488e9851d9ac5266",
+    "download": "2026-12-30",
+    "local": "apps/web/public/lab/GlamVelvetSofa.glb",
+    "bytes": 102904,
+    "output_sha256": "4d88cfdac4b7133e25479e1c310d043f04bbc759c70850c4d717007e53f58196",
+    "meshes": [
+      "GlamVelvetSofa_legs",
+      "GlamVelvetSofa_fabric",
+      "GlamVelvetSofa_feet"
+    ],
+    "triangles": 4196
+  },
+  {
+    "id": "SheenChair",
+    "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/SheenChair",
+    "license_records": [
+      {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "artist": "Eric Chadwick",
+        "year": "2020",
+        "owner": "Wayfair, LLC",
+        "what": "Everything",
+        "text": "Creative Commons Zero v1.0 Universal",
+        "spdx": "CC0-1.0",
+        "icon": "https://licensebuttons.net/p/zero/1.0/88x31.png"
+      }
+    ],
+    "source_bytes": 4125648,
+    "sha256": "f0af2a2b102d28d540236306ae19f8fb36842df76bd38cf76f063f9bd2853399",
+    "download": "2026-12-30",
+    "local": "apps/web/public/lab/SheenChair.glb",
+    "bytes": 778916,
+    "output_sha256": "4e365b4cea1c2e528939b67a6f9acbeb2ca49be51a9851fb2772a8f8b0859c1c",
+    "meshes": [
+      "SheenChair_fabric",
+      "SheenChair_wood",
+      "SheenChair_metal"
+    ],
+    "triangles": 39808
+  },
+  {
+    "id": "ToyCar",
+    "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ToyCar",
+    "license_records": [
+      {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "artist": "Guido Odendahl",
+        "year": "2020",
+        "owner": "Public",
+        "what": "Initial car model",
+        "text": "Creative Commons Zero v1.0 Universal",
+        "spdx": "CC0-1.0",
+        "icon": "https://licensebuttons.net/p/zero/1.0/88x31.png"
+      },
+      {
+        "license": "CC0-1.0",
+        "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode",
+        "artist": "Eric Chadwick",
+        "year": "2020",
+        "owner": "Public",
+        "what": "Extensions and scene composition",
+        "text": "Creative Commons Zero v1.0 Universal",
+        "spdx": "CC0-1.0",
+        "icon": "https://licensebuttons.net/p/zero/1.0/88x31.png"
+      }
+    ],
+    "source_bytes": 5422412,
+    "sha256": "01a60862de55cd4b9f3acfab0b0def86451800f9c42467fcd61052c16cb9838c",
+    "download": "2026-12-30"
+  }
+]

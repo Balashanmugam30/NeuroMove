@@ -1,0 +1,49 @@
+uv run pytest services/core/tests tests/unit
+703 passed, 102 warnings in 62.43s (0:01:02)
+
+ruff check . and ruff format --check .
+All checks passed!
+437 files already formatted
+
+pnpm typecheck
+Tasks:    2 successful, 2 total
+Time:    18.776s
+
+pnpm lint
+Tasks:    2 successful, 2 total
+Time:    21.982s
+
+pnpm test
+@neuromove/web:test:  Test Files  29 passed (29)
+@neuromove/web:test:       Tests  206 passed (206)
+@neuromove/web:test:    Duration  235.65s (transform 10.29s, setup 45.64s, import 216.03s, tests 17.38s, environment 163.01s)
+
+Initial production compilation
+✓ Compiled successfully in 22.8s
+✓ Generating static pages (41/41)
++ First Load JS shared by all             103 kB
+
+Initial Chromium Playwright check
+9 passed (1.5m)
+
+pnpm --filter @neuromove/web build (final application)
+✓ Compiled successfully in 25.1s
+✓ Generating static pages (41/41)
+├ ○ /live                                  178 B         149 kB
+├ ○ /models                                175 B         124 kB
+├ ○ /overview                              176 B         123 kB
+├ ○ /robot                               3.92 kB         150 kB
++ First Load JS shared by all             103 kB
+12 lint warnings
+
+pnpm --filter @neuromove/web exec playwright test --workers=1 --reporter=list (final application)
+ok 1 [chromium] › e2e\smoke.spec.ts:4:7 › NeuroMove Browser Smoke Test › open homepage -> verify NeuroMove title -> navigate routes -> verify modes (3.0s)
+ok 2 [chromium] › e2e\studio.spec.ts:53:7 › core and 3D · arena (19.0s)
+ok 3 [chromium] › e2e\studio.spec.ts:53:7 › core and 3D · corridor (13.9s)
+ok 4 [chromium] › e2e\studio.spec.ts:53:7 › core and 3D · indoor (23.1s)
+ok 5 [chromium] › e2e\studio.spec.ts:53:7 › core and 3D · safety (11.4s)
+ok 6 [chromium] › e2e\studio.spec.ts:201:5 › research evidence, inspection and exports (6.9s)
+ok 7 [chromium] › e2e\studio.spec.ts:296:5 › keyboard, dialog, reduced motion and genuine WebGL absence (1.5s)
+ok 8 [chromium] › e2e\studio.spec.ts:336:5 › stale cursors, gaps and retained journals (5.6s)
+ok 9 [chromium] › e2e\studio.spec.ts:427:5 › guided research path, preferences and retention on refresh (1.9s)
+9 passed (1.6m)

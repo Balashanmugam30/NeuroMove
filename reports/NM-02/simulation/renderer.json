@@ -1,0 +1,51 @@
+{
+  "elapsedSeconds": 1801.8601756,
+  "ticks": 8845,
+  "frames": 11068,
+  "gaps": 0,
+  "connections": 2,
+  "latched": true,
+  "errors": [
+    "Failed to read the 'localStorage' property from 'Window': Access is denied for this document."
+  ],
+  "server": 11068,
+  "cursor": 11068,
+  "exactReplay": true,
+  "heapAfterNavigation": 1100332,
+  "first": {
+    "seconds": 0.01,
+    "heap": 14461528,
+    "nodes": 788,
+    "frames": 3,
+    "cursor": 3,
+    "server": 3,
+    "connections": 1,
+    "gaps": 0,
+    "errors": 0,
+    "draws": 3,
+    "raf": 42,
+    "long": 8,
+    "cls": 0.00029370760935832946,
+    "buffered": 0,
+    "canvases": 1,
+    "renderHz": null
+  },
+  "last": {
+    "seconds": 1801.86,
+    "heap": 14899012,
+    "nodes": 2911,
+    "frames": 11068,
+    "cursor": 11068,
+    "server": 11068,
+    "connections": 2,
+    "gaps": 0,
+    "errors": 0,
+    "draws": 11182,
+    "raf": 35603,
+    "long": 9166,
+    "cls": 0.4157799383576034,
+    "buffered": 0,
+    "canvases": 1,
+    "renderHz": 5.7
+  }
+}

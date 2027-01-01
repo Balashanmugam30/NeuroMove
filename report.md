@@ -1,235 +1,207 @@
-# NeuroMove 2.0 · NM-01 implementation report
+# NeuroMove 2.0 · NM-02 implementation report
 
-30 December 2026 · Independent review copy · [Repository](https://github.com/Balashanmugam30/NeuroMove)
+**CONDITIONAL_PASS · 2 January 2027 · virtual research only**
+[Readiness decision](docs/NM02_RELEASE_READINESS.md) · [Checkpoint evidence](#checkpoint-register) · [Prior NM-01 report](reports/NM-01/report.md) · [Evidence files](reports/NM-02)
 
 ## 1. Executive summary
 
-**CONDITIONAL_PASS · CONDITIONAL_NM02_READINESS.** The branch supports measured public EEG research, explicit abstention, server-authorized virtual motion, fault injection and reconstructable session history. The evidence supports a software review. It does not establish reliable continuous control. All models are experimental. Physical acquisition, command dispatch and model deployment remain disabled.
+Eight workspaces now share a local scientific interface. A user can inspect labeled EEG, compare models within one evaluation split, run a virtual session, introduce faults, stop it and verify replay. The browser renders the core’s accepted state. No motor-control path was added. The local suites, interactive checks and both independent 30-minute streams completed. Software rendering missed the target for active frame rate. Performance measurements vary by load, and independent hardware and scientific validation remain outside this release.
 
-The strongest evidence is the variation between participants. Across held-out sessions the highest balanced accuracies for B01, B02 and B03 were 69.97%, 53.99% and 63.13% with different model families. The highest balanced accuracy on the separate PhysioNet run test came with zero coverage at the experimental confidence threshold. A participant-specific projection is useful for exercising the pipeline. No model was promoted.
+## 2. Initial branch and commit
 
-Local checks passed for 696 backend tests, 201 frontend tests, 33 included scenarios, one browser smoke test and seven additional browser workflows. Open issues include limited cohorts, rest false activations, historical accessibility debt, dependency advisories and limited real-time endurance evidence. GitHub accepted the feature branch. The configured workflow did not run on its push.
-
-## 2. Initial repository state
-
-Clean main and origin/main pointed to `f85c4c6104937a8286d026b889bf467225cf4bc9`. The remote listed main only. Prior Actions run 37934986602 had succeeded. An initial 710-file repository contained a Next.js/React/TypeScript web app, shared Zod contracts, FastAPI/Pydantic services, a SQLite store, separate simulator, protocol, acquisition, research and calibration subsystems. Prior release notes reported 651 Python and 201 web tests. The isolated baseline actually ran 653 Python tests with 106 warnings, 201 web tests and one smoke test. Existing private data, fitted models, personal databases and historical reports were preserved.
-
-The baseline used a temporary archive at the initial SHA, frozen dependency installs and separate loopback ports. Implementation verification used the same isolated working copy with reviewed changes and the public fixtures. [Initial record](reports/NM-01/baseline/initial.md) · [commands](reports/NM-01/baseline/commands.jsonl) · [architecture and route inventory](docs/NM01_REPOSITORY_AUDIT.md).
+Started with a clean, remotely matched `feat/nm01-scientific-foundation` at `1f039fc5a7505b74c063aef7a940a82eb8dd2e3a`. Created `feat/nm02-product-transformation` at that commit. Preserved [historical evidence](reports/NM-01) and moved the historical report there with relative links adjusted. The [baseline crawl](reports/NM-02/baseline/routes.json) covers 27 routes. Six [before images](reports/NM-02/baseline) record the prior layout. The [migration map](docs/NM02_UI_AUDIT.md) traces the original tools to their new destinations.
 
 ## 3. Toolchain and skills
 
-The [toolchain matrix](docs/TOOLCHAIN_MATRIX.md) lists discovery, versions, functional checks, skill files and blockers. The execution environment was Windows 11, PowerShell, Python 3.13.6, uv, Node 22, pnpm 10.20, Git and gh. The Playwright, balaxxh-security-review and evidence-reporting skills informed the workflow. Notion guide, memory and available skills were checked. Context7 was used for MNE. The Chrome DevTools MCP profile was busy. Playwright CDP, browser events, axe-core and Lighthouse supplied the actual diagnostics. Docker's daemon was unavailable and unnecessary. The implementation added no hosted inference, firmware or new application service.
+[Software versions, discovery and reproduction commands](docs/NM02_TOOLCHAIN.md) document the Next.js 15.5.29, React 19, FastAPI, uv and pnpm workflow. Local checks used Windows, Node 22 and Python 3.13.6. Design, anti-slop, frontend, accessibility, performance, security, Playwright and evidence guidance informed the work. Local Playwright used its own Chromium DevTools Protocol connection for repeatable measurements with an isolated profile. No external design import was necessary.
 
-## 4. Checkpoint results
+## 4. NM-01 handoff corrections
 
-Paths under services/core/neuromove are shortened below. Evidence is relative to [reports/NM-01](reports/NM-01). The initial ledger in baseline/initial.md is superseded by this closing ledger.
+| Issue | Change and evidence |
+| --- | --- |
+| Branch verification | Narrow push trigger for this branch alongside existing main and PR checks. [CI evidence](reports/NM-02/ci) |
+| Dependency risk | Migrated schema and test tooling and updated locked transitive dependencies. Section 16 records one remaining Python advisory. |
+| Contrast and hierarchy | Repaired headings, labels, focus, switch names, colors, live status, keyboard tables and mobile navigation. See section 13. |
+| Competing robot data | Removed scripted control and initialized battery from the primary lab. Older exercises carry a demonstration notice. Only an advancing snapshot for the attached session with physical output disabled can update the current pose. |
+| Endurance | Independent backend and browser wall-clock runs completed. The server recovered a stale cursor and both runs reproduced the final state. Section 14 separates durations and limits. |
+| Mobile load | Retested cold and warm profiles, removed cross-workspace speculative fetches, split ECharts rendering from its accessible data and stabilized the stopped session. |
+| Retention | Added counts, export, logical admission limits and confirmation for one inactive journal. [Recovery evidence](reports/NM-02/tests/recovery.json) covers a disposable journal. No periodic purge. |
 
-| ID | Objective and implementation | Result | Verification and open boundary |
-|---|---|---|---|
-| A | Discover tools and record available integrations in docs/TOOLCHAIN_MATRIX.md | PASS | Version probes and functional runs. CDP fallback documented. |
-| B | Protect baseline, inspect architecture and map 27 routes in docs/NM01_REPOSITORY_AUDIT.md | PASS | baseline/initial.md, Git history and route inventory. Browser sample covers a subset. |
-| C | Reproduce frozen baseline and browser behavior | PASS | baseline/commands.jsonl and visits.json. Three routes showed issues. |
-| D | Replace generated public data and review legacy entries in datasets and database/connection.py | PASS | test_dataset_ingestion, test_nm01 and scientific/integrity.json. Old origins stay unverified. |
-| E | Process actual windows in foundation/signal.py, remove fake live inference | PASS | S02, quality, causal filtering and parity assertions. Live acquisition remains unavailable. |
-| F | Verify BNCI and PhysioNet using foundation/corpus.py | PASS | scientific/benchmark.json, 26 files. Limited cohorts and mirror provenance recorded. |
-| G | Run dummy, CSP–LDA, CSP–SVM and filter-bank CSP in foundation/candidates.py | PASS | Identical splits, local checkpoint verification and measured metrics. |
-| H | Evaluate OAS covariance, tangent space and logistic classifier | PASS | Six Riemannian rows in scientific/benchmark.json. Idle findings constrain selection. |
-| I | Train compact EEGNet and check local model compatibility in foundation/registry.py | PASS | scientific/smoke.json, benchmark.json and integrity.json. No model eligible for deployment. |
-| J | Implement replay calibration, confidence and abstention | CONDITIONAL_PASS | Signal and calibration tests, bin counts and R01 screening. No validated asynchronous idle or live readiness. |
-| K | Enforce server authorization and physical separation in safety/virtual.py and api/lab.py | PASS | S10–S20, S25 and failure-path tests. Software scope only. |
-| L | Add fixed-step world and local replay in simulation/world.py and lab.py | PASS | S01, S21, S22 and simulation/stability.json. Planar approximation. |
-| M | Implement virtual controller and faults with services/core/tests/test_nm01.py | PASS | simulation/scenarios.jsonl, 33/33 with verified dependencies. |
-| N | Harden API, sockets, history and affected web views | PASS | SQLite 019, simulation/stream.json, browser/workflow.json. Single local operator only. |
-| O | Run engineering gates, review dependencies and deliver branch | CONDITIONAL_PASS | testing, performance and security ledgers. Advisories, accessibility and CI coverage remain open. |
+## 5. Design system
 
-## 5. Defect resolution matrix
+[Volt Lime tokens and interaction rules](docs/DESIGN_SYSTEM.md) pair lime selection and a signal ribbon with porcelain surfaces, dark forest text, blue traces and a reserved red stop control. The ribbon is illustrative. Manrope establishes hierarchy, Inter is used for controls and IBM Plex Mono aligns measurements. CSS, Framer Motion, chart animation and camera updates share the reduced-motion and economy controls where applicable. Stop feedback is immediate. The workspace marks, illustrations and procedural robot are original work.
 
-The [detailed matrix with source locations and tests](docs/NM01_REPOSITORY_AUDIT.md#defects-and-disposition) is part of this report. The main causal changes are summarized here.
+## 6. Navigation architecture
 
-| ID and level | Original cause and correction | Verification and status |
-|---|---|---|
-| D01 P0 | Failed downloads generated apparent public files. Validate external digests and real annotations. | Corruption and failure tests passed. Historical files isolated by trust policy. |
-| D02–D03 P0 | Overrides, fabricated confidence and unverified hardware responses could imply readiness. Abstain and disable adapters. | S02–S09 and serial tests passed. |
-| D04 P0 | Legacy client-controlled dispatch bypassed arbitration. Reject old endpoints and derive decisions server-side. | S14–S20 and API tests passed. |
-| D05–D06 P0 | Default profiles, fixed fit values and fabricated paired observations misrepresented evidence. Remove defaults and mark exercises. | Calibration, analytics and browser tests passed. Historical reports retain their original date and limitations. |
-| D07 P0 | Legacy serialization trusted on-disk models. Require process-local fit and byte integrity. | Untrusted model rejection passed. Previously saved pipelines need a local refit. |
-| D08–D10 P1 | Sample results, invented history, missing deterministic control and broken connections. Bind real evidence, journal sessions and respect configured ports. | Seven workflows passed, prior console issues absent in tested routes. |
-| D11 P1 | Vulnerable dependencies in the initial lock. Apply scoped patches, preserve unsupported major upgrades for review. | Improved, still open. Section 14. |
-| D12–D14 P2/P3 | Missing filter labels, asynchronous warning, one-axis motion detection and legacy presentation issues. | Functional regressions corrected. Contrast and heading debt deferred. |
+The extended rail groups eight destinations, collapses to icons and becomes thumb navigation with a native menu on phones. The top dock exposes the current mode and stop action across workspaces. The lab at `/robot`, tour, field guide and historical tools remain directly addressable. A persistent provider preserves the attached session across routes. The active session ID is tab-local. Settings are browser-local. On a gap the monitor requests current state without reissuing a motion.
 
-## 6. Scientific methodology
+## 7. Eight-workspace implementation
 
-[Provenance and attribution](docs/DATASET_PROVENANCE.md) and [validation protocol](docs/SCIENTIFIC_VALIDATION.md) give exact commands, loader versions, quality rules and eligibility conditions. The primary [Graz 2b task](https://www.bbci.de/competition/iv/desc_2b.pdf) used six T/E MATLAB files for B01–B03 via the pinned [EEGDash distribution](https://huggingface.co/datasets/EEGDash/eeg-mi-datasets/tree/9cb977507faaecfb2bbfe5a6b52ee3f829fe54ea/BNCI2014_004) after a direct transfer stalled. Hashes match mirror objects. No independent primary-host hash comparison was available. The [PhysioNet 1.0.0 cohort](https://physionet.org/content/eegmmidb/1.0.0/) used S001–S005 with eyes-open R01 separate from left/right imagined fist runs R04, R08 and R12. No executed movements, personal recordings or generated trials entered the comparison.
+Each row links to a desktop capture. [Phone captures and lab views](reports/NM-02/screenshots) accompany the same routes.
 
-One two-second C3/Cz/C4 window per retained trial, native 250 or 160 Hz, µV, original reference, source artifact flags and fixed signal QC. Classical filtering is causal with trial-local state. EEGNet uses training-only broadband standardization. Six families shared chronological or grouped partitions with independent calibration and test roles. Sessions 1–2 trained the personalized comparison, session 3 supplied stopping and probability mapping, and sessions 4–5 were held out. A separate experiment held out B03. The R12 comparison held out runs within the same participants. The B01 within-session test used only 17 trials. Separate protocols reuse some data and cannot be treated as independent replications. Seed 422 and one Torch thread bounded CPU work.
+| Workspace | Delivered workflow and boundaries |
+| --- | --- |
+| [Overview](reports/NM-02/screenshots/overview-1440.jpg) | Health, recent research, evidence and model comparisons with entry points to inspect signals, simulate or take the tour. |
+| [Live Studio](reports/NM-02/screenshots/live-1440.jpg) | Source and trial selection, playback, signal quality, preprocessing, spectrum, time-frequency view and access to the virtual lab and inference trace. Physical acquisition is unavailable. |
+| [Calibration](reports/NM-02/screenshots/calibration-1440.jpg) | Participant, compatible projection, calibration lifecycle, confidence and readiness. Synthetic demonstration and unavailable live acquisition are explicit. No personal fitting claim. |
+| [Model Lab](reports/NM-02/screenshots/models-1440.jpg) | Model Arena, within-split comparisons, confusion totals, reliability, coverage, timing, size, group metrics and provenance. |
+| [Safety](reports/NM-02/screenshots/safety-1440.jpg) | Global and session status, cause of holds, decision path, scenario evidence and emergency latch handling. |
+| [Devices](reports/NM-02/screenshots/devices-1440.jpg) | NPG Lite and ESP32 readiness, virtual range and telemetry. No fabricated connection or physical battery. |
+| [Sessions](reports/NM-02/screenshots/sessions-1440.jpg) | Search and filtering, metadata, replay verification, synchronized 3D and sensor review, event markers, speed, seeking, export and deliberate removal. |
+| [Settings](reports/NM-02/screenshots/settings-1440.jpg) | Contrast, reduced motion, economy, map preference, time window, local service and storage information, guide and tour. |
 
-## 7. Model competition results
+## 8. Scientific visualization
 
-The [model cards](docs/MODEL_CARDS.md) explain architectures, intended use, limits and selection. Each row is an experimental, deployment-disabled version 1 model. B-prefixed participants and held-B03 identify Graz. S001-S005 identifies PhysioNet. Accuracy, balanced accuracy (BA) and macro F1 use raw decisions. Brier and ECE measure held-out sigmoid probabilities. Coverage uses confidence ≥0.75 before temporal confirmation. Fit seconds exclude loading and separate calibration. Time per trial is batch prediction cost divided by trial count. Epoch denotes best EEGNet epoch. Full confusion matrices, precision, recall, accepted accuracy, reliability bins, group scores, artifact sizes and hashes are in [benchmark.json](reports/NM-01/scientific/benchmark.json).
+uPlot 1.6.32 provides the time-series canvas and range display. Samples use source rate and offset, separate C3/Cz/C4 channels and µV units. Inspecting another band changes the display analysis only. The API bounds seeded synthetic and EEGMMIDB slices to 24 s and returns two consecutive 2 s windows for an eligible Graz trial. Quality flags and labels accompany the waveforms.
 
-**Main run · 36 evaluations · 54.49 seconds**
+Apache ECharts 6.1.0 uses a lazy SVG engine for spectra, band sums, STFT, model metrics, confusion matrices, populated confidence bins and group comparisons. Numeric tables remain accessible without the engine. Available aggregate scores cannot justify reconstructing ROC or precision-recall curves. Unsupported metrics are left unavailable. [Fresh verification](reports/NM-02/research/verified.json) checked hashes for 26 public source files, six disjoint partitions, all 36 result and confusion totals and three portable projections. This is an integrity check of the NM-01 results. No retraining or independent replication was performed.
 
-| Protocol · cohort · model | n | Accuracy | BA | Macro F1 | Brier | ECE | Coverage | Fit s | ms/trial | Epoch |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| cross_session-B01-dummy | 228 | 0.5219 | 0.5000 | 0.3429 | 0.2504 | 0.0305 | 0.0000 | 0.0138 | 0.0011 | - |
-| cross_session-B01-csp_lda | 228 | 0.6754 | 0.6825 | 0.6697 | 0.2420 | 0.2228 | 0.5570 | 0.4689 | 0.0573 | - |
-| cross_session-B01-csp_svm | 228 | 0.6842 | 0.6921 | 0.6770 | 0.2310 | 0.1915 | 0.4123 | 0.4756 | 0.0796 | - |
-| cross_session-B01-fbcsp | 228 | 0.6579 | 0.6673 | 0.6459 | 0.2291 | 0.1908 | 0.5526 | 1.7320 | 0.1091 | - |
-| cross_session-B01-riemann | 228 | 0.6930 | 0.6997 | 0.6883 | 0.2406 | 0.2233 | 0.5833 | 0.0842 | 0.3586 | - |
-| cross_session-B01-eegnet | 228 | 0.4781 | 0.4827 | 0.4744 | 0.2505 | 0.0290 | 0.0000 | 2.4147 | 0.6890 | 2 |
-| cross_session-B02-dummy | 245 | 0.4980 | 0.5000 | 0.3324 | 0.2503 | 0.0182 | 0.0000 | 0.0003 | 0.0005 | - |
-| cross_session-B02-csp_lda | 245 | 0.5184 | 0.5192 | 0.4966 | 0.2470 | 0.0244 | 0.0000 | 0.4116 | 0.0545 | - |
-| cross_session-B02-csp_svm | 245 | 0.5224 | 0.5233 | 0.4999 | 0.2466 | 0.0161 | 0.0000 | 0.5170 | 0.0518 | - |
-| cross_session-B02-fbcsp | 245 | 0.5388 | 0.5399 | 0.5003 | 0.2556 | 0.0670 | 0.0245 | 1.7337 | 0.1061 | - |
-| cross_session-B02-riemann | 245 | 0.5265 | 0.5279 | 0.4684 | 0.2511 | 0.0422 | 0.0163 | 0.1576 | 0.8565 | - |
-| cross_session-B02-eegnet | 245 | 0.4939 | 0.4935 | 0.4886 | 0.2503 | 0.0203 | 0.0000 | 2.6171 | 0.5897 | 1 |
-| cross_session-B03-dummy | 230 | 0.5304 | 0.5000 | 0.3466 | 0.2536 | 0.0675 | 0.0000 | 0.0003 | 0.0016 | - |
-| cross_session-B03-csp_lda | 230 | 0.4870 | 0.4967 | 0.4781 | 0.2654 | 0.0858 | 0.0000 | 0.4403 | 0.0349 | - |
-| cross_session-B03-csp_svm | 230 | 0.4826 | 0.4926 | 0.4730 | 0.2591 | 0.0771 | 0.0000 | 0.4237 | 0.0526 | - |
-| cross_session-B03-fbcsp | 230 | 0.5174 | 0.5286 | 0.5060 | 0.2734 | 0.1142 | 0.0043 | 1.3081 | 0.2532 | - |
-| cross_session-B03-riemann | 230 | 0.4957 | 0.5012 | 0.4938 | 0.2643 | 0.0840 | 0.0000 | 0.1499 | 0.7351 | - |
-| cross_session-B03-eegnet | 230 | 0.6348 | 0.6313 | 0.6314 | 0.2347 | 0.1128 | 0.0043 | 8.5383 | 0.8152 | 18 |
-| within_session-B01-dummy | 17 | 0.5294 | 0.5000 | 0.3462 | 0.2526 | 0.0589 | 0.0000 | 0.0008 | 0.0064 | - |
-| within_session-B01-csp_lda | 17 | 0.8235 | 0.8264 | 0.8235 | 0.1137 | 0.0934 | 0.5294 | 0.1506 | 0.2159 | - |
-| within_session-B01-csp_svm | 17 | 0.8235 | 0.8264 | 0.8235 | 0.1261 | 0.1493 | 0.3529 | 0.1346 | 0.1188 | - |
-| within_session-B01-fbcsp | 17 | 0.8824 | 0.8889 | 0.8819 | 0.1172 | 0.1564 | 0.7059 | 0.5777 | 0.7029 | - |
-| within_session-B01-riemann | 17 | 0.8235 | 0.8264 | 0.8235 | 0.1158 | 0.0873 | 0.5294 | 0.0537 | 0.8481 | - |
-| within_session-B01-eegnet | 17 | 0.5882 | 0.5694 | 0.5296 | 0.2568 | 0.0706 | 0.0000 | 2.3192 | 0.5858 | 15 |
-| cross_subject-held-B03-dummy | 296 | 0.5068 | 0.5000 | 0.3363 | 0.2500 | 0.0046 | 0.0000 | 0.0003 | 0.0018 | - |
-| cross_subject-held-B03-csp_lda | 296 | 0.5574 | 0.5592 | 0.5504 | 0.2882 | 0.2005 | 0.3311 | 0.7665 | 0.0649 | - |
-| cross_subject-held-B03-csp_svm | 296 | 0.5608 | 0.5625 | 0.5549 | 0.2833 | 0.1922 | 0.2770 | 0.7998 | 0.0594 | - |
-| cross_subject-held-B03-fbcsp | 296 | 0.5709 | 0.5719 | 0.5692 | 0.2624 | 0.1299 | 0.0777 | 2.9817 | 0.2510 | - |
-| cross_subject-held-B03-riemann | 296 | 0.5439 | 0.5433 | 0.5427 | 0.2974 | 0.2177 | 0.3953 | 0.3010 | 0.6886 | - |
-| cross_subject-held-B03-eegnet | 296 | 0.5507 | 0.5496 | 0.5474 | 0.2500 | 0.0071 | 0.0000 | 5.3091 | 0.8650 | 3 |
-| across_runs-S001-S005-dummy | 40 | 0.4500 | 0.5000 | 0.3103 | 0.2478 | 0.0166 | 0.0000 | 0.0010 | 0.0229 | - |
-| across_runs-S001-S005-csp_lda | 40 | 0.7500 | 0.7525 | 0.7494 | 0.2124 | 0.1659 | 0.0250 | 0.0817 | 0.0703 | - |
-| across_runs-S001-S005-csp_svm | 40 | 0.8000 | 0.8081 | 0.8000 | 0.2292 | 0.0997 | 0.0000 | 0.0833 | 0.0788 | - |
-| across_runs-S001-S005-fbcsp | 40 | 0.6250 | 0.6288 | 0.6248 | 0.2301 | 0.0397 | 0.1500 | 0.3558 | 0.4506 | - |
-| across_runs-S001-S005-riemann | 40 | 0.7750 | 0.7854 | 0.7749 | 0.2021 | 0.2323 | 0.1250 | 0.0254 | 0.3424 | - |
-| across_runs-S001-S005-eegnet | 40 | 0.5000 | 0.5354 | 0.4505 | 0.2481 | 0.0183 | 0.0000 | 0.7851 | 0.4223 | 13 |
+## 9. 3D assets and licensing
 
-The dummy reached 0.5 balanced accuracy in every partition. Riemannian classification led B01 (0.6997), filter-bank CSP led B02 (0.5399) and EEGNet led B03 (0.6313). B03 EEGNet coverage was just 0.0043. Filter-bank CSP reached 0.5719 on held-out B03. CSP–SVM reached 0.8081 on PhysioNet with zero accepted task windows. High rejection and the small cohorts preclude choosing a general winner. No significance test was inferred from summary statistics.
+[License inventory](docs/ASSET_LICENSES.md) and [hash manifest](reports/NM-02/assets/manifest.json) identify the authors, source files, permissions, modifications and runtime geometry. The indoor room loads Eric Chadwick / Wayfair’s GlamVelvetSofa under CC BY 4.0 (102,904 bytes) and Sheen Chair under CC0 (778,916 bytes). The [indoor test](reports/NM-02/3d/indoor.json) recorded HTTP 200 for both. Local repacking retained geometry, removed textures and replaced materials. The evaluated toy car had baked wheels and was excluded. The differential-drive body, independent wheels, caster, sensor pair, surfaces, barriers and other rooms are procedural. No remote model fetch is required at runtime.
 
-**Smoke run · 6 evaluations · 5.37 seconds**
+## 10. Simulation Lab
 
-These earlier checks used two EEGNet epochs and overlap the within-session main experiment. Do not count them as additional validation. [Smoke evidence](reports/NM-01/scientific/smoke.json).
+Three.js 0.188.0, React Three Fiber 9.8.2 and Drei 10.7.9 draw accepted movement, wheel angles, trajectory and simulated range. React Three Rapier 2.2.0 with Rapier compat 0.19.2 tests the current footprint. Physics is paused in the browser. The [core](docs/SIMULATION_ARCHITECTURE.md) owns 20 ms integration, collision rejection, command expiry, acknowledgment, heartbeat, faults and the latch. Overlap of the accepted footprint can be clear after rejection of an attempted movement.
 
-| Protocol · cohort · model | n | Accuracy | BA | Macro F1 | Brier | ECE | Coverage | Fit s | ms/trial | Epoch |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| within_session-B01-dummy | 17 | 0.5294 | 0.5000 | 0.3462 | 0.2526 | 0.0589 | 0.0000 | 0.0289 | 0.0351 | - |
-| within_session-B01-csp_lda | 17 | 0.8235 | 0.8264 | 0.8235 | 0.1137 | 0.0934 | 0.5294 | 0.1573 | 0.3188 | - |
-| within_session-B01-csp_svm | 17 | 0.8235 | 0.8264 | 0.8235 | 0.1261 | 0.1493 | 0.3529 | 0.1437 | 0.2440 | - |
-| within_session-B01-fbcsp | 17 | 0.8824 | 0.8889 | 0.8819 | 0.1172 | 0.1564 | 0.7059 | 0.5732 | 0.8135 | - |
-| within_session-B01-riemann | 17 | 0.8235 | 0.8264 | 0.8235 | 0.1158 | 0.0873 | 0.5294 | 0.0574 | 0.7085 | - |
-| within_session-B01-eegnet | 17 | 0.5294 | 0.5000 | 0.3462 | 0.2523 | 0.0588 | 0.0000 | 0.4066 | 0.8686 | 2 |
+[Open Test Arena](reports/NM-02/3d/arena.jpg), [Corridor](reports/NM-02/3d/corridor.jpg), [Indoor Environment](reports/NM-02/3d/indoor.jpg) and [Safety Testing Arena](reports/NM-02/3d/safety.jpg) rendered in Chromium. The [scene records](reports/NM-02/3d) show 0.1216 m of measured advance and 3.4743 rad on both wheels in each case. Tests checked the server pose, cameras, fault handling, blocked movement, latch, reset and exact terminal replay. Orbit, Follow, Top and Cinematic views plus a keyboard-selectable overhead map support inspection. Simulation time advances through actions. Review speed traverses journal actions.
 
-## 8. Calibration and abstention
+## 11. Safety and provenance preservation
 
-The calibration lifecycle starts at NOT_STARTED. Collection and validation precede fitting and evaluation. Insufficient class counts prevent training. Only compatible cross-session CSP–LDA projections reach READY_FOR_REPLAY. The choice reflects portable parity and inspectability. It establishes no deployment recommendation. Calibration uses a separate sigmoid fit, a fixed exploratory 0.75 gate and two consecutive agreeing nonoverlapping windows. Signal accumulation takes four seconds before a possible 300 ms virtual turn. Low confidence, bad quality, stale samples, packet loss, missing channels, unstable outputs, unavailable artifacts and incompatible calibration prevent proposals. Safety remains a separate gate.
+The [contract](docs/API_CONTRACTS.md) separates simulated telemetry, synthetic signal diagnostics and public EEG. The UI cannot grant physical permission or bypass a core decision. In the authentic B01 trial 0 check the model abstained with `low_confidence` and produced no movement. The virtual experiment does not establish spontaneous idle detection. A global hold, latch or unconfirmed connection disables motion. Escape and emergency stop latch immediately. Release requires confirmation and leaves no pending movement.
 
-A measured S02 B01 window yielded raw margin 0.2781, calibrated right probability 0.4276 and left confidence 0.5724. It abstained. The final trace records 2.6205 ms preprocessing, 0.1570 ms inference and 0.0198 ms decision for that window. This excludes loading, window accumulation and any physical delay. The simulation's adjacent windows differ from the benchmark's central window, so the table cannot estimate closed-loop command accuracy.
+The core keeps 256 events per ring and sends up to 32 per batch with a timeout. The UI bounds history to 256 snapshots and the event view to 128 items. The application limits new journal admission at 250,000 rows, ordinary activity near 20,000 actions per run and in-memory sessions to 32. Deletion verifies the exact phrase, session, inactive status and unchanged final sequence in a transaction. The lab journal contains no raw EEG and removal leaves source recordings intact.
 
-Five minutes of eyes-open rest produced 150 windows, 71 rejected by quality checks. Filter-bank CSP produced one confirmed same-class window and the Riemannian model three, corresponding to 0.2 and 0.6 per minute of total recording. The other models had zero on this short sample. Idle-state validation remains incomplete. Full denominators and threshold semantics appear in [scientific validation](docs/SCIENTIFIC_VALIDATION.md).
+## 12. Research exports
 
-## 9. Safety validation
+[Export evidence](reports/NM-02/tests/research.json) verifies 3,840 sample rows, a 40-trial comparison and embedded SVG metadata. JSON preserves nested evidence, CSV repeats metadata and quotes formula-like cells, and ECharts produces local SVG. Metadata records title, date, source, version, method, identity, model, units, denominator and limitations. Exports include quality, calibration, scenarios, decisions and the journal. The [recovery test](reports/NM-02/tests/recovery.json) exported 135 rows before confirming removal in the test database. No hosted converter, PNG or PDF exporter was added.
 
-[Safety case](docs/SAFETY_CASE.md) · [scenario evidence](reports/NM-01/simulation/scenarios.jsonl). Only synthetic and verified replay sessions can run virtual motion. Manual controls can test forward, reverse and turns. Neural evidence can propose only left or right. Client-supplied physical authorization cannot pass this boundary. Invalid state, stale or reordered commands, unknown distance, heartbeat loss, disconnect, emergency stop and faults cancel or block execution. Reset leaves no pending movement. The emergency-path disk failure regression confirms that all loaded controllers stop before recording the first decision. Restart restores no active controller.
+## 13. Accessibility verification
 
-Automated checks cover these software invariants. Hardware timing, stopping distance, electrical behavior, firmware and independent watchdogs were not verified. The ESP32 contract is future design work only.
+The [summary](reports/NM-02/tests/ui-summary.json) records 99 Chromium checks of 11 routes at nine viewport configurations, 46 checks of 23 nested tools and 44 Firefox/WebKit checks of the 11 primary paths at two sizes. The viewport set spans 360–1920 px plus 844 × 390 landscape. Across 189 visits there were no recorded document overflows, uncaught page errors or failed responses. The [axe records](reports/NM-02/accessibility) cover 22 primary and 46 nested route scans plus active simulation, replay and dialog states. These 71 scans contain zero violations. Four additional [final-state checks](reports/NM-02/accessibility/final-states.json) at 390 and 1440 px covered the loaded model charts and stopped simulation while scrolling in both directions. They recorded zero violations, zero overflow, no page errors and all eight tested motion and session controls disabled at stop. The combined total is 75 scans. The browser tests also cover keyboard navigation, dialog focus, reduced motion, Escape, WebGL failure and an accessible map. The automated results apply only to the states exercised. Full assistive-technology testing is outstanding.
 
-## 10. Simulation validation
+## 14. Performance verification
 
-[Architecture and rendering](docs/SIMULATION_ARCHITECTURE.md) specify a 20 ms step, differential-drive wheel integration, bounds and static obstacles, deterministic front distance and yaw, four scenes and a virtual controller. The 33 scenario cases passed with local replay dependencies. Ordered operations reproduce state and safety decisions. A bounded ring holds 256 events.
+### Production navigation
 
-- [Accelerated run](reports/NM-01/simulation/stability.json) completed 90,000 steps, 9,000 serialized snapshots and 1,800 simulated seconds in 5.434 real seconds. Traced heap rose from 273,604 bytes at minute one to 411,981 at minute 30, with peak 418,992 bytes. Queue depth stayed at 256 after filling. The final phase was stopped.
-- [Real loopback](reports/NM-01/simulation/stream.json) ran 300.17 seconds, delivered 1,507 contiguous frames and advanced 14,960 ticks. Command expiry, sensor fault, disconnect, cursor resume, stale-cursor snapshot and exact final replay passed. Logs also showed the legacy connection registry returning to zero after navigation.
-- Real network testing was bounded to five minutes to limit local resource use during concurrent builds. The 30-minute simulation accelerated the clock. A 30-minute wall-clock browser, telemetry and renderer soak remains outstanding. These measurements do not establish absence of long-term memory growth.
+Lighthouse 13.9.1 used Chromium on Windows with the desktop preset and the default simulated mobile profile against the loopback production build. Each cold browser launch was followed by a warm navigation with storage reset disabled. These are lab metrics. No field INP was measured. The first eight rows are [final-build paired runs](reports/NM-02/performance/final-overview-models.json). Subsequent rows retain the [first Overview measurements](reports/NM-02/performance/pre-icon-overview.json), [loaded-host Overview measurements](reports/NM-02/performance/lighthouse-overview.json) and [original Model Lab measurements](reports/NM-02/performance/lighthouse-models.json). Each cell reports the median, with the performance range in parentheses. LCP, total blocking time and main-thread work use ms. Network sizes are decimal kB.
 
-## 11. API and persistence
+| Route and profile | n | Performance | LCP | CLS | TBT | Main | kB | Requests |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| overview desktop cold | 2 | 100 (100-100) | 251 | 0.0050 | 14 | 462 | 415.5 | 23 |
+| overview desktop warm | 2 | 100 (100-100) | 221 | 0.0030 | 0 | 380 | 121.7 | 22 |
+| overview mobile cold | 2 | 79.5 (77-82) | 909 | 0.0032 | 947 | 2171 | 415.5 | 23 |
+| overview mobile warm | 2 | 99 (98-100) | 687 | 0.0042 | 103 | 1106 | 121.7 | 22 |
+| models desktop cold | 2 | 99 (99-99) | 989 | 0.0001 | 24 | 512 | 639.6 | 23 |
+| models desktop warm | 2 | 100 (100-100) | 443 | 0.0001 | 43 | 531 | 120.1 | 22 |
+| models mobile cold | 2 | 69.5 (69-70) | 5148 | 0.0001 | 466 | 1970 | 639.6 | 23 |
+| models mobile warm | 2 | 85.5 (85-86) | 1833 | 0.0003 | 570 | 2291 | 120.1 | 22 |
+| First overview desktop cold | 3 | 100 (99-100) | 255 | 0.0031 | 32 | 674 | 516.7 | 46 |
+| First overview desktop warm | 3 | 100 (100-100) | 228 | 0.0030 | 0 | 456 | 144.6 | 45 |
+| First overview mobile cold | 3 | 90 (83-97) | 912 | 0.0043 | 399 | 2236 | 505.1 | 42 |
+| First overview mobile warm | 3 | 99 (95-99) | 705 | 0.0042 | 116 | 1680 | 138.7 | 41 |
+| Loaded overview desktop cold | 3 | 68 (66-69) | 402 | 0.0010 | 1118 | 2189 | 520.3 | 47 |
+| Loaded overview desktop warm | 3 | 100 (100-100) | 233 | 0.0017 | 2 | 577 | 144.8 | 46 |
+| Loaded overview mobile cold | 3 | 68 (67-69) | 964 | 0.0017 | 3830 | 6429 | 508.5 | 43 |
+| Loaded overview mobile warm | 3 | 94 (94-96) | 652 | 0.0042 | 285 | 2124 | 138.8 | 42 |
+| Earlier models desktop cold | 1 | 83 (83-83) | 1238 | 0.0002 | 332 | 1358 | 876.1 | 43 |
+| Earlier models desktop warm | 1 | 92 (92-92) | 486 | 0.1742 | 55 | 794 | 132.8 | 42 |
+| Earlier models mobile cold | 1 | 55 (55-55) | 4262 | 0.1113 | 1727 | 4271 | 864.4 | 39 |
+| Earlier models mobile warm | 1 | 86 (86-86) | 1799 | 0.1113 | 405 | 2264 | 126.8 | 38 |
 
-[API contracts](docs/API_CONTRACTS.md) document the lab evidence, participant registry, session, action, event, socket and replay routes. They also cover verified dataset downloads, original preprocessing input retrieval and nullable acquisition results. The virtual stream supplies sequence, session, version, time, provenance and payload. Consumers resynchronize with snapshots. Quality, inference, fault and decision events are distinct from legacy synthetic sample streams.
+All 16 final audits scored 100 for accessibility and best practices. Maximum final CLS was 0.00505. First-batch best practices were 96 cold and 100 warm with a missing icon, corrected by a local SVG. The loaded batch overlapped other host work and one cache-clear timeout. These conditions make comparisons indicative only. The final pairs ran serially after browser testing.
 
-Migration 019 adds lab_log and historical_dataset_review without rewriting previous data. The journal stores replay inputs and decisions, excluding raw signal arrays. History returns up to 100 summaries. Loaded sessions are capped at 32. Replay is limited to 20,000 operations. Local files and journal rows persist until explicitly managed. Historical status may show the last saved phase after shutdown. It conveys no current authority.
+Desktop results met 95. Mobile cold loads missed 90 and Model Lab also missed 90 warm. Overview cold mobile blocking was 947 ms despite LCP of 909 ms. Model Lab’s 5,148 ms cold mobile LCP includes data-dependent content, chart code and a longer loading chain. Lighthouse flagged unused JavaScript, render blocking and dependency chains. These lab observations do not isolate a single cause. Desktop cold Overview requests fell from 47 to 23 with route prefetch disabled. Selective chart imports reduced Model Lab cold desktop transfer from 876 to 640 kB. Reserving the chart frame and rendering its data before the engine removed the earlier large shifts. Further mobile work should profile hydration and defer below-fold chart initialization with table access intact.
 
-## 12. Verification matrix
+### Renderer and streaming
 
-Each linked ledger records the exact commands, elapsed seconds and exit codes, including unsuccessful attempts. Test rows include passed, failed and skipped counts. A dash indicates a command without test counts. The scientific timers are internal to the programs. Test runner time includes startup.
+[Chromium CDP](reports/NM-02/performance/cdp.json) on SwiftShader measured **43.94 active draws/s** while orbiting against a target of approximately 60. Cold and warm navigation, resize at 390, 844 and 1360 px, freeze/thaw, motion preference changes, map switching and navigation were sampled. No uncaught errors, failed requests, WebSocket errors or overflow were recorded in this trace. The worst observed long task was 361 ms. ReadPixels stalls, a Three.Clock deprecation and a Rapier initialization warning remain. The canvas count returned to zero after changing to the map and leaving. Software rasterization and synchronous main-thread work limit interpretation. A headless run cannot certify performance on a physical GPU.
 
-| Final check | Exit | Seconds | Passed / failed / skipped | Evidence |
-|---|---:|---:|---|---|
-| Baseline pytest | 0 | 141.07 | 653 / 0 / 0 | [Baseline](reports/NM-01/baseline/commands.jsonl) |
-| Baseline web tests | 0 | 32.31 | 201 / 0 / 0 | [Baseline](reports/NM-01/baseline/commands.jsonl) |
-| Smoke and full training | 0 | 5.37 and 54.49 | 6 and 36 measured jobs | [Methods and commands](docs/SCIENTIFIC_VALIDATION.md) |
-| Local digest, split and count checks | 0 | 1.18 | 26 files, 36 models, 3 projections | [Integrity](reports/NM-01/scientific/integrity.json) |
-| Ruff lint and format | 0 | 0.28 and 0.21 | — | [Testing](reports/NM-01/testing/commands.jsonl) |
-| mypy with untyped bodies checked | 0 | 3.86 | 11 targeted files | [Testing](reports/NM-01/testing/commands.jsonl) |
-| Backend and integration pytest | 0 | 76.36 | 696 / 0 / 0, 102 warnings | [Testing](reports/NM-01/testing/commands.jsonl) |
-| Simulation scenarios included above | 0 | included | 33 / 0 / 0 | [Traces](reports/NM-01/simulation/scenarios.jsonl) |
-| Socket test | 0 | 302.13 | Explicit assertions passed | [Commands](reports/NM-01/simulation/commands.jsonl) |
-| Frozen pnpm install | 0 | 12.44 | — | [Testing](reports/NM-01/testing/commands.jsonl) |
-| Production build | 0 | 109.80 | — | [Testing](reports/NM-01/testing/commands.jsonl) |
-| TypeScript and frontend lint | 0 | 32.70 and 19.03 | 12 lint warnings | [Testing](reports/NM-01/testing/commands.jsonl) |
-| Vitest with two workers | 0 | 132.37 | 201 / 0 / 0 across 28 files | [Testing](reports/NM-01/testing/commands.jsonl) |
-| Chromium smoke | 0 | 10.91 | 1 / 0 / 0 | [Performance](reports/NM-01/performance/commands.jsonl) |
-| Interactive workflows | 0 | 5.76 | 7 / 0 / 0 | [Browser](reports/NM-01/browser/commands.jsonl) |
-| Browser matrix and axe | 0 | 64.50 | 35 visits, findings below | [Visits](reports/NM-01/performance/visits.json) |
-| Lighthouse mobile and desktop | 0 | 14.66 and 16.90 | — | [Performance](reports/NM-01/performance/commands.jsonl) |
-| pnpm audit all and production | 1 | 2.66 and 2.07 | Findings below | [Audit commands](reports/NM-01/security/commands.jsonl) |
-| pip-audit frozen core | 1 | 17.28 | Findings below | [Audit commands](reports/NM-01/security/commands.jsonl) |
+| Test | Wall time | What was observed |
+| --- | ---: | --- |
+| [Dedicated core and socket](reports/NM-02/simulation/backend.json) | 1,800.081 s | 89,630 ticks, 1,792,600 ms virtual time, 8,974 frames, reconnect, stale-cursor snapshot and exact final replay. [Server RSS](reports/NM-02/simulation/server.jsonl) 258.3 → 274.4 MB. |
+| [NM-02 production browser](reports/NM-02/simulation/renderer.json) | 1,801.860 s | 8,845 step requests of ten ticks plus other actions, 11,068 ordered events, two connections, zero gaps, successful emergency latch and exact replay. Final server and browser cursor both 11,068. |
+| [Intermediate stop check](reports/NM-02/simulation/intermediate-stop/renderer.json) | 25.971 s | Form moved below the viewport. Terminal layout shift improved to 0.1296, still above target. |
+| [Final stop check](reports/NM-02/simulation/stop-check/renderer.json) | 25.994 s | Controls remain visible and disabled at stop. Telemetry stays in position. CLS 0.0658, 158 events, two connections, zero gaps, zero reported errors and exact replay. |
 
-A final working-tree Ruff run after adding the evidence verifier passed and reported 425 files formatted. The Python type check intentionally targets foundation, virtual safety, lab API and simulation with external imports followed silently and missing dependencies ignored. It is not a repository-wide typing claim. No tests were dropped from the baseline. The public dataset integration fixture needs a verified local S001 R04 or network access. Five authentic scenario tests require the local benchmark projection.
+The full browser run used a disposable local database, 1080 × 810 economy rendering and timed command pulses from the harness. [Browser samples](reports/NM-02/simulation/renderer.jsonl) show 14.46 MB JS heap at start, a 42.17 MB sampled peak, 14.90 MB at stop and 1.10 MB after navigation and forced GC. Maximum sampled outbound buffered data was four bytes and the cursor trailed by up to three events. These are sampled proxies. Internal OS queue depth was unavailable. The median sampled draw rate was 5.95/s under demand-driven updates at roughly five step requests/s. There were 9,166 observed long tasks. [API memory](reports/NM-02/simulation/core-final.jsonl) rose from 198.3 MB to 322.4 MB at the last sample (1,780.82 s), peaking at 331.5 MB. A single run does not establish a long-term memory bound.
 
-**Correction history.** Four baseline pnpm invocations failed because the initial PowerShell harness split an argument incorrectly. They passed after correcting the harness. Intermediate Python runs exposed stale assertions about generated recordings, fake inference, legacy comparisons and fault behavior. Updated assertions verify explicit failures and abstention. S32 initially reported low confidence before the instability fault, and an invalid WebSocket input test initially read a queued state frame. The fault order and event draining were corrected. Ruff caught an unused iteration key. mypy surfaced Pydantic defaults, movement typing and optional probability handling. The stream client initially hit a redirect on a trailing slash. The first full web test run had two five-second timeouts during resource contention. The bounded two-worker reruns retained test timeouts and passed. The original smoke assertion failed while a warning was hidden during catalog load. The interactive selector check exposed an ambiguous label. The warning is now independent of loading and the evaluation control has an accessible name.
+An [interrupted attempt](reports/NM-02/simulation/partial-renderer.jsonl) ended at 1,385.87 s and is excluded from the two completed runs. During the complete browser run CLS was 0.0165 before the stop transition and reached 0.4158 on stop. The last in-app sample had zero errors. The final error list includes a localStorage exception from the test initialization script on navigation to about:blank. Restricting that script to HTTP fixed the harness. The short stop checks above cover subsequent changes. The 30-minute test predates the final layout and chart optimizations.
 
-## 13. Browser and performance evidence
+## 15. Browser and end-to-end tests
 
-The [baseline](reports/NM-01/baseline/visits.json) showed calibration and socket errors. The [patched sample](reports/NM-01/performance/visits.json) recorded no console errors, runtime exceptions, failed requests, HTTP errors or positive horizontal overflow. Chromium covered 13 routes at 1440 px and Overview, Datasets, Results and Robot at 360, 390, 768 and 1024 px. Firefox and WebKit each covered Overview, Results and Robot at 1024 px. [Interactive checks](reports/NM-01/browser/workflow.json) exercised movement, latch/reset, replay, actual B01 abstention, results refresh and filtering, missing evidence, history, empty calibration and a verified EDF navigation and playback flow. No exhaustive browser claim applies to the other routes.
+[Sanitized command results](reports/NM-02/tests/gates.txt) record 703 local Python passes with 102 warnings, Ruff checks and 437 formatted files, TypeScript and lint success, 206 Vitest passes in 29 files, and a production build generating 41 of 41 pages. Twelve lint warnings remain, primarily unused bindings and hook dependencies. Python includes preprocessing warnings. The Vitest output included React act warnings. The calibration API fixture now provides a temporary service and test participant so it no longer depends on persistent local data.
 
-Chromium CDP samples showed approximately 9.6–59.4 MB JS heap and 0.132–0.506 s task duration across navigations. The focused observer reported no long tasks in the saved workflow samples. The evidence does not isolate React rerender counts or establish a steady-state heap. Lighthouse measured blocking time in a separate throttled test. Each score is a single local production measurement on /overview, with concurrent machine load and no field INP measurement.
+Nine Chromium tests passed on the initial and final application builds. [Studio tests](apps/web/e2e/studio.spec.ts) cover all four scenes, pose assertions, authentic abstention, collisions and faults, stop, confirmation, termination, replay, unavailable sources, real WebGL absence, downloads, a deliberately dropped event, stale snapshot, recovery, disposable retention, tour and preference persistence. Firefox and WebKit cover the viewport smoke matrix. The detailed 3D flows ran on Chromium. A final build initially misidentified ECharts’ use function as a React hook. An explicit registration alias corrected this without weakening lint.
 
-| Lighthouse 13.9.1 | Performance | Accessibility | Best practices | FCP / LCP ms | CLS | TBT ms |
-|---|---:|---:|---:|---:|---:|---:|
-| [Mobile baseline](reports/NM-01/baseline/lh.json) | 99 | 93 | 96 | 760 / 760 | 0 | 102 |
-| [Mobile final](reports/NM-01/performance/lh.json) | 93 | 93 | 96 | 774 / 774 | 0 | 330 |
-| [Desktop baseline](reports/NM-01/baseline/desktop.json) | 100 | 93 | 96 | 215 / 215 | 0 | 0 |
-| [Desktop final](reports/NM-01/performance/desktop.json) | 100 | 93 | 96 | 227 / 227 | 0 | 5 |
+## 16. Security and dependencies
 
-Mobile blocking time increased during this run. Recheck it under controlled load. Axe-core 4.14.1 no longer flagged the two critical missing select names. Contrast findings remain on Overview (69 nodes), Datasets (49), Results (29) and Robot (33), with one heading-order issue on each. No claim of full accessibility conformance is warranted.
+Compared the [prior package findings](reports/NM-01/security/advisories.json) against the frozen locks, [JavaScript and core results](reports/NM-02/security/audit.json) and [optional CPU research resolution](reports/NM-02/security/research.json). Each row groups advisories sharing a dependency chain. Full and production pnpm audits returned zero findings at every reported severity.
 
-## 14. Security and privacy
+| NM-01 entries | Path and exposure | Result |
+| --- | --- | --- |
+| Vitest (1), mocker (2), Tinypool (2 critical) | Development runner, mocks and workers | Moved Vitest and mocker to 4.1.12 with Vite 7.3.8. Tinypool left the graph. Two test workers limit resource pressure. |
+| Zod (1 high) | Direct app and shared validation, including collections | Migrated to 4.6.7 with explicit keyed records and sparse enum maps. Type, contract and browser checks passed. |
+| semver (2) | Babel, ESLint, TypeScript tooling and Sharp dependency paths | Narrow patch overrides for 6.3.2 and 7.8.6. No user-supplied version ranges required. |
+| Selector parser (2), minimatch (2), parse5 (1) | Tailwind/PostCSS, typescript-estree globs and jsdom parsing | 6.1.6, 11.0.25 and 8.1.1 respectively. Updated jsdom to 29.1.1. Verified lint, DOM tests and production CSS build. |
+| certifi (2), urllib3 (3) | HTTPX, httpcore and Requests trust and HTTP dependencies | Locked certifi 2026.11.20 and urllib3 2.8.1. |
+| Pillow (43 historical entries) | Matplotlib image dependency | 12.3.0 → 13.0.0. One advisory remains on the new version. |
 
-[Review](reports/NM-01/security/review.json) · [package findings and fixes](reports/NM-01/security/advisories.json). The initial JavaScript audit reported 42 findings including five critical. Next.js moved from locked 15.5.24 to 15.5.29. Narrow version-specific overrides cover cross-spawn, Vite, ws, two brace-expansion lines, source-map-js and PostCSS. The resolved Sharp patch also changed. The final frozen install, build, type, lint, unit and browser runs used that lock.
+pip-audit reported [GHSA-rr9w-vmjp-9cg9](https://github.com/advisories/GHSA-rr9w-vmjp-9cg9) in Pillow 13.0.0 with no listed fixed version. The 60-package core/dev audit and 90-package optional resolution each found this one issue. The latter covered pinned Windows packages including MOABB, pyRiemann and Torch via a resolved requirements list. It did not execute training. Exposure appears limited in this app. There is no image upload or use of ImageMath on user inputs in the lab. Avoid untrusted TIFF and expression processing, monitor a fixed build and reassess before adding image import.
 
-The final full pnpm audit reports 13 findings (two critical, two high, nine moderate). Both critical findings are in the development test worker Tinypool. Keep test inputs and worker options trusted. The production subset has a high [Zod collection validation finding](https://github.com/advisories/GHSA-mrhx-c7xc-m3w5) and moderate [semver range parsing finding](https://github.com/advisories/GHSA-rfgr-cjwv-66j6). Restrict input size and retain loopback isolation. Zod and Tinypool fixes listed by the scanner cross major versions. Review migration compatibility before changing them.
+The app binds to loopback by default. The lab checks origin, validates typed commands and prevents a remote model filename or physical mode. Portable projections are data. Only trusted artifacts belong in any older tooling that can deserialize models. This is a single-user service without account isolation. The staged review included credential-pattern checks and excluded local recordings, fitted model binaries, caches and databases. Audits are point-in-time checks.
 
-The frozen core and the separate scientific Python environment both returned 48 findings in certifi (2), Pillow (43) and urllib3 (3). These concern the trust store, image processing and network dependencies. Review pinned upgrades and file parsing exposure before broader use. Some entries have no advertised fixed version. Scanner counts do not prove exploitability or immunity. No offensive testing was performed.
 
-Only expected source, docs, lockfiles, scripts and compact public evidence were staged. The added-line review checked common secret signatures, personal paths and credential URLs. File review excluded raw recordings, checkpoints, databases and keys. Review found no matches. Local processes share trust. User data and the benchmark cache remain outside version control. The verification installs were isolated from the existing project environment. Refresh dependencies using the frozen lock in a clean environment to reproduce the verified build.
+## 17. GitHub CI
 
-## 15. GitHub delivery
+The workflow runs on pushes to `feat/nm02-product-transformation`. The [implementation run](https://github.com/Balashanmugam30/NeuroMove/actions/runs/53190132521) at `1ed474c68d39c0fd1c4f99fbfb271e376bf7ae6c` and [final application run](https://github.com/Balashanmugam30/NeuroMove/actions/runs/53191636228) at `5f4ae368cc685eb5e1a7dcac4ddd262925327d3d` succeeded for Python and frontend. Both commit IDs matched the remote branch when pushed. [Hosted results](reports/NM-02/ci/tests.txt) show 698 Python passes, 5 skips, 102 warnings and 206 Vitest passes. The [five scenarios](services/core/tests/test_nm01.py) S02, S04, S06, S07 and S32 require the B01 projection excluded from Git. They ran in the local suite. The workflow does not run browser diagnostics or endurance tests. The separate report commit can be identified from the [branch history](https://github.com/Balashanmugam30/NeuroMove/commits/feat/nm02-product-transformation). No merge or deployment was performed.
 
-- [Balashanmugam30/NeuroMove](https://github.com/Balashanmugam30/NeuroMove) · [feat/nm01-scientific-foundation](https://github.com/Balashanmugam30/NeuroMove/tree/feat/nm01-scientific-foundation).
-- Implementation commit [f97758b0abe170a8336e677de02ba9728e1ed4e7](https://github.com/Balashanmugam30/NeuroMove/commit/f97758b0abe170a8336e677de02ba9728e1ed4e7). Normal upstream push succeeded. git ls-remote returned the identical SHA for the branch before the separate report commit.
-- gh run list returned no run for this implementation or branch. The configured workflow targets pushes to main and pull requests into main. No PR, force push, merge or deployment occurred. Local verification is the available evidence.
-- The final report-delivery SHA is supplied separately to avoid a self-referential commit. No user branch outside the approved target was updated.
+## 18. Remaining limitations
 
-## 16. Remaining limitations
+- **Design and accessibility.** The cinematic overview of larger worlds makes the scale-accurate robot small. Follow or orbit zoom gives a closer view. Some transitions use simple state changes. Automated testing cannot verify a complete screen-reader experience.
+- **Software.** Mobile performance remains below target in several profiles. Legacy lint and test warnings remain. The server uses one local worker. Journal limits address row growth, while retention and backups require an operator.
+- **Science.** Local evidence is required for authentic replay. Small partitions, recording-specific calibration and unvalidated idle detection limit interpretation. There is no claim of live user intent, clinical accuracy or deployment eligibility.
+- **Security.** The Pillow finding has no listed fix. Loopback access assumes a trusted local operator. No shared service is approved.
+- **Simulation.** Software rendering missed 60 active frames/s. Browser endurance predates the final layout fix. Repeat on hardware before drawing conclusions about GPU stability or memory over multiple long sessions. No independent physical trajectory, validated stopping distance, slip or sensor model exists.
+- **Hardware.** NPG Lite acquisition, ESP32 telemetry and motor actuation were neither enabled nor tested.
 
-| Area | Limitation |
-|---|---|
-| Scientific | Three Graz and five PhysioNet subjects, one held participant, high rejection in some splits, small validation partitions and unvalidated continuous idle behavior. |
-| Software | Single-process session authority, no account security, persistent journal growth, legacy scripted views, nonzero lint warnings and dependency advisories. |
-| Simulation | Planar geometry and idealized kinematics, limited real-time endurance and no validated physical sensor or actuator dynamics. |
-| Hardware | No NPG Lite acquisition, participant study, firmware, electrical testing or actuation. |
-| Environment | CDP fallback, no Docker daemon, no branch-triggered CI and machine-load sensitivity of browser timing. |
-| External resources | Direct Graz download stalled. Verified mirror used. Fresh reproduction needs public files, compatible optional packages and trusted local storage. |
+## 19. NM-03 handoff
 
-## 17. NM-02 handoff
+**CONDITIONAL_NM03_READINESS.** Use the [release checklist](docs/NM02_RELEASE_READINESS.md) and [roadmap](docs/NEUROMOVE_2_ROADMAP.md) for review. Recheck mobile loading, representative GPU performance, final-build endurance, accessibility and the dependency risk before proceeding. Any acquisition, participant work or physical integration requires its own approval and evidence. NM-03 has not started.
 
-The [API contracts](docs/API_CONTRACTS.md) cover uPlot sample vectors and channel metadata, ECharts metrics and calibration bins, Model Arena, safety decisions, device availability, journal replay and research exports. Use the [engine contract](docs/SIMULATION_ARCHITECTURE.md) for Three.js poses, wheel transforms, sensor rays, Rapier comparison and gap recovery. Preserve all [27 route mappings](docs/NM01_REPOSITORY_AUDIT.md#route-and-migration-inventory) until replacements are accepted. The [locked roadmap](docs/NEUROMOVE_2_ROADMAP.md) records the eight workspaces, Volt Lime system, typography, asset licensing policy and performance targets. Prioritize contrast, headings, repeated mobile performance measurements and the long-running stream test. Preserve the distinction between illustrative exercises and measurements in every visualization.
+## 20. Final acceptance verdict
 
-## 18. Final acceptance verdict
+**CONDITIONAL_PASS.** All eight workspaces and four virtual environments were exercised. Desktop and automated accessibility targets passed on representative routes. Mobile and representative graphics targets remain open. The implementation is suitable for local research review within the recorded limits. The following register includes the individual findings and fixes.
 
-**CONDITIONAL_PASS.** Authentic evaluation, fail-closed virtual controls, deterministic replay, local engineering checks and feature-branch publication are evidenced. The open scientific limits, dependency findings, accessibility debt and real-time endurance gap prevent unconditional acceptance.
+## Checkpoint register
 
-**CONDITIONAL_NM02_READINESS.** Independent review can begin. Product work requires owner approval after review and must stay simulation-only. No NM-02 or NM-03 work has started.
+Paths below are relative to `apps/web/` for UI files, `services/core/` for Python files and `reports/NM-02/` for evidence. Shared references are the [test log](reports/NM-02/tests/gates.txt), [route summary](reports/NM-02/tests/ui-summary.json), [browser test source](apps/web/e2e/studio.spec.ts) and [revision comparison](https://github.com/Balashanmugam30/NeuroMove/compare/1f039fc5a7505b74c063aef7a940a82eb8dd2e3a...feat/nm02-product-transformation). A pass covers only the stated scope. Conditional items have residual limits.
+
+| Checkpoint | Status | Function and principal changes | Tests and evidence | Finding, correction and residual blocker |
+| --- | --- | --- | --- | --- |
+| NM-02A | Pass | Discovery, docs/NM02_TOOLCHAIN.md, package.json, lockfiles | Frozen install, tool inventory and base check, §§2–3 | Existing app and API reused. No missing required tool. |
+| NM-02B | Pass | Migration map, docs/NM02_UI_AUDIT.md | baseline/routes.json and six images | Crowded navigation and competing telemetry identified. Mapped old paths. |
+| NM-02C | Conditional | .github/workflows/ci.yml, pnpm-workspace.yaml, uv.lock, api/lab.py, simulation/lab.py, app/robot | ci, security, simulation, tests/recovery.json | Fixed branch checks, telemetry, retention and contrast. Mobile cost and Pillow remain. |
+| NM-02D | Pass | Volt Lime, app/nm.css, app/layout.tsx, app/icon.svg | screenshots, accessibility/matrix.json | Repaired contrast and supplied missing icon. No open token defect found. |
+| NM-02E | Conditional | Reduced motion, app/nm.css, AppShell.tsx, Space.tsx, Chart.tsx | Keyboard test and performance/cdp.json | Freeze and resume passed. Frame target and full transition review remain open. |
+| NM-02F | Pass | Eight groups and mobile menu, components/layout/AppShell.tsx | tests/ui-summary.json, accessibility/dialog.json | Flat primary list replaced. Historical tools still reachable. |
+| NM-02G | Pass | Real counts, status and recent runs, app/overview | screenshots/overview-1440.jpg, performance/final-overview-models.json | Deferred speculative fetches. Mobile gate tracked under W. |
+| NM-02H | Pass | Signal inspection, app/live, Scope.tsx, api/studio.py | Research E2E, tests/research.json | Missing inputs show availability. Live hardware excluded. |
+| NM-02I | Pass | Analytics, Chart.tsx, chart-engine.ts, charts.ts | Three SVG views and export, accessibility/final-states.json | Chart insertion shift fixed. Unsupported curves omitted. |
+| NM-02J | Pass | app/calibration and practice, calibration test fixture | Readiness test, screenshots/calibration-390.jpg | Test storage isolated. Replay status only. |
+| NM-02K | Pass | app/models, components/studio/evidence.ts | research/verified.json and model E2E | Kept comparisons split-specific. No deployment ranking. |
+| NM-02L | Pass | scripts/nm02_assets.py, public/lab, docs/ASSET_LICENSES.md | assets/manifest.json, 3d/indoor.json | Baked wheels unsuitable. Used procedural robot and licensed interior assets. |
+| NM-02M | Pass | Interactive cameras, components/studio/Space.tsx and Viewer.tsx | 3d images, camera and fallback E2E, performance/cdp.json | No WebGL uses a map. Frame rate addressed separately in W. |
+| NM-02N | Pass | Four core-derived worlds, Space.tsx | 3d/arena, corridor, indoor and safety JSON and JPEG | Verified four loads and motion. No physical scale validation. |
+| NM-02O | Pass | Authoritative core and advisory Rapier overlap, simulation/lab.py, Space.tsx | tests/test_nm02.py and scene JSON | Browser cannot commit pose. Accepted footprint and rejected contact distinguished. |
+| NM-02P | Pass | Virtual controls, app/robot, components/studio/lab.tsx | Scene tests, simulation/stop-check, accessibility/final-states.json | Stopped controls disabled, telemetry stabilized. No automatic resume. |
+| NM-02Q | Pass | app/safety and Trace.tsx | Scenario tests, B01 abstention and latch E2E | Two-step release leaves no command. No physical authority. |
+| NM-02R | Pass | app/devices and RangePlot.tsx | screenshots/devices-390.jpg and matrix | Separate illustrations and instrument readings. Hardware unavailable. |
+| NM-02S | Pass | Replay and retention, app/sessions, api/lab.py | tests/recovery.json, accessibility/replay.json | Recovered dropped event from snapshot. Confirmed deletion limited to disposable data. |
+| NM-02T | Pass | Metadata exports, components/studio/ui.tsx, Chart.tsx, Scope.tsx | tests/research.json and tests/nm02.test.tsx | CSV formula guard and SVG metadata verified. Supported formats in §12. |
+| NM-02U | Pass | app/settings, app/demo, app/docs, AppShell.tsx | Tour and preference persistence E2E | Guided path and local settings verified. Physical step unavailable by design. |
+| NM-02V | Pass | Focus, contrast and responsive updates, app/nm.css and nested pages | accessibility and tests/ui-summary.json | Corrected legacy hierarchy and plot overflow. Manual assistive-technology testing remains. |
+| NM-02W | Conditional | Deferred links and chart engine, stabilized app/robot, scripts/nm02_lighthouse.mjs | All performance runs and renderer samples, §14 | Final CLS meets target. Mobile cold load and 43.94 active draws/s miss goals. |
+| NM-02X | Pass | scripts/nm02_*, e2e/studio.spec.ts, tests/test_nm02.py | tests, simulation, research, security, §§13–16 | Retained interrupted evidence. Completed both wall-clock runs. Final fixes got targeted retests. |
+| NM-02Y | Conditional | Final visual, scientific and safety review across workspaces | screenshots, 3d, research, accessibility, final Playwright run | Software functional within virtual scope. Performance and independent validation limits remain. |
+| NM-02Z | Pass | Root report, docs/NM02_RELEASE_READINESS.md, archived NM-01, branch workflow | ci/implementation.json, ci/performance.json, ci/tests.txt | Branch triggers active, both code runs green. No merge, deployment or NM-03 work. |

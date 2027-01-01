@@ -1,0 +1,191 @@
+[
+ {
+  "route": "/",
+  "errors": [],
+  "status": 200,
+  "title": "NeuroMove",
+  "overflow": 0
+ },
+ {
+  "route": "/adaptation",
+  "errors": [],
+  "status": 200,
+  "title": "Adaptive Learning & Controlled Model Update Pipeline",
+  "overflow": 0
+ },
+ {
+  "route": "/calibration",
+  "errors": [],
+  "status": 200,
+  "title": "Personalized Motor-Imagery Calibration",
+  "overflow": 0
+ },
+ {
+  "route": "/confidence",
+  "errors": [],
+  "status": 200,
+  "title": " Confidence Estimation & Temporal Confirmation",
+  "overflow": 0
+ },
+ {
+  "route": "/demo",
+  "errors": [],
+  "status": 200,
+  "title": "Guided Demonstration & Golden Verification Scenarios",
+  "overflow": 0
+ },
+ {
+  "route": "/docs",
+  "errors": [],
+  "status": 200,
+  "title": "Architecture & System Documentation",
+  "overflow": 0
+ },
+ {
+  "route": "/eeg",
+  "errors": [],
+  "status": 200,
+  "title": "EEG Laboratory",
+  "overflow": 0
+ },
+ {
+  "route": "/hardware",
+  "errors": [],
+  "status": 200,
+  "title": "Hardware-in-the-Loop (HIL) LaboratoryPhase 20",
+  "overflow": 0
+ },
+ {
+  "route": "/intent",
+  "errors": [],
+  "status": 200,
+  "title": " Canonical Intent State Machine & Lifecycle",
+  "overflow": 0
+ },
+ {
+  "route": "/live",
+  "errors": [],
+  "status": 200,
+  "title": "Live Command Center",
+  "overflow": 0
+ },
+ {
+  "route": "/models",
+  "errors": [],
+  "status": 200,
+  "title": "CSP Spatial Filtering & Classical Decoders",
+  "overflow": 0
+ },
+ {
+  "route": "/overview",
+  "errors": [],
+  "status": 200,
+  "title": "NeuroMove — Safety-First Neurotechnology Platform",
+  "overflow": 0
+ },
+ {
+  "route": "/research",
+  "errors": [],
+  "status": 200,
+  "title": "Synthetic research lab",
+  "overflow": 0
+ },
+ {
+  "route": "/resilience",
+  "errors": [],
+  "status": 200,
+  "title": "Failure Injection & Resilience Laboratory",
+  "overflow": 0
+ },
+ {
+  "route": "/results",
+  "errors": [],
+  "status": 200,
+  "title": "Benchmark results",
+  "overflow": 0
+ },
+ {
+  "route": "/robot",
+  "errors": [],
+  "status": 200,
+  "title": "Robot Mobility Platform & ESP32 Telemetry",
+  "overflow": 0
+ },
+ {
+  "route": "/safety",
+  "errors": [],
+  "status": 200,
+  "title": "Safety Arbitration & Constraint Evaluation Gate",
+  "overflow": 0
+ },
+ {
+  "route": "/sensors",
+  "errors": [],
+  "status": 200,
+  "title": "Multimodal Sensors & Fusion Engine",
+  "overflow": 0
+ },
+ {
+  "route": "/sessions",
+  "errors": [],
+  "status": 200,
+  "title": "Experiment Sessions & Audit Protocol",
+  "overflow": 0
+ },
+ {
+  "route": "/system",
+  "errors": [],
+  "status": 200,
+  "title": "System Diagnostics & Transport Telemetry",
+  "overflow": 0
+ },
+ {
+  "route": "/transport",
+  "errors": [],
+  "status": 200,
+  "title": "Command Transport & ESP32 Protocol Layer",
+  "overflow": 0
+ },
+ {
+  "route": "/eeg/features",
+  "errors": [],
+  "status": 200,
+  "title": "Motor-Imagery Epoching & Feature Foundation",
+  "overflow": 0
+ },
+ {
+  "route": "/eeg/live",
+  "errors": [],
+  "status": 200,
+  "title": "Real EEG / BioAmp Acquisition Laboratory",
+  "overflow": 0
+ },
+ {
+  "route": "/eeg/preprocessing",
+  "errors": [],
+  "status": 200,
+  "title": "EEG Preprocessing & DSP Pipeline",
+  "overflow": 0
+ },
+ {
+  "route": "/models/classical",
+  "errors": [],
+  "status": 200,
+  "title": "CSP Spatial Filtering & Classical Decoders",
+  "overflow": 0
+ },
+ {
+  "route": "/models/lab",
+  "errors": [],
+  "status": 200,
+  "title": "AI Model Laboratory & Rigorous Evaluation",
+  "overflow": 0
+ },
+ {
+  "route": "/research/datasets",
+  "errors": [],
+  "status": 200,
+  "title": "Public EEG Datasets & Research Workspace",
+  "overflow": 0
+ }
+]

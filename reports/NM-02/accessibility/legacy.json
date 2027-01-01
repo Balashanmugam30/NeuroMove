@@ -1,0 +1,669 @@
+[
+  {
+    "engine": "chromium",
+    "path": "live/scenarios",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Live Command Center",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Live Command Center",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "eeg/analysis",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "EEG Laboratory",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "EEG Laboratory",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "eeg/features",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Motor-Imagery Epoching & Feature Foundation",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Motor-Imagery Epoching & Feature Foundation",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "eeg/live",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Real EEG / BioAmp Acquisition Laboratory",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Real EEG / BioAmp Acquisition Laboratory",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "eeg/preprocessing",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "EEG Preprocessing & DSP Pipeline",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "EEG Preprocessing & DSP Pipeline",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "adaptation",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Adaptive Learning & Controlled Model Update Pipeline",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Adaptive Learning & Controlled Model Update Pipeline",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "calibration/practice",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Personalized Motor-Imagery Calibration",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Personalized Motor-Imagery Calibration",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "confidence",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Confidence Estimation & Temporal Confirmation",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Confidence Estimation & Temporal Confirmation",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "demo/examples",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Guided Demonstration & Golden Verification Scenarios",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Guided Demonstration & Golden Verification Scenarios",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "docs/reference",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Architecture & System Documentation",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Architecture & System Documentation",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "hardware",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Hardware-in-the-Loop (HIL) LaboratoryPhase 20",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Hardware-in-the-Loop (HIL) LaboratoryPhase 20",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "intent",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Canonical Intent State Machine & Lifecycle",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Canonical Intent State Machine & Lifecycle",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "models/registry",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "CSP Spatial Filtering & Classical Decoders",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "CSP Spatial Filtering & Classical Decoders",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "models/classical",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Model Arena",
+        "plots": 4,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Model Arena",
+        "plots": 4,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "models/lab",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "AI Model Laboratory & Rigorous Evaluation",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "AI Model Laboratory & Rigorous Evaluation",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "research",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Synthetic research lab",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Synthetic research lab",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "research/datasets",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Public EEG Datasets & Research Workspace",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Public EEG Datasets & Research Workspace",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "resilience",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Failure Injection & Resilience Laboratory",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Failure Injection & Resilience Laboratory",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "safety/policies",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Safety Arbitration & Constraint Evaluation Gate",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Safety Arbitration & Constraint Evaluation Gate",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "sensors",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Multimodal Sensors & Fusion Engine",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Multimodal Sensors & Fusion Engine",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "sessions/archive",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Experiment Sessions & Audit Protocol",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Experiment Sessions & Audit Protocol",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "system",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "System Diagnostics & Transport Telemetry",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "System Diagnostics & Transport Telemetry",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  },
+  {
+    "engine": "chromium",
+    "path": "transport",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Command Transport & ESP32 Protocol Layer",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Command Transport & ESP32 Protocol Layer",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {
+      "390": [],
+      "1440": []
+    }
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "full": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0
+  },
+  "production": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0
+  },
+  "core_packages": 60,
+  "python": [
+    {
+      "package": "pillow",
+      "version": "13.0.0",
+      "advisories": [
+        {
+          "id": "GHSA-rr9w-vmjp-9cg9",
+          "aliases": [
+            "CVE-2026-137940"
+          ],
+          "fix_versions": []
+        }
+      ]
+    }
+  ],
+  "scope": "Frozen core and dev environment on Windows. Optional training tools are outside this audit."
+}

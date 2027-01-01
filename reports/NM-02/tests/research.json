@@ -1,0 +1,17 @@
+{
+  "sampleRows": 3840,
+  "benchmark": {
+    "title": "Model comparison",
+    "origin": "AUTHENTIC_PUBLIC_DATASET",
+    "version": "EEGMMIDB 1.0.0",
+    "method": "across_runs",
+    "identity": "across_runs-S001-S005",
+    "model": "NM-01 v1",
+    "units": "fractions, s, ms, bytes",
+    "n": 40,
+    "limitations": "Experimental held-out trials. No deployment eligibility. No ranking across splits.",
+    "date": "2027-01-01T19:58:56.820Z"
+  },
+  "svgMetadata": true,
+  "errors": []
+}

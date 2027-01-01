@@ -54,3 +54,16 @@ node scripts/nm02_soak.cjs 1800
 ```
 
 Run the backend-only test with `scripts/nm01_stream.py --seconds 1800` on its dedicated port 8101. The two endurance runs are independent. Do not combine their sample counts or treat virtual ticks as wall time. The browser harness counts actual draw calls per animation frame, the outbound WebSocket byte buffer, and the difference between the core cursor and observed messages. Internal OS queue depth is unavailable.
+
+
+The scripts write evidence under reports/NM-02. Use a disposable checkout to preserve the archived measurements. For the final paired route measurements and the short stop regression, use the same production services and these commands.
+
+```powershell
+$env:NM_PROBE="final"
+node scripts/nm02_lighthouse.mjs 2 overview models
+$env:NM_PROBE="stop"
+node scripts/nm02_soak.cjs 24
+Remove-Item Env:NM_PROBE
+```
+
+For the optional CPU dependency check, export the frozen runtime with `uv export --frozen --no-dev --no-emit-project --no-hashes --format requirements-txt --no-annotate`. Save it as deps.txt in a temporary directory. Use `uv pip compile <path-to-deps.txt> scripts/nm01-requirements.txt --no-annotate --no-header --output-file <temporary-resolved-file>` with Python 3.13 on Windows and run `pip-audit --no-deps --disable-pip -r <temporary-resolved-file>`. Only use --no-deps on a fully resolved list. The recorded audit includes the exact resolved versions.

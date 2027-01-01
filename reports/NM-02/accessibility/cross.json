@@ -1,0 +1,574 @@
+[
+  {
+    "engine": "firefox",
+    "path": "overview",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "NeuroMove",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "NeuroMove",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "firefox",
+    "path": "live",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Live Studio",
+        "plots": 3,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Live Studio",
+        "plots": 3,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "firefox",
+    "path": "calibration",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Calibration",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Calibration",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "firefox",
+    "path": "models",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Model Arena",
+        "plots": 4,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Model Arena",
+        "plots": 4,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "firefox",
+    "path": "safety",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Safety",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Safety",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "firefox",
+    "path": "devices",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Device readiness",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Device readiness",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "firefox",
+    "path": "sessions",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Sessions",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Sessions",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "firefox",
+    "path": "settings",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Settings",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Settings",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "firefox",
+    "path": "robot",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Simulation Lab",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Simulation Lab",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "firefox",
+    "path": "docs",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Field guide",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Field guide",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "firefox",
+    "path": "demo",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Guided tour",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Guided tour",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "webkit",
+    "path": "overview",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "NeuroMove",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "NeuroMove",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "webkit",
+    "path": "live",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Live Studio",
+        "plots": 3,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Live Studio",
+        "plots": 3,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "webkit",
+    "path": "calibration",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Calibration",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Calibration",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "webkit",
+    "path": "models",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Model Arena",
+        "plots": 4,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Model Arena",
+        "plots": 4,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "webkit",
+    "path": "safety",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Safety",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Safety",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "webkit",
+    "path": "devices",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Device readiness",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Device readiness",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "webkit",
+    "path": "sessions",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Sessions",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Sessions",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "webkit",
+    "path": "settings",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Settings",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Settings",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "webkit",
+    "path": "robot",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Simulation Lab",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Simulation Lab",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "webkit",
+    "path": "docs",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Field guide",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Field guide",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  },
+  {
+    "engine": "webkit",
+    "path": "demo",
+    "status": 200,
+    "errors": [],
+    "requests": [],
+    "widths": [
+      {
+        "width": 1440,
+        "height": 960,
+        "overflow": 0,
+        "heading": "Guided tour",
+        "plots": 0,
+        "err": false
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "overflow": 0,
+        "heading": "Guided tour",
+        "plots": 0,
+        "err": false
+      }
+    ],
+    "axe": {}
+  }
+]

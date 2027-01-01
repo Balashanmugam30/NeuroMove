@@ -1,0 +1,32 @@
+[
+  {
+    "batch": "matrix",
+    "pages": 11,
+    "viewports": 99,
+    "overflows": 0,
+    "errors": 0,
+    "failed": 0,
+    "scans": 22,
+    "violations": 0
+  },
+  {
+    "batch": "legacy",
+    "pages": 23,
+    "viewports": 46,
+    "overflows": 0,
+    "errors": 0,
+    "failed": 0,
+    "scans": 46,
+    "violations": 0
+  },
+  {
+    "batch": "cross",
+    "pages": 22,
+    "viewports": 44,
+    "overflows": 0,
+    "errors": 0,
+    "failed": 0,
+    "scans": 0,
+    "violations": 0
+  }
+]

@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "state": "loaded models",
+      "width": 1440,
+      "height": 960,
+      "overflow": 0,
+      "violations": []
+    },
+    {
+      "state": "loaded models",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "violations": []
+    },
+    {
+      "state": "stopped simulation",
+      "width": 1440,
+      "height": 960,
+      "overflow": 0,
+      "violations": []
+    },
+    {
+      "state": "stopped simulation",
+      "width": 390,
+      "height": 844,
+      "overflow": 0,
+      "violations": []
+    }
+  ],
+  "errors": [],
+  "disabled": {
+    "Start": true,
+    "Step 20 ms": true,
+    "End session": true,
+    "Reset pose": true,
+    "Forward": true,
+    "Reverse": true,
+    "Left": true,
+    "Right": true
+  }
+}
