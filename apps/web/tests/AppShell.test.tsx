@@ -1,23 +1,38 @@
-import { describe, it, expect } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, within } from "@testing-library/react";
 import React from "react";
 import { AppShell } from "../components/layout/AppShell";
-import { ModeProvider } from "../components/providers/ModeProvider";
-
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/live",
+  useRouter: () => ({ push: vi.fn() }),
+}));
 describe("AppShell Layout", () => {
-  it("renders topbar, sidebar navigation, and main content", () => {
+  it("renders the top bar, eight workspace destinations, research tools and main content", () => {
     render(
-      <ModeProvider>
-        <AppShell>
-          <div>Test Content</div>
-        </AppShell>
-      </ModeProvider>,
+      <AppShell>
+        <div>Test Content</div>
+      </AppShell>,
     );
-
-    expect(screen.getByText(/neuromove/i)).toBeInTheDocument();
-    expect(screen.getByText("Live Control")).toBeInTheDocument();
-    expect(screen.getByText("EEG Lab")).toBeInTheDocument();
-    expect(screen.getByText("Safety Arbitration")).toBeInTheDocument();
-    expect(screen.getByText("Test Content")).toBeInTheDocument();
+    expect(screen.getByText("NeuroMove")).toBeInTheDocument();
+    const nav = within(screen.getByRole("navigation", { name: "Workspaces" }));
+    expect(nav.getAllByRole("link")).toHaveLength(8);
+    expect(nav.getByRole("link", { name: "Live Studio" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(nav.getByRole("link", { name: "Safety" })).toHaveAttribute(
+      "href",
+      "/safety",
+    );
+    expect(screen.getByRole("link", { name: "EEG Lab" })).toHaveAttribute(
+      "href",
+      "/eeg/analysis",
+    );
+    expect(
+      within(screen.getByRole("banner")).getByRole("link", {
+        name: "Simulation Lab",
+      }),
+    ).toHaveAttribute("href", "/robot");
+    expect(screen.getByRole("main")).toHaveTextContent("Test Content");
   });
 });

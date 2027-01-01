@@ -1,90 +1,24 @@
-# NeuroMove
+# NeuroMove 2.0
 
-> **Research-Grade Motor-Imagery EEG Mobility & Safety Platform**  
-> _From neural intent to safe mobility._
+A local research workstation for motor imagery EEG and virtual mobility. Inspect public recordings, compare six experimental model families, send finite requests to a simulated differential drive and verify journaled decisions. **Physical acquisition, motor output and model deployment are disabled.** This is an experimental system without clinical or closed-loop validation.
 
----
+[Implementation report](report.md) · [Workspace guide](docs/NM02_UI_AUDIT.md) · [Scientific validation](docs/SCIENTIFIC_VALIDATION.md) · [Simulation](docs/SIMULATION_ARCHITECTURE.md) · [Asset credits](docs/ASSET_LICENSES.md)
 
-## 1. Executive Overview
+## 1. Start here
 
-**NeuroMove** is an advanced open neuro-robotics research platform designed to decode motor-imagery electroencephalographic (EEG) patterns in real-time and translate validated neural intent into deterministic, safety-arbitrated mobility commands.
+Run the core and web processes below on loopback. Open the guided tour at `/demo` or the field guide at `/docs`. Leave the local service behind a trusted user boundary. It grants local journal access and has no multi-user authentication.
 
-### Scientific Scope & Honesty Boundary
+## 2. Inspect a signal
 
-- **Motor Imagery BCI**: NeuroMove targets sensorimotor rhythm modulation (Event-Related Desynchronization/Synchronization [ERD/ERS] in the $\mu$ [8–12 Hz] and $\beta$ [16–24 Hz] frequency bands over the motor cortex: $C_3$, $C_z$, $C_4$).
-- **No Mind Reading**: NeuroMove **does not** read arbitrary natural language thoughts, emotional states, or inner speech. It decodes structured, trained motor-imagery execution paradigms (e.g., imagined hand/foot movement).
-- **Research Prototype**: This software and hardware platform is strictly an exploratory research and competition engineering system. It does **not** claim clinical certification, medical device approval, or diagnostic readiness.
+Live Studio reads three selected channels in microvolts. The seeded oscillator includes a deliberate quality fault. For public EEG, verify S001 R04 in Public datasets or provision the verified BNCI evaluation file. Missing data produces an unavailable state. Model Arena uses the committed NM-01 evidence and works without training artifacts.
 
----
+## 3. Run a virtual experiment
 
-## 2. Real-Time Processing Pipeline
+Open Simulation Lab, choose a scene, create a session and press Start. A forward pulse demonstrates manual control. Use Escape outside dialogs for an emergency stop, then deliberately release the latch. End the session and open Replay Studio. Export the local journal before considering removal.
 
-```
-Raw EEG Stream (BioAmp / Synthetic)
-  │
-  ▼
-Signal Quality & Impedance Verification
-  │
-  ▼
-Preprocessing (Bandpass 8–30 Hz, Notch 50/60 Hz, CAR / Laplacian)
-  │
-  ▼
-Sliding Window Epoching & Segmentation
-  │
-  ▼
-Feature Extraction (CSP / FBCSP / Welch PSD)
-  │
-  ▼
-BCI Classifier (Regularized LDA / SVM / EEGNet)
-  │
-  ▼
-Neural Confidence & Bayesian Posterior Estimation
-  │
-  ▼
-Temporal Confirmation & Debounce Window
-  │
-  ▼
-Intent & State Engine
-  │
-  ▼
-Multi-Tier Safety Arbitration Engine (Obstacle / Watchdog / Heartbeat)
-  ├── APPROVE ──► Velocity Profiling ──► ESP32 Driver ──► Robot Mobility
-  ├── BLOCK   ──► Safe Hold & Log Audit
-  └── STOP    ──► Immediate Emergency Failsafe Halt
-```
+## 4. Interpret a result
 
----
-
-## 3. Two-Environment Architecture
-
-NeuroMove enforces a strict separation between physical real-time operation and web command/analytics:
-
-### Local Control Station (Laptop / Desktop)
-
-- Houses local EEG acquisition, low-latency DSP, feature extraction, ML inference, deterministic safety arbitration, local SQLite database, and ESP32 serial protocol.
-- **Physical Safety Loop Remains Local**: The physical mobility platform **never** relies on cloud connectivity (`Internet → Cloud → Robot` is strictly prohibited). The local control station operates fully air-gapped without internet access.
-
-### Web Command Center & Research Platform (Next.js)
-
-- Provides real-time telemetry observation, session configuration, calibration management, model diagnostics, safety state visualization, replay inspection, and research metrics.
-- Connected locally over low-latency WebSocket/HTTP to the local Python FastAPI core.
-
----
-
-## 4. Operating Modes
-
-Every event, stream, and telemetry packet in NeuroMove carries an explicit `OperatingMode`:
-
-| Mode             | Description                                                                     | Safety Gate                                                                            |
-| :--------------- | :------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------- |
-| **`SIMULATION`** | Synthetic signal generators, deterministic mock hardware, safe prototyping.     | Default mode. Hardware actuators disabled.                                             |
-| **`REPLAY`**     | Playback of recorded historical BCI sessions for reproducible offline analysis. | Hardware actuators disabled. Read-only telemetry.                                      |
-| **`LIVE`**       | Real BioAmp hardware stream and physical robot mobility interface.              | Requires valid signal quality, temporal confirmation, and safety arbitration approval. |
-
-> [!IMPORTANT]
-> NeuroMove never mislabels simulated or replay telemetry as live data.
-
----
+Graz replay uses the verified participant projection, a compatible calibrated model, two quality-checked windows, temporal confirmation and server arbitration. A low-confidence trial can correctly remain stationary. Manual commands and synthetic diagnostics have separate origins. No personal EEG or ESP32 connection is required.
 
 ## 5. Repository Structure
 
@@ -121,15 +55,15 @@ NeuroMove/
 
 ### Prerequisites
 
-- **Node.js**: `v20+` or `v22+`
-- **pnpm**: `v9+` or `v10+`
+- **Node.js** 22.20
+- **pnpm** 10.20.0
 - **Python**: `3.11+`
 - **uv**: `0.5+` (recommended) or `pip`
 
 ### 1. Clone & Environment Configuration
 
 ```bash
-git clone https://github.com/Balashanmugam30/NeuroMove.git
+git clone --branch feat/nm02-product-transformation https://github.com/Balashanmugam30/NeuroMove.git
 cd NeuroMove
 
 # Copy environment configuration
@@ -140,10 +74,10 @@ cp .env.example .env
 
 ```bash
 # Install Node.js monorepo workspace dependencies
-pnpm install
+pnpm install --frozen-lockfile
 
 # Sync Python environment dependencies
-uv sync --all-extras
+uv sync --frozen --extra dev
 ```
 
 ### 3. Launch Local Control Station & Web Dashboard
@@ -185,35 +119,10 @@ pnpm build
 
 ---
 
-## 8. Development Roadmap (24 Phases)
+## 8. Roadmap
 
-- [x] **01 Foundation** — Monorepo, CI, and local core scaffolds
-- [x] **02 Domain/Event Contracts** — Canonical domain model, event envelope, cross-language Zod/Pydantic parity, and light visual foundation
-- [x] **04 Real-Time Streaming** — Dedicated real-time streaming core, WebSocket chunking, buffer pipelines, and synchronization
-- [x] **05 Product UI Foundation** — High-fidelity design system 2.0, light visual language, and unified application information architecture
-- [x] **06 Live Command Center** — Flagship real-time neuro-robotics control experience, 6-stage pipeline breadcrumb, dual-channel state synchronization, and emergency controls
-- [x] **07 EEG Lab** — Research-grade signal visualization, MNE Welch/Multitaper PSD, band power decomposition, Morlet wavelet TFR, 10-20 topology, and provenance exports
-- [x] **08 Public Datasets** — PhysioNet EEGBCI (64-channel, 160 Hz, 109 subjects) ingestion, SHA-256 verified cache, participant run explorer, and replay
-- [x] **09 Preprocessing & DSP** — Configurable zero-phase FIR band-pass (0.5–40 Hz), spatial referencing (CAR), line-noise notch, polyphase resampling, FastICA decomposition, stage auditing, and dual RAW vs PROCESSED verification
-- [x] **10 Epoching & Features** — Motor-imagery trial segmentation, event normalization (`EVENT_MAPPING_V1`), baseline correction, multi-band spectral features (Mu/Beta absolute/relative/log), sensorimotor lateralization ($C_3-C_4$), trace-normalized spatial covariance matrices, and reproducibility manifests
-- [x] **11 CSP & Classical Decoders** — Supervised Common Spatial Patterns spatial filter decomposition, group-aware cross-validation (Leave-One-Subject-Out) with zero test-data leakage, Linear Discriminant Analysis (LDA), Linear & RBF SVMs, Dummy baseline, SHA-256 model serialization, and interactive research workstation
-- [ ] **12 AI Model Laboratory** — Model artifact inspection, ROC curves, multi-model evaluation, and cross-dataset benchmarks
-
-- [ ] **13 Calibration** — Standardized Graz visual cue presentation engine & protocol
-- [ ] **14 User Adaptation** — Subject-specific adaptation & online covariance shifting
-- [ ] **15 Confidence / Temporal Confirmation** — Bayesian posterior estimation & temporal debounce windows
-- [ ] **16 State Machine** — Full deterministic runtime lifecycle state transitions
-- [ ] **17 Safety Arbitration** — Multi-tier gated safety arbitrator with sensor fusion
-- [ ] **18 Failure Injection** — Chaos engineering, packet loss, electrode lead-off, and sensor faults
-- [ ] **19 ESP32 Protocol** — Serial binary packet framing, CRC16 checksums, and heartbeat watchdogs
-- [ ] **20 Hardware-in-the-Loop** — HIL mock mobility platform and hardware simulator
-- [ ] **21 Real EEG** — BioAmp hardware acquisition integration and serial streaming
-- [ ] **22 Replay / Analytics** — Session recording, synchronized replay, and ITR metrics
-- [ ] **23 Sensors / Advanced Research** — Ultrasonic obstacle avoidance and ocular artifact removal
-- [ ] **24 Competition Release** — Cybathlon race compliance, packaging, and formal release
-
----
+See the [three-phase roadmap](docs/NEUROMOVE_2_ROADMAP.md). The current implementation ends at NM-02. Further integration requires review and explicit approval.
 
 ## 9. License
 
-Licensed under the [Apache License, Version 2.0](LICENSE).
+Code uses the [Apache License, Version 2.0](LICENSE). Bundled furniture has [separate licenses](docs/ASSET_LICENSES.md).

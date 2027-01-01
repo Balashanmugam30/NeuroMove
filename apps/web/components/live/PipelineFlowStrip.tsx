@@ -95,7 +95,7 @@ export function PipelineFlowStrip({
   ];
 
   return (
-    <div
+    <div role="region" aria-label="Signal processing stages" tabIndex={0}
       className={cn(
         "p-3 rounded-xl border border-slate-200 bg-white shadow-xs font-sans select-none overflow-x-auto",
         className
@@ -110,7 +110,7 @@ export function PipelineFlowStrip({
                 st.statusColor
               )}
             >
-              <div className="flex items-center justify-between text-2xs font-semibold uppercase tracking-wider opacity-80 mb-0.5">
+              <div className="flex items-center justify-between text-2xs font-semibold uppercase tracking-wider mb-0.5">
                 <span className="flex items-center gap-1">
                   {st.icon}
                   {st.label}

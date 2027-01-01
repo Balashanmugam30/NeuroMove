@@ -72,7 +72,7 @@ export function DigitalTwin({ robotState, obstacleData }: DigitalTwinProps) {
         {/* Front Sensor */}
         <div
           className={`absolute top-3 flex flex-col items-center transition-all ${
-            frontHazard ? "opacity-100 scale-105" : "opacity-75"
+            frontHazard ? "opacity-100 scale-105" : "opacity-100"
           }`}
         >
           <span
@@ -92,7 +92,7 @@ export function DigitalTwin({ robotState, obstacleData }: DigitalTwinProps) {
         {/* Left Sensor */}
         <div
           className={`absolute left-3 flex items-center gap-1 transition-all ${
-            leftHazard ? "opacity-100 scale-105" : "opacity-75"
+            leftHazard ? "opacity-100 scale-105" : "opacity-100"
           }`}
         >
           {leftHazard && (
@@ -112,7 +112,7 @@ export function DigitalTwin({ robotState, obstacleData }: DigitalTwinProps) {
         {/* Right Sensor */}
         <div
           className={`absolute right-3 flex items-center gap-1 transition-all ${
-            rightHazard ? "opacity-100 scale-105" : "opacity-75"
+            rightHazard ? "opacity-100 scale-105" : "opacity-100"
           }`}
         >
           <span
@@ -202,7 +202,7 @@ export function DigitalTwin({ robotState, obstacleData }: DigitalTwinProps) {
         </div>
         <div className="p-2 bg-slate-50 rounded-lg">
           <span className="block text-2xs text-slate-500 font-medium">
-            BATTERY
+            SCRIPTED BATTERY
           </span>
           <span className="text-xs font-mono font-bold text-slate-800 flex items-center justify-center gap-1">
             <Battery className="w-3 h-3 text-slate-600" />

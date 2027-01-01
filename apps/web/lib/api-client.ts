@@ -3287,7 +3287,7 @@ export async function fetchSensorsHealth(): Promise<Record<string, SensorHealthS
   const res = await fetch(`${API_BASE_URL}/api/sensors/health`, { cache: "no-store" });
   if (!res.ok) throw new Error(`HTTP error ${res.status}`);
   const data = await res.json();
-  return z.record(SensorHealthSnapshotSchema).parse(data);
+  return z.record(z.string(), SensorHealthSnapshotSchema).parse(data);
 }
 
 export async function fetchSensorsSyncState(): Promise<MultimodalSyncState> {
@@ -3512,11 +3512,3 @@ export async function resetDemo(): Promise<{ status: string }> {
   if (!res.ok) throw new Error(`HTTP error ${res.status}`);
   return res.json();
 }
-
-
-
-
-
-
-
-

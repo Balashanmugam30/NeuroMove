@@ -62,7 +62,7 @@ export function ReplayStageTimeline({
                     ? "bg-blue-50 border-blue-400 ring-2 ring-blue-200 shadow-2xs"
                     : isExecuted
                     ? "bg-slate-50 border-slate-200 hover:border-slate-300 hover:bg-slate-100/60"
-                    : "bg-slate-50/40 border-slate-100 opacity-60"
+                    : "bg-slate-50/40 border-slate-100"
                 }`}
               >
                 <div className="flex items-center justify-between w-full mb-1.5">

@@ -69,7 +69,7 @@ export const IntentPolicySchema = z.object({
   session_change_policy: z.enum(["INTERRUPT_AND_RESET", "REJECT"]),
   model_change_policy: z.enum(["INTERRUPT_AND_RESET", "REJECT"]),
   rest_handling_policy: z.enum(["CANCEL_CANDIDATE", "INTERRUPT_ACTIVE", "IGNORE"]),
-  parameters: z.record(z.any()).default({}),
+  parameters: z.record(z.string(), z.any()).default({}),
   created_at: z.string(),
   checksum: z.string(),
 });

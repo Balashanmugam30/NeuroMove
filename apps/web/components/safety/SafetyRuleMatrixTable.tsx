@@ -105,7 +105,7 @@ export const SafetyRuleMatrixTable: React.FC<SafetyRuleMatrixTableProps> = ({ ev
         )}
       </div>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable safety records">
         <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
@@ -115,7 +115,7 @@ export const SafetyRuleMatrixTable: React.FC<SafetyRuleMatrixTableProps> = ({ ev
               <th className="py-3 px-4">Description</th>
               <th className="py-3 px-4 text-center">Status</th>
               <th className="py-3 px-4">Reason / Outcome</th>
-              <th className="py-3 px-4 w-10"></th>
+              <th className="py-3 px-4 w-10">Details</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">

@@ -239,6 +239,7 @@ export default function ConfidencePage() {
           </button>
         </div>
       </div>
+      <h2 className="section-name">Confidence gates and evidence</h2>
 
       {/* Error Alert */}
       {errorBanner && (

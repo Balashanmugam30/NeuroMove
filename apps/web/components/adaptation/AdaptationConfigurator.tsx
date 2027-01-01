@@ -59,7 +59,7 @@ export const AdaptationConfigurator: React.FC<AdaptationConfiguratorProps> = ({
         <label className="block text-xs font-medium text-slate-700">
           Select Adaptation Policy
         </label>
-        <select
+        <select aria-label="Adaptation policy"
           value={selectedPolicy?.policy_id || ""}
           onChange={(e) => onSelectPolicy(e.target.value)}
           className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"

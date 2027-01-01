@@ -11,7 +11,7 @@ Baseline main f85c4c6104937a8286d026b889bf467225cf4bc9 · 710 tracked files. The
 
 ## Defects and disposition
 
-Paths below relative to services/core/neuromove unless prefixed with apps. Line numbers refer to the initial commit. Test names identify focused evidence in services/core/tests and [the verification matrix](../report.md#12-verification-matrix).
+Paths below relative to services/core/neuromove unless prefixed with apps. Line numbers refer to the initial commit. Test names identify focused evidence in services/core/tests and [the verification matrix](../reports/NM-01/report.md#12-verification-matrix).
 
 | ID | Level | Original behavior and cause | Correction and remaining limit | Regression evidence |
 |---|---|---|---|---|

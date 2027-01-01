@@ -1,4 +1,4 @@
-# API contracts · NM-01
+# API contracts · NM-01 and NM-02
 
 Use one local Uvicorn worker. Defaults are http://127.0.0.1:8000 and the web client on port 3000. Set NEXT_PUBLIC_API_URL at build time for another local API port. Bind on loopback. The backend allows browser origins on localhost and 127.0.0.1. TrustedHost also accepts testserver for tests. There is no account isolation, token-based authorization or remote-service security promise. Treat the host and all local processes as trusted. See /openapi.json for generated HTTP schemas and [safety boundaries](SAFETY_CASE.md).
 
@@ -44,10 +44,30 @@ Other operations are pause, resume, reset, disconnect and reconnect. One step re
 
 Snapshot exposes engine, sequence, session, config, phase, time_ms, pose, world, sensors, controller, latched, collision, faults, decision and optional inference. See [world and timing](SIMULATION_ARCHITECTURE.md). Signal inspection uses two windows of session 4 from a verified B01–B03 trial, or an explicitly synthetic diagnostic. Inference includes window ID, model version, origin, quality, raw margin, nullable calibrated probability and confidence, prediction, intention, proposal, abstain, reason and software durations.
 
-Event fields are type, version, session, sequence, time_ms, provenance and payload. Types include created, state, fault, collision, quality, inference, safety and snapshot. A state delta gives op, phase, pose and latch. Read the snapshot for complete sensor and controller telemetry. Calibration availability is read separately on demand. There is no raw-sample streaming on this socket. A cursor behind the 256-event ring receives a snapshot. Resume at the highest processed sequence and ignore duplicates. Batches are limited to 32 events with a two-second send timeout. The optional text ping returns a small pong with cursor. Other input, unknown sessions or invalid cursors close the socket. Monitor closure stops delivery. Explicit controller disconnect cancels motion.
+Event fields are type, version, session, sequence, time_ms, provenance and payload. Types include created, state, fault, collision, quality, inference, safety and snapshot. A state delta gives op, phase, pose, latch and a full payload.snapshot at the enclosing event sequence. Read the snapshot for complete sensor and controller telemetry. Calibration availability is read separately on demand. There is no raw-sample streaming on this socket. A cursor behind the 256-event ring receives a snapshot. Resume at the highest processed sequence and ignore duplicates. Batches are limited to 32 events with a two-second send timeout. The optional text ping returns a small pong with cursor. Other input, unknown sessions or invalid cursors close the socket. Monitor closure stops delivery. Explicit controller disconnect cancels motion.
 
 Status codes include 403 for denied modes or remote origins, 404 for unknown sessions, 409 for invalid transitions, full active capacity, missing replay inputs or divergent journal, 413 beyond 20,000 actions and 422 for schema violations. Invalid transitions interrupt the controller. After service restart start a new session. Never automatically retry a movement on reconnect.
 
+
+## Research views
+
+All routes below use the `/api/lab` prefix. Source selection is an enum. There are no arbitrary client filenames, file uploads or physical output routes.
+
+| GET | Response |
+| --- | --- |
+| `/signals/synthetic` | 24 s seeded three-channel signal at 250 Hz, with a labelled diagnostic artifact |
+| `/signals/public?recording=rec_eegbci_S001_R04&offset=0` | Verified EEGMMIDB 1.0.0 data at 160 Hz, up to 24 s per slice. Offset is a whole number of seconds. |
+| `/signals/graz?subject=B01&trial=0` | Two consecutive 2 s evaluation windows, 250 Hz, session 4. Subjects B01–B03, trial index 0–159. Marked artifacts and unverified data are unavailable. |
+| `/scenarios` | Committed NM-01 scenario evidence |
+| `/sessions?offset=0&limit=100` | Newest activity first, up to 500 rows per page. Active indicates in-memory availability. Clock and sequence refer to the last record. |
+| `/sessions/{id}/journal` | Local input, decision and timing records, including config on the initial row. |
+| `/sessions/{id}/timeline` | Reconstructed action frames, events, final snapshot and verification. A failed reconstruction does not prevent journal export. |
+| `/retention` | Global row and session counts, soft admission limit and per-run limit. |
+
+All signal routes return identity, version, origin, sample count, C3/Cz/C4 raw and processed arrays in µV, annotations, two-second quality flags, PSD, band sums and STFT. Sample time is start + index / rate. Inspection cutoffs `low` and `high` default to 8 and 30 Hz. Only the display pipeline changes. Invalid configuration returns 422, unavailable verified input returns 409.
+
 ## Local retention and compatibility
 
-Migration 019 adds lab_log and historical_dataset_review. Rows keep configuration, action, decision, phase, clock, sequence and timestamp. Raw EEG is excluded. At most 32 sessions are loaded. Created, stopped or interrupted entries can be evicted. History is local and unbounded on disk until explicitly managed. There is no automatic deletion or new destructive endpoint. Back up and review related files and journal rows before an owner-approved deletion. Research files and legacy SQLite records have separate lifecycles. Historical models requiring process trust must be refitted. Preserve the engine revision, evidence JSON, original dataset hashes and local projection for Session Replay Studio. Replay verifies decisions and sequence, with pose and timing comparison available to clients. Treat an unavailable dependency as an incomplete replay.
+The existing migration 019 lab_log stores no raw EEG. At most 32 sessions remain in memory. The 250,000-row admission limit blocks new journals until reviewed. The controller stops ordinary actions near 20,000 rows per session, reserving space for safety operations. Replay rejects histories larger than 20,001 rows. These are logical limits, independent of physical SQLite file size. No scheduled pruning occurs.
+
+Export first. `POST /api/lab/sessions/{id}/erase` takes `{"confirmation":"DELETE <full id>","last_sequence":123}`. A write transaction checks the exact ID, unchanged sequence and inactive or stopped status. An incorrect phrase yields 422. A changed, active or missing journal yields 409. Only that session’s lab_log records are removed. This cannot recover disk backups or delete recordings and projections. Preserve source hashes, projections and engine revision for replay. Use one local worker.

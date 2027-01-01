@@ -192,6 +192,7 @@ export default function AIModelLaboratoryPage() {
           </span>
         </div>
       </div>
+      <h2 className="section-name">Experiment controls and evaluation</h2>
 
       {/* Primary Navigation Tabs */}
       <div className="flex items-center space-x-1 border-b border-slate-200 bg-slate-100/60 p-1 rounded-xl">

@@ -326,6 +326,7 @@ export default function AdaptationPage() {
           </button>
         </div>
       </div>
+      <h2 className="section-name">Adaptation experiments</h2>
 
       {/* 4 Interactive Tabs */}
       <div className="flex items-center gap-2 border-b border-slate-200 pb-1 overflow-x-auto scrollbar-none">

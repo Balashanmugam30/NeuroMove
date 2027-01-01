@@ -340,7 +340,13 @@ class Session:
                 self.halt("cleared_idle")
             self.event(
                 "state",
-                {"op": op, "phase": self.phase, "pose": asdict(self.body), "latched": self.latched},
+                {
+                    "op": op,
+                    "phase": self.phase,
+                    "pose": asdict(self.body),
+                    "latched": self.latched,
+                    "snapshot": {**self.state(), "sequence": self.serial + 1},
+                },
             )
             return self.state()
 

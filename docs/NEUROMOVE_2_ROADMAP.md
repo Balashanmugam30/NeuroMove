@@ -2,7 +2,11 @@
 
 NM-01 provides public-data research, abstention, virtual controls, event replay and evidence. Independent review and explicit owner approval precede the next phase. See [route inventory](NM01_REPOSITORY_AUDIT.md) and [data contracts](API_CONTRACTS.md).
 
-## NM-02 product requirements · locked
+## NM-02 implementation
+
+The eight-workspace implementation and measured qualifications are in [the report](../report.md) and [release review](NM02_RELEASE_READINESS.md). NM-03 remains unstarted. No merge, deployment or physical authority follows from this review.
+
+## Approved NM-02 requirements
 
 Use eight workspaces in this order. Overview summarizes provenance and availability. Live Studio includes a directly accessible Simulation Lab and signal monitoring. Calibration shows evidence and compatibility. Model Lab includes Model Arena and measured comparisons. Safety shows reasons and latches. Devices distinguishes virtual sources from physical availability. Sessions includes Session Replay Studio and research exports. Settings includes connection and accessibility preferences.
 

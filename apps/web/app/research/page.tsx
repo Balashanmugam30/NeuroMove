@@ -185,6 +185,7 @@ export default function ResearchLabPage() {
         description="Ablation and robustness values are illustrative simulations. See Benchmark results for measured public EEG evaluations."
         mode={operatingMode}
       />
+      <h2 className="section-name">Experiment controls and provenance</h2>
 
       {/* Strict Non-Actuation Notice */}
       <Notice variant="success">
@@ -206,7 +207,7 @@ export default function ResearchLabPage() {
               <RefreshCw className="w-3.5 h-3.5 animate-spin text-blue-600" /> Loading...
             </div>
           ) : (
-            <select
+            <select aria-label="Select experiment"
               value={selectedExperiment?.experiment_id || ""}
               onChange={(e) => {
                 const exp = experiments.find((x) => x.experiment_id === e.target.value);
@@ -235,7 +236,7 @@ export default function ResearchLabPage() {
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="text-3xs uppercase font-bold text-slate-500 font-mono">Trials:</span>
-            <input
+            <input aria-label="Trials"
               type="number"
               min={10}
               max={100}

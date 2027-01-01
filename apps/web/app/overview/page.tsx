@@ -1,172 +1,248 @@
 "use client";
-
-import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
-  Sparkles,
-  Activity,
-  Layers,
-  ShieldCheck,
+  ArrowUpRight,
+  ArrowRight,
+  Box,
+  AudioLines,
   Cpu,
-  Database,
+  ShieldCheck,
+  Layers,
+  History,
 } from "lucide-react";
-import { MetricCard } from "@/components/ui/MetricCard";
-import { ProductHealthHeader } from "@/components/product/ProductHealthHeader";
-import { SystemHealthPanel } from "@/components/product/SystemHealthPanel";
-import { PipelineOverview } from "@/components/product/PipelineOverview";
-import { ProductSessionPanel } from "@/components/product/ProductSessionPanel";
 import {
-  fetchProductStatus,
-  fetchProductSession,
-  resetProductSession,
-} from "@/lib/api-client";
-import { SystemStatusSummary, ProductSession } from "@neuromove/contracts";
-
-export default function OverviewPage() {
-  const [productStatus, setProductStatus] = useState<SystemStatusSummary | null>(null);
-  const [productSession, setProductSession] = useState<ProductSession | null>(null);
-  const [loading, setLoading] = useState(false);
-
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const [status, session] = await Promise.all([
-        fetchProductStatus(),
-        fetchProductSession(),
-      ]);
-      setProductStatus(status);
-      setProductSession(session);
-    } catch {
-      // Safe fallback if server is offline or booting
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleResetSession = async () => {
-    setLoading(true);
-    try {
-      const newSession = await resetProductSession();
-      setProductSession(newSession);
-      const newStatus = await fetchProductStatus();
-      setProductStatus(newStatus);
-    } catch {
-      // Fallback
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadData();
-  }, []);
-
+  scenes,
+  useLab,
+  useData,
+  type Model,
+  type Row,
+} from "@/components/studio/lab";
+import { Flag, Jump, Pending, pct } from "@/components/studio/ui";
+import { type Evidence, names, splitOf } from "@/components/studio/evidence";
+import "./overview.css";
+function Ribbon() {
   return (
-    <div className="space-y-6 font-sans">
-      {/* Product Health Header */}
-      <ProductHealthHeader
-        statusSummary={productStatus}
-        onRefresh={loadData}
-        loading={loading}
-      />
-
-      {/* Product Identity & Tagline Hero */}
-      <div className="p-6 bg-gradient-to-r from-blue-900 via-slate-900 to-slate-800 rounded-2xl text-white shadow-xs space-y-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="px-2.5 py-0.5 text-2xs font-bold uppercase tracking-wider bg-blue-500/20 text-blue-300 border border-blue-400/30 rounded-full">
-            Institutional Competition Product Release
-          </span>
-          <span className="px-2 py-0.5 text-2xs font-mono text-slate-300 bg-white/10 rounded-md">
-            Phase 24.1 Foundation
-          </span>
+    <svg
+      className="ribbon"
+      viewBox="0 0 1200 380"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <defs>
+        <pattern id="mesh" patternUnits="userSpaceOnUse" width="25" height="25">
+          <circle cx="1" cy="1" r="1" fill="#254709" opacity=".22" />
+        </pattern>
+        <linearGradient id="wash">
+          <stop stopColor="#fff" stopOpacity="0" />
+          <stop offset=".55" stopColor="#fff" />
+        </linearGradient>
+        <mask id="mask">
+          <rect width="1200" height="380" fill="url(#wash)" />
+        </mask>
+      </defs>
+      <g mask="url(#mask)">
+        <rect width="1200" height="380" fill="url(#mesh)" />
+        {Array.from({ length: 57 }, (_, i) => {
+          const t = i / 56;
+          return (
+            <path
+              key={i}
+              d={`M-30 ${260 + 130 * t} C290 ${510 - 60 * t} 470 ${60 + 400 * t} 634 ${236 + 77 * t} S827 ${-118 + 588 * t} 925 ${102 + 96 * t} S1110 ${392 + 40 * t} 1250 ${35 + 90 * t}`}
+              fill="none"
+              stroke={i % 8 === 0 ? "#183417" : "#28490e"}
+              opacity={0.25 + t * 0.51}
+              strokeWidth={i % 8 === 0 ? 1.4 : 0.92}
+            />
+          );
+        })}
+        <path
+          stroke="#294312"
+          opacity=".5"
+          strokeDasharray="3 5"
+          d="M925 0v380M634 0v380"
+        />
+        {[
+          [925, 102],
+          [634, 313],
+          [925, 198],
+        ].map(([x, y]) => (
+          <g key={y}>
+            <circle cx={x} cy={y} r="10" fill="#ffffff66" />
+            <circle cx={x} cy={y} r="5" fill="#18221b" />
+          </g>
+        ))}
+      </g>
+    </svg>
+  );
+}
+export default function Overview() {
+  const { state: s, online, blocked, global, connection } = useLab();
+  const model = useData<Model>("models/B01"),
+    results = useData<Evidence>("evidence"),
+    recent = useData<Row[]>("sessions?limit=3", 15000);
+  const rows = results.data?.results.filter(
+    (r) => splitOf(r) === "cross_session-B01",
+  );
+  const active = s && s.phase !== "stopped";
+  return (
+    <>
+      <section className="hero">
+        <Ribbon />
+        <div className="heroBody">
+          <div className="eyeline">
+            <i /> EEG mobility research
+          </div>
+          <h1>NeuroMove</h1>
+          <p>
+            Explore brain signals, compare models and test movement in a virtual
+            robot.
+          </p>
+          <div className="tools">
+            <Link className="btn ink" href="/robot">
+              <Box size={18} />
+              {active ? "Continue session" : "Start simulation"}
+              <ArrowRight size={16} />
+            </Link>
+            <Link href="/eeg?source=public" className="btn glass">
+              <AudioLines size={18} />
+              Open EEG replay
+            </Link>
+          </div>
         </div>
-
-        <h1 className="text-xl sm:text-2xl font-black tracking-tight">
-          NeuroMove — Safety-First Neurotechnology Platform
-        </h1>
-
-        <p className="text-xs sm:text-sm text-slate-300 max-w-3xl leading-relaxed">
-          Explore simulated streams and verified public motor imagery recordings. Models are experimental and all robot movement is virtual.
-        </p>
-
-        <div className="flex flex-wrap items-center gap-3 pt-2">
-          <Link
-            href="/demo"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-lg transition-colors shadow-2xs"
-          >
-            <Sparkles className="w-4 h-4" />
-            <span>Launch Guided Demo</span>
-          </Link>
-          <Link
-            href="/eeg/live"
-            className="inline-flex items-center gap-2 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-lg transition-colors border border-white/10"
-          >
-            <Activity className="w-4 h-4 text-teal-300" />
-            <span>Live EEG Stream</span>
-          </Link>
-          <Link
-            href="/sensors"
-            className="inline-flex items-center gap-2 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-lg transition-colors border border-white/10"
-          >
-            <Layers className="w-4 h-4 text-indigo-300" />
-            <span>Multimodal Context Lab</span>
-          </Link>
-          <Link
-            href="/hardware"
-            className="inline-flex items-center gap-2 px-3.5 py-2 bg-white/10 hover:bg-white/20 text-white text-xs font-semibold rounded-lg transition-colors border border-white/10"
-          >
-            <Cpu className="w-4 h-4 text-sky-300" />
-            <span>Hardware HIL Lab</span>
-          </Link>
+      </section>
+      <div className="readiness">
+        {[
+          [
+            AudioLines,
+            "Public evidence",
+            rows?.length
+              ? results.data!.results.length + " results"
+              : results.isError
+                ? "Unavailable"
+                : "Checking",
+            "/models",
+          ],
+          [
+            Layers,
+            "Replay model",
+            model.data?.available
+              ? model.data.calibration.state === "READY_FOR_REPLAY"
+                ? "B01 · calibrated"
+                : "B01 · fitted"
+              : model.isLoading
+                ? "Checking"
+                : "Unavailable",
+            "/calibration",
+          ],
+          [
+            Box,
+            "Virtual session",
+            active ? s.phase : "No active run",
+            "/sessions",
+          ],
+          [
+            ShieldCheck,
+            "Safety",
+            blocked || s?.latched
+              ? "Blocked"
+              : s?.controller.command && connection === "Streaming"
+                ? "Command active"
+                : "No motion request",
+            "/safety",
+          ],
+          [Cpu, "Hardware", "Unavailable", "/devices"],
+        ].map(([Icon, k, v, href]) => {
+          const I = Icon as typeof Cpu;
+          return (
+            <Link key={String(k)} href={String(href)}>
+              <I size={18} />
+              <span>{String(k)}</span>
+              <b>{String(v)}</b>
+            </Link>
+          );
+        })}
+      </div>
+      <div className="split">
+        <section className="panel">
+          <header>
+            <h2>Model comparison</h2>
+            <Jump href="/models">Explore models</Jump>
+          </header>
+          <p>
+            Balanced accuracy · B01 cross-session · {rows?.[0]?.n ?? "—"} test
+            trials
+          </p>
+          {rows?.length ? (
+            <div className="bars">
+              {rows.map((row) => (
+                <div key={row.id}>
+                  <span>{names[row.model]}</span>
+                  <div>
+                    <i style={{ width: pct(row.balanced_accuracy) }} />
+                  </div>
+                  <span className="number">{pct(row.balanced_accuracy)}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <Pending error={results.error} />
+          )}
+          <small>
+            BNCI 004-2014 · Held-out sessions 4 and 5 · Experimental
+          </small>
+        </section>
+        <div className="stack">
+          <section className="panel">
+            <header>
+              <h2>System health</h2>
+              <Flag tone={online ? "good" : "warn"}>
+                {online ? "Core online" : "Offline"}
+              </Flag>
+            </header>
+            <div className="between">
+              <span>Safety service</span>
+              <span className="number">
+                {global?.current_state || "Unknown"}
+              </span>
+            </div>
+            <div className="between">
+              <Jump href="/safety">Review safety</Jump>
+              <Jump href="/devices">Device readiness</Jump>
+            </div>
+          </section>
+          <section className="panel">
+            <header>
+              <h2>Recent research</h2>
+              <Link href="/sessions" aria-label="All sessions">
+                <History size={20} />
+              </Link>
+            </header>
+            {recent.data?.length ? (
+              recent.data.map((r) => (
+                <Link
+                  key={r.session}
+                  className="between"
+                  href={"/sessions?id=" + r.session}
+                >
+                  <span>
+                    {scenes[r.config.scene]} · {r.phase}
+                  </span>
+                  <small className="number">{r.session.slice(0, 6)}</small>
+                </Link>
+              ))
+            ) : (
+              <p>
+                {recent.isError
+                  ? "Local history unavailable."
+                  : "Saved simulations will appear here."}
+              </p>
+            )}
+            <Link href="/demo" className="jump">
+              Take the guided tour <ArrowUpRight size={16} />
+            </Link>
+          </section>
         </div>
       </div>
-
-      {/* Key Metric Ribbon */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          title="Pipeline Subsystems"
-          value="Research mode"
-          subtitle="Acquisition, DSP, AI, Safety, HIL, Research"
-          variant="brand"
-          icon={<Layers className="w-4 h-4 text-blue-600" />}
-        />
-        <MetricCard
-          title="Safety Core Status"
-          value="Virtual only"
-          subtitle="Physical actuation disabled"
-          variant="safe"
-          icon={<ShieldCheck className="w-4 h-4 text-emerald-600" />}
-        />
-        <MetricCard
-          title="Hardware HIL Endpoint"
-          value="Simulated"
-          subtitle="ESP32 Virtual Protocol Emulator"
-          variant="brand"
-          icon={<Cpu className="w-4 h-4 text-sky-600" />}
-        />
-        <MetricCard
-          title="Research Replay Integrity"
-          value="Per recording"
-          subtitle="Verify source checksums before replay"
-          variant="safe"
-          icon={<Database className="w-4 h-4 text-teal-600" />}
-        />
-      </div>
-
-      {/* Canonical 7-Stage Architecture Flow */}
-      <PipelineOverview />
-
-      {/* Subsystem Health Grid */}
-      {productStatus && (
-        <SystemHealthPanel subsystems={productStatus.subsystems} />
-      )}
-
-      {/* Active Session Management */}
-      <ProductSessionPanel
-        session={productSession}
-        onResetSession={handleResetSession}
-        loading={loading}
-      />
-    </div>
+    </>
   );
 }

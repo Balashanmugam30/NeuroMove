@@ -51,7 +51,7 @@ export const ModelSelectorCard: React.FC<ModelSelectorCardProps> = ({
         <label className="block text-xs font-medium text-slate-700 mb-1.5">
           Select Base Model for Adaptation
         </label>
-        <select
+        <select aria-label="Base model for adaptation"
           value={selectedModel?.model_id || ""}
           onChange={(e) => onSelectModel(e.target.value)}
           className="w-full text-xs bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500"

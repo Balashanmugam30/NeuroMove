@@ -126,7 +126,7 @@ export function ExperimentBuilder({
           <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             Source Epoch Set
           </label>
-          <select
+          <select aria-label="Source epoch set"
             value={config.epoch_set_id}
             onChange={(e) => {
               setConfig({ ...config, epoch_set_id: e.target.value });
@@ -153,7 +153,7 @@ export function ExperimentBuilder({
           <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             Classification Task
           </label>
-          <select
+          <select aria-label="Classification task"
             value={config.task_id}
             onChange={(e) => {
               setConfig({ ...config, task_id: e.target.value });
@@ -178,7 +178,7 @@ export function ExperimentBuilder({
           <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             Model Family
           </label>
-          <select
+          <select aria-label="Model family"
             value={config.model_family}
             onChange={(e) => {
               setConfig({
@@ -206,7 +206,7 @@ export function ExperimentBuilder({
           <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             Feature Representation
           </label>
-          <select
+          <select aria-label="Feature representation"
             value={config.representation}
             onChange={(e) => {
               setConfig({
@@ -231,7 +231,7 @@ export function ExperimentBuilder({
           <label className="block text-xs font-semibold text-slate-700 mb-1.5">
             Evaluation Protocol
           </label>
-          <select
+          <select aria-label="Evaluation protocol"
             value={config.evaluation_protocol}
             onChange={(e) => {
               setConfig({
@@ -259,7 +259,7 @@ export function ExperimentBuilder({
             <label className="block text-xs font-semibold text-slate-700 mb-1.5">
               CSP Spatial Filters
             </label>
-            <select
+            <select aria-label="CSP spatial filters"
               value={config.csp_config.n_components}
               onChange={(e) => {
                 setConfig({

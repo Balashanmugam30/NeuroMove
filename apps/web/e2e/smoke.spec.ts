@@ -10,17 +10,22 @@ test.describe("NeuroMove Browser Smoke Test", () => {
     // 2. Verify NeuroMove branding and title
     await expect(page).toHaveTitle(/NeuroMove/i);
     await expect(
-      page.getByRole("heading", { name: "NEUROMOVE", exact: false }).first()
+      page.getByRole("heading", { name: "NEUROMOVE", exact: false }).first(),
     ).toBeVisible();
 
     // 3. Navigate to Live Control
-    const liveLink = page.getByRole("link", { name: /launch live control/i }).first();
+    const liveLink = page.getByRole("link", { name: /live studio/i }).first();
     await liveLink.click();
 
     // 4. Verify URL and Live Control header
     await expect(page).toHaveURL(/.*\/live/);
     await expect(
-      page.getByRole("heading", { name: /live command center/i })
+      page.getByRole("heading", { name: "Live Studio", exact: true }),
+    ).toBeVisible();
+    await page.getByRole("link", { name: "Scenario console" }).click();
+    await expect(page).toHaveURL(/live\/scenarios/);
+    await expect(
+      page.getByRole("heading", { name: /live command center/i }),
     ).toBeVisible();
 
     // 5. Verify SIMULATION mode badge is clearly visible
@@ -42,7 +47,7 @@ test.describe("NeuroMove Browser Smoke Test", () => {
     await eegLink.click();
     await expect(page).toHaveURL(/.*\/eeg/);
     await expect(
-      page.getByRole("heading", { name: /eeg laboratory/i })
+      page.getByRole("heading", { name: /eeg laboratory/i }),
     ).toBeVisible();
 
     // Verify Phase 07 EEG Laboratory research components
@@ -60,16 +65,22 @@ test.describe("NeuroMove Browser Smoke Test", () => {
     // 8. Navigate to System Diagnostics
     const consoleErrors: string[] = [];
     page.on("console", (msg) => {
-      if (msg.type() === "error" && !msg.text().includes("Failed to fetch") && !msg.text().includes(":8000")) {
+      if (
+        msg.type() === "error" &&
+        !msg.text().includes("Failed to fetch") &&
+        !msg.text().includes(":8000")
+      ) {
         consoleErrors.push(msg.text());
       }
     });
 
-    const systemLink = page.getByRole("link", { name: /system diagnostics/i }).first();
+    const systemLink = page
+      .getByRole("link", { name: /system diagnostics/i })
+      .first();
     await systemLink.click();
     await expect(page).toHaveURL(/.*\/system/);
     await expect(
-      page.getByRole("heading", { name: /system diagnostics/i })
+      page.getByRole("heading", { name: /system diagnostics/i }),
     ).toBeVisible();
 
     // Verify System Diagnostics elements & heartbeat
@@ -78,30 +89,41 @@ test.describe("NeuroMove Browser Smoke Test", () => {
     await expect(page.getByText(/local loopback/i).first()).toBeVisible();
 
     // 9. Navigate to Public Datasets Workspace (Phase 08)
-    const datasetsLink = page.getByRole("link", { name: /public datasets/i }).first();
+    const datasetsLink = page
+      .getByRole("link", { name: /public datasets/i })
+      .first();
     await datasetsLink.click();
     await expect(page).toHaveURL(/.*\/research\/datasets/);
     await expect(
-      page.getByRole("heading", { name: /public eeg datasets/i })
+      page.getByRole("heading", { name: /public eeg datasets/i }),
     ).toBeVisible();
-    await expect(page.getByText(/participant run explorer/i).first()).toBeVisible();
-    await expect(page.getByText(/strict subject boundary/i).first()).toBeVisible();
+    await expect(
+      page.getByText(/participant run explorer/i).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/strict subject boundary/i).first(),
+    ).toBeVisible();
 
     // 10. Navigate to EEG Preprocessing & DSP Workspace (Phase 09)
-    const preprocessingLink = page.getByRole("link", { name: /preprocessing & dsp/i }).first();
+    const preprocessingLink = page
+      .getByRole("link", { name: /preprocessing & dsp/i })
+      .first();
     await preprocessingLink.click();
     await expect(page).toHaveURL(/.*\/eeg\/preprocessing/);
     await expect(
-      page.getByRole("heading", { name: /eeg preprocessing & dsp/i })
+      page.getByRole("heading", { name: /eeg preprocessing & dsp/i }),
     ).toBeVisible();
-    await expect(page.getByText(/zero-phase band-pass filter/i).first()).toBeVisible();
-    await expect(page.getByText(/pipeline execution stage audit/i).first()).toBeVisible();
+    await expect(
+      page.getByText(/zero-phase band-pass filter/i).first(),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/pipeline execution stage audit/i).first(),
+    ).toBeVisible();
 
     // Ensure zero React hydration errors occurred across all navigated pages
     const hydrationErrors = consoleErrors.filter((err) =>
-      err.toLowerCase().includes("hydration")
+      err.toLowerCase().includes("hydration"),
     );
     expect(hydrationErrors).toHaveLength(0);
   });
 });
-

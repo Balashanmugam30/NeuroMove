@@ -155,6 +155,7 @@ export default function DatasetWorkspacePage() {
           </div>
         }
       />
+      <h2 className="section-name">Public recording catalog</h2>
 
       {statusMessage && (
         <div className="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-800 flex items-center justify-between">

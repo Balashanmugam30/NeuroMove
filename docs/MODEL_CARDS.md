@@ -1,6 +1,6 @@
 # Model cards · version 1
 
-All six families are experimental classifiers for offline left/right motor imagery comparisons. All have deployment disabled. Use [the benchmark registry](../reports/NM-01/scientific/benchmark.json), [evaluation and limitations](SCIENTIFIC_VALIDATION.md) and [measured results](../report.md#7-model-competition-results) together. Do not select a model by taking the maximum score on a held-out participant.
+All six families are experimental classifiers for offline left/right motor imagery comparisons. All have deployment disabled. Use [the benchmark registry](../reports/NM-01/scientific/benchmark.json), [evaluation and limitations](SCIENTIFIC_VALIDATION.md) and [measured results](../reports/NM-01/report.md#7-model-competition-results) together. Do not select a model by taking the maximum score on a held-out participant.
 
 | Family | Representation and fixed training policy | Interpretation and limitations |
 |---|---|---|

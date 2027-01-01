@@ -263,6 +263,7 @@ export default function IntentPage() {
           </button>
         </div>
       </div>
+      <h2 className="section-name">State transitions and policy</h2>
 
       {/* Error Alert */}
       {errorBanner && (

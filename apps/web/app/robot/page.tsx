@@ -1,152 +1,431 @@
 "use client";
-
-import React, { useState, useEffect } from "react";
-import { useMode } from "@/components/providers/ModeProvider";
-import { useRealtime } from "@/components/providers/RealtimeProvider";
-import { useRealtimeStream } from "@/lib/realtime/useRealtimeStream";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { MetricCard } from "@/components/ui/MetricCard";
-import { SectionCard } from "@/components/ui/SectionCard";
-import { VirtualControls } from "@/components/simulation/VirtualControls";
-import { DigitalTwin } from "@/components/simulation/DigitalTwin";
-import { Notice } from "@/components/ui/Notice";
-import { fetchRobotState } from "@/lib/api-client";
-import { RobotState } from "@neuromove/contracts";
-import { Bot, Compass, Gauge, Battery, Activity } from "lucide-react";
-
-export default function RobotMobilityPage() {
-  const { operatingMode } = useMode();
-  const { connectionState, latestSnapshot, freshness } = useRealtime();
-  const [robotState, setRobotState] = useState<RobotState>({
-    connection_state: "DISCONNECTED",
-    motion_state: "STOPPED",
-    heading_deg: 0,
-    battery_pct: 95,
-    left_motor_pwm: 0,
-    right_motor_pwm: 0,
-    linear_velocity_mps: 0,
-    angular_velocity_radps: 0,
-    emergency_stop_triggered: false,
-    last_heartbeat: null,
-    mode: "SIMULATION",
-  });
-
-  // Absorb snapshot
-  useEffect(() => {
-    if (latestSnapshot?.robot_state) {
-      setRobotState(latestSnapshot.robot_state);
-    }
-  }, [latestSnapshot]);
-
-  // Subscribe to real-time robot stream
-  useRealtimeStream("robot", (msg) => {
-    if (msg.event?.payload) {
-      setRobotState((prev) => ({
-        ...prev,
-        ...(msg.event?.payload as any),
-      }));
-    }
-  });
-
-  useEffect(() => {
-    fetchRobotState()
-      .then((st) => setRobotState(st))
-      .catch(() => {});
-  }, []);
-
+import { useState } from "react";
+import {
+  ArrowDown,
+  ArrowUp,
+  RotateCcw,
+  RotateCw,
+  Pause,
+  Play,
+} from "lucide-react";
+import {
+  useLab,
+  useData,
+  scenes,
+  type Scene,
+  type Config,
+  type Model,
+} from "@/components/studio/lab";
+import {
+  Head,
+  Pick,
+  Jump,
+  Panel,
+  Flag,
+  Subject,
+  words,
+  Export,
+  simulation,
+} from "@/components/studio/ui";
+import {
+  DecisionView,
+  Log,
+  Telemetry,
+  InferenceView,
+} from "@/components/studio/Trace";
+import Viewer from "@/components/studio/Viewer";
+import { RangePlot } from "@/components/studio/RangePlot";
+const faults = [
+  "obstacle",
+  "sensor_unavailable",
+  "sensor_invalid",
+  "collision",
+  "noise",
+  "flatline",
+  "clipping",
+  "missing_channels",
+  "packet_loss",
+  "delayed_samples",
+  "stale",
+  "low_confidence",
+  "unstable",
+  "model_unavailable",
+  "invalid_calibration",
+  "disconnect",
+  "heartbeat",
+  "delayed_ack",
+  "duplicate",
+  "out_of_order",
+  "expired",
+  "estop",
+  "restart",
+];
+export default function Lab() {
+  const {
+    state: s,
+    act,
+    busy,
+    history,
+    events,
+    online,
+    blocked,
+    connection,
+    refresh,
+  } = useLab();
+  const [scene, pick] = useState<Scene>("arena"),
+    [mode, choose] = useState<Config["mode"]>("synthetic");
+  const [participant, who] = useState("B01"),
+    [trial, set] = useState(0),
+    [fault, select] = useState("obstacle"),
+    [ticks, step] = useState("1"),
+    [confirm, arm] = useState(false);
+  const model = useData<Model>("models/" + participant);
+  const active = s && s.phase !== "stopped",
+    running = s?.phase === "running";
+  const hold = blocked || connection !== "Streaming" || s?.latched;
+  const stop = !!hold || busy || !running;
+  const start =
+    s?.phase === "paused"
+      ? "resume"
+      : s?.phase === "interrupted"
+        ? "reconnect"
+        : "start";
+  const replay = active ? s.config.mode === "replay" : mode === "replay";
   return (
-    <div className="space-y-6 font-sans">
-      <PageHeader
-        category="Control Station"
-        title="Robot Mobility Platform & ESP32 Telemetry"
-        description="The virtual drive has its own session. The separate demonstration stream below shows simulated ESP32 telemetry."
-        mode={operatingMode}
-      />
-
-      <VirtualControls />
-      <h2 className="font-semibold">Demonstration telemetry</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          title="Connection State"
-          value={robotState.connection_state}
-          subtitle={`Transport: ${connectionState} (${freshness})`}
-          variant={robotState.connection_state === "CONNECTED" ? "safe" : "default"}
-          icon={<Bot className="w-4 h-4 text-blue-600" />}
-        />
-        <MetricCard
-          title="Heading Orientation"
-          value={`${robotState.heading_deg.toFixed(1)}°`}
-          subtitle="Relative yaw angle"
-          icon={<Compass className="w-4 h-4 text-teal-600" />}
-        />
-        <MetricCard
-          title="Linear Velocity"
-          value={`${robotState.linear_velocity_mps.toFixed(2)} m/s`}
-          subtitle={`Angular: ${robotState.angular_velocity_radps.toFixed(2)} rad/s`}
-          icon={<Gauge className="w-4 h-4 text-amber-600" />}
-        />
-        <MetricCard
-          title="Battery Telemetry"
-          value={`${robotState.battery_pct.toFixed(0)}%`}
-          subtitle="Simulated voltage 12.4V"
-          variant={robotState.battery_pct < 20 ? "danger" : "safe"}
-          icon={<Battery className="w-4 h-4 text-emerald-600" />}
-        />
-      </div>
-
-      {/* 2D Digital Twin & Motor Actuation Details */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7">
-          <DigitalTwin robotState={robotState} />
-        </div>
-
-        <div className="lg:col-span-5 space-y-6">
-          <SectionCard
-            title="Differential Motor Actuation"
-            description="Left & Right PWM motor driver output channels"
-          >
-            <div className="space-y-4">
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="font-semibold text-slate-700">Left Motor Channel (PWM)</span>
-                  <span className="font-mono font-bold text-blue-600">
-                    {robotState.left_motor_pwm} / 255
-                  </span>
-                </div>
-                <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                  <div
-                    className="bg-blue-600 h-full transition-all duration-200"
-                    style={{
-                      width: `${Math.min(100, Math.abs(robotState.left_motor_pwm / 255) * 100)}%`,
-                    }}
-                  />
-                </div>
+    <>
+      <Head
+        title="Simulation Lab"
+        sub="Differential drive · 20 ms virtual steps · physical output disabled"
+      >
+        <Jump href="/safety">Safety trace</Jump>
+        <Jump href="/sessions">Replay Studio</Jump>
+      </Head>
+      {s && (
+        <>
+          <div className="split">
+            <Panel
+              title={scenes[s.config.scene]}
+              aside={
+                <Flag>
+                  {s.config.mode} · {connection}
+                </Flag>
+              }
+            >
+              <Viewer
+                key={s.session}
+                s={s}
+                trail={history.map((f) => f.pose)}
+              />
+              <div className="tools">
+                {active &&
+                  (running ? (
+                    <button onClick={() => act("pause")}>
+                      <Pause size={16} />
+                      Pause
+                    </button>
+                  ) : (
+                    <button
+                      className="ink"
+                      disabled={busy || !!hold}
+                      onClick={() => act(start)}
+                    >
+                      <Play size={16} />
+                      {start === "start"
+                        ? "Start"
+                        : start === "resume"
+                          ? "Resume"
+                          : "Reconnect"}
+                    </button>
+                  ))}
+                {active && (
+                  <>
+                    <Pick
+                      label="Ticks per step"
+                      value={ticks}
+                      onChange={step}
+                      options={["1", "5", "10", "50"]}
+                    />
+                    <button
+                      disabled={stop}
+                      onClick={() => act("step", { ticks: +ticks })}
+                    >
+                      Step {+ticks * 20} ms
+                    </button>
+                    <button disabled={busy} onClick={() => act("reset")}>
+                      Reset pose
+                    </button>
+                    <button onClick={() => act("stop")}>End session</button>
+                  </>
+                )}
+                <Jump href={"/sessions?id=" + s.session}>Replay session</Jump>
               </div>
-
-              <div className="p-4 bg-slate-50 rounded-xl border border-slate-200">
-                <div className="flex items-center justify-between text-xs mb-1">
-                  <span className="font-semibold text-slate-700">Right Motor Channel (PWM)</span>
-                  <span className="font-mono font-bold text-teal-600">
-                    {robotState.right_motor_pwm} / 255
-                  </span>
-                </div>
-                <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+              <small>
+                {active
+                  ? "Start or resume before stepping. Reset clears faults and returns to spawn without releasing the latch."
+                  : "Session ended. Create a new run to move."}{" "}
+                The clock advances only on server actions.
+              </small>
+            </Panel>
+            <div className="stack">
+              <Panel title="Safety decision">
+                <DecisionView s={s} />
+                {s.latched &&
+                  (confirm ? (
+                    <div className="tools">
+                      <button
+                        disabled={blocked}
+                        onClick={() => {
+                          arm(false);
+                          act("release");
+                        }}
+                      >
+                        Confirm release
+                      </button>
+                      <button onClick={() => arm(false)}>Cancel</button>
+                    </div>
+                  ) : (
+                    <button onClick={() => arm(true)}>
+                      Reset emergency latch
+                    </button>
+                  ))}
+                {blocked && (
+                  <p>
+                    Global hold or core offline. Check Safety before continuing.
+                  </p>
+                )}
+                {connection !== "Streaming" && (
+                  <button onClick={refresh}>Recover snapshot</button>
+                )}
+              </Panel>
+              {active && (
+                <Panel title="Manual movement" aside={<Flag>Virtual</Flag>}>
                   <div
-                    className="bg-teal-600 h-full transition-all duration-200"
                     style={{
-                      width: `${Math.min(100, Math.abs(robotState.right_motor_pwm / 255) * 100)}%`,
+                      display: "grid",
+                      gridTemplateColumns: "repeat(2,1fr)",
+                      gap: 8,
                     }}
-                  />
-                </div>
-              </div>
-
-              <Notice variant="info" icon={<Activity className="w-4 h-4 text-blue-600 shrink-0" />}>
-                Real-time robot telemetry transported over dedicated <code className="text-code">/ws/robot</code> stream.
-              </Notice>
+                  >
+                    {[
+                      ["forward", ArrowUp],
+                      ["reverse", ArrowDown],
+                      ["left", RotateCcw],
+                      ["right", RotateCw],
+                    ].map(([name, C]) => {
+                      const Icon = C as typeof ArrowUp;
+                      return (
+                        <button
+                          key={String(name)}
+                          disabled={stop}
+                          onClick={() => act("command", { movement: name })}
+                        >
+                          <Icon size={16} />
+                          {String(name)[0].toUpperCase() +
+                            String(name).slice(1)}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p>
+                    {stop
+                      ? busy
+                        ? "Waiting for a confirmed state."
+                        : "Requires a running, connected session with the latch released."
+                      : "One press requests up to 400 ms at 80% power. The core can block or interrupt movement."}
+                  </p>
+                </Panel>
+              )}
             </div>
-          </SectionCard>
-        </div>
-      </div>
-    </div>
+          </div>
+        </>
+      )}
+      {!active && (
+        <Panel
+          title="Create a virtual session"
+          aside={<Flag tone="iris">Software only</Flag>}
+        >
+          <div className="tools">
+            <Pick
+              label="Environment"
+              value={scene}
+              options={scenes}
+              onChange={(v) => pick(v as Scene)}
+            />
+            <Pick
+              label="Mode"
+              value={mode}
+              options={{
+                synthetic: "Synthetic diagnostics",
+                replay: "Authentic EEG replay",
+              }}
+              onChange={(v) => choose(v as Config["mode"])}
+            />
+            <button
+              className="ink"
+              disabled={busy || !online}
+              onClick={() => {
+                arm(false);
+                act("create", { scene, mode, seed: 42 });
+              }}
+            >
+              Create session
+            </button>
+          </div>
+          <p>
+            {!online
+              ? "Connect to the local core to create a session. "
+              : replay
+                ? "Requires a verified Graz evaluation file and matching CSP + LDA projection. Manual motion is separate."
+                : "Synthetic signals test the interface. Manual controls move the virtual robot."}
+          </p>
+          <div className="grid-auto">
+            {Object.entries(scenes).map(([k, v], i) => (
+              <button
+                key={k}
+                aria-pressed={k === scene}
+                className={k === scene ? "volt" : ""}
+                style={{
+                  display: "grid",
+                  padding: "18px",
+                  justifyItems: "center",
+                }}
+                onClick={() => pick(k as Scene)}
+              >
+                <svg viewBox="0 0 180 84" width="160" aria-hidden="true">
+                  <g fill="#f8fbf4" stroke="#254032" strokeWidth="2">
+                    <path
+                      d={i === 1 ? "M6 22h168v40H6z" : "M15 6h150v72H15z"}
+                    />
+                    <path strokeDasharray="3 4" d="M30 42h122" />
+                    <circle cx="60" cy="42" r="10" fill="#18221b" />
+                    <path d="m56 38 9 4-9 4z" stroke="#c8f55a" />
+                    <path
+                      d={
+                        [
+                          "M20 24V11h14M147 73h13V59",
+                          "M150 22h8v40h-8z",
+                          "M96 31h7v31h-7zM30 20h40v5H30zM129 6h7v31h-7z",
+                          "M106 21h10v42h-10z",
+                        ][i]
+                      }
+                      fill={i === 3 ? "#fbb355" : "#718b77"}
+                    />
+                  </g>
+                </svg>
+                {v}
+              </button>
+            ))}
+          </div>
+        </Panel>
+      )}
+      {s && (
+        <>
+          <Panel
+            title="Virtual sensor telemetry"
+            aside={<Flag>{s.sensors.provenance}</Flag>}
+          >
+            <Telemetry s={s} />
+            <RangePlot history={history} />
+          </Panel>
+          {active && (
+            <div className="cols">
+              <Panel
+                title={
+                  replay ? "EEG replay inference" : "Synthetic signal check"
+                }
+              >
+                <div className="tools">
+                  {replay && (
+                    <>
+                      <Subject value={participant} onChange={who} />
+                      <label>
+                        Trial (0–159)
+                        <input
+                          type="number"
+                          min={0}
+                          max={159}
+                          value={trial}
+                          onChange={(e) => set(+e.target.value)}
+                        />
+                      </label>
+                    </>
+                  )}
+                  <button
+                    className="ink"
+                    disabled={
+                      stop ||
+                      trial < 0 ||
+                      trial > 159 ||
+                      !Number.isInteger(trial)
+                    }
+                    onClick={() => act("signal", { participant, trial })}
+                  >
+                    {replay ? "Run EEG trial" : "Run diagnostic"}
+                  </button>
+                </div>
+                <p>
+                  {replay
+                    ? (model.data?.available
+                        ? "Fitted projection present. "
+                        : "Projection unavailable. ") +
+                      "A verified trial is required. "
+                    : "No neural authorization. "}
+                  Two 2 s windows advance virtual time. Requires a running
+                  session.
+                </p>
+                <InferenceView i={s.inference} />
+              </Panel>
+              <Panel title="Fault injection">
+                <div className="tools">
+                  <Pick
+                    label="Test condition"
+                    options={Object.fromEntries(
+                      faults.map((f) => [f, words(f)]),
+                    )}
+                    value={fault}
+                    onChange={select}
+                  />
+                  <button
+                    disabled={busy}
+                    onClick={() => act("inject", { fault })}
+                  >
+                    Inject fault
+                  </button>
+                </div>
+                <p>
+                  Tests are virtual. Disconnect and restart interrupt the
+                  controller. Reconnect explicitly. Collision requires a pose
+                  reset.
+                </p>
+                {s.faults.map((f) => (
+                  <button
+                    key={f}
+                    disabled={busy}
+                    onClick={() => act("clear", { fault: f })}
+                  >
+                    Clear {words(f)}
+                  </button>
+                ))}
+              </Panel>
+            </div>
+          )}
+          <Panel
+            title="Event timeline"
+            aside={
+              <Export
+                meta={simulation("Session snapshot", s.session, 1)}
+                data={s}
+              />
+            }
+          >
+            <small>
+              Last 128 non-state events · {s.session} · use Replay Studio for
+              full journal and verification.
+            </small>
+            <Log events={events} id={s.session} />
+          </Panel>
+        </>
+      )}
+    </>
   );
 }

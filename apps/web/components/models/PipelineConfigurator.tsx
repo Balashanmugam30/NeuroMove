@@ -69,7 +69,7 @@ export const PipelineConfigurator: React.FC<PipelineConfiguratorProps> = ({
             <Layers className="w-3.5 h-3.5 text-slate-500" />
             Source Epoch Set
           </label>
-          <select
+          <select aria-label="Source epoch set"
             value={config.epoch_set_id}
             onChange={(e) =>
               onChange({ ...config, epoch_set_id: e.target.value })
@@ -119,7 +119,7 @@ export const PipelineConfigurator: React.FC<PipelineConfiguratorProps> = ({
             <Cpu className="w-3.5 h-3.5 text-slate-500" />
             Classifier Algorithm
           </label>
-          <select
+          <select aria-label="Classifier algorithm"
             value={config.classifier_config.classifier_type}
             onChange={(e) =>
               handleClassifierChange(e.target.value as ClassifierType)
@@ -143,7 +143,7 @@ export const PipelineConfigurator: React.FC<PipelineConfiguratorProps> = ({
             <GitBranch className="w-3.5 h-3.5 text-slate-500" />
             Evaluation Protocol
           </label>
-          <select
+          <select aria-label="Evaluation protocol"
             value={config.evaluation_protocol}
             onChange={(e) =>
               handleProtocolChange(e.target.value as EvaluationProtocol)

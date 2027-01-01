@@ -14,7 +14,7 @@ import {
 
 export const PredictionPayloadSchema = z.object({
   intent: IntentEnum,
-  class_probabilities: z.record(z.number()).default({}),
+  class_probabilities: z.record(z.string(), z.number()).default({}),
   neural_confidence: z.number().min(0).max(1),
   raw_label: z.string().default(""),
   model_id: z.string().default("mdl_baseline"),
@@ -35,7 +35,7 @@ export type IntentConfirmedPayload = z.infer<
 
 export const SignalQualityPayloadSchema = z.object({
   quality_score: z.number().min(0).max(1),
-  channels: z.record(z.number()).default({ C3: 0, Cz: 0, C4: 0 }),
+  channels: z.record(z.string(), z.number()).default({ C3: 0, Cz: 0, C4: 0 }),
   dropped_samples: z.number().int().min(0).default(0),
   artifact_flags: z.array(z.string()).default([]),
   sampling_rate: z.number().min(100).default(250),
@@ -73,7 +73,7 @@ export const SafetyAlertPayloadSchema = z.object({
   alert_code: z.string(),
   message: z.string(),
   requires_acknowledgement: z.boolean().default(true),
-  telemetry_snapshot: z.record(z.any()).default({}),
+  telemetry_snapshot: z.record(z.string(), z.any()).default({}),
 });
 export type SafetyAlertPayload = z.infer<typeof SafetyAlertPayloadSchema>;
 
@@ -105,7 +105,7 @@ export const SystemStatusPayloadSchema = z.object({
   status: z.string().default("ok"),
   version: z.string().default("0.1.0"),
   mode: OperatingModeEnum.default("SIMULATION"),
-  components: z.record(z.string()).default({}),
+  components: z.record(z.string(), z.string()).default({}),
 });
 export type SystemStatusPayload = z.infer<typeof SystemStatusPayloadSchema>;
 
@@ -151,6 +151,6 @@ export const EventEnvelopeSchema = z.object({
   correlation_id: z.string().startsWith("cor_"),
   source: z.string().default("neuromove.core"),
   sequence: z.number().int().min(0).default(0),
-  payload: z.record(z.any()),
+  payload: z.record(z.string(), z.any()),
 });
 export type EventEnvelope = z.infer<typeof EventEnvelopeSchema>;

@@ -137,7 +137,7 @@ export function CommandVerificationConsole({
             <label className="text-xs font-bold text-slate-700 font-mono uppercase text-2xs">
               Canonical Intent Class
             </label>
-            <select
+            <select aria-label="Intent class"
               value={intentClass}
               onChange={(e) => setIntentClass(e.target.value)}
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
@@ -154,7 +154,7 @@ export function CommandVerificationConsole({
             <label className="text-xs font-bold text-slate-700 font-mono uppercase text-2xs">
               Phase 17 Safety Decision
             </label>
-            <select
+            <select aria-label="Safety decision"
               value={decision}
               onChange={(e) => setDecision(e.target.value as any)}
               className="w-full px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500 font-mono"
@@ -171,7 +171,7 @@ export function CommandVerificationConsole({
             <label className="text-xs font-bold text-slate-700 font-mono uppercase text-2xs">
               Subject Identifier
             </label>
-            <input
+            <input aria-label="Subject identifier"
               type="text"
               value={subjectId}
               onChange={(e) => setSubjectId(e.target.value)}

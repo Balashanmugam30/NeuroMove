@@ -25,3 +25,15 @@ Interpolate only between accepted poses. Stop interpolation immediately on latch
 [Scenario traces](../reports/NM-01/simulation/scenarios.jsonl) show the expected and observed state, virtual duration, seed, decision and event tail. Tests cover S01–S33 including real scoring and abstention, bad samples, timing faults, duplicate and expired commands, concurrent faults, loss of acknowledgment, collision, emergency reset and disconnect. A delayed-ack fault conservatively interlocks. Configured delay models actual simulated acknowledgment timing. Replay of a concurrency test requires the observed serialized order.
 
 [Accelerated test](../reports/NM-01/simulation/stability.json) uses scripts/nm01_stability.py. [Loopback test](../reports/NM-01/simulation/stream.json) uses scripts/nm01_stream.py with a dedicated API and SQLite file. The latter times an actual socket, resumes by sequence and verifies snapshot recovery. These exercises do not establish physical timing or a continuous 30-minute browser session.
+
+## NM-02 viewer and replay
+
+The React controller consumes only `/api/lab` session responses and the sequenced event socket. Global safety status can inhibit requests. The scenario console is separately labelled and uses its own providers. No scripted robot data enters Simulation Lab.
+
+Server (x,y) becomes Three.js (x,0,−y). A positive yaw rotates about the visual Y axis. Wheel angle is applied around the axle with opposite sign for the visual Z axis. A 100 mm ring marks the authoritative footprint. Indoor plinths exactly fill the server rectangles. Licensed furniture fits inside them. Grid lines and perimeter trim convey scale. Orbit, follow, overhead and cinematic cameras share a demand-rendered canvas. A map and numeric telemetry are available with or without WebGL.
+
+Only newer snapshots for the attached ID can advance the view. During a valid command, display interpolation converges toward the latest confirmed pose. A stop, lost link, latch, replay or reduced-motion preference snaps to the confirmed state. There is no client physics clock. WebSocket gaps force a reconnect at the last cursor and snapshot recovery. A lost in-flight command prompts an explicit controller disconnect on recovery. The event deque on the server holds 256 entries. The browser bounds recent non-state events at 128 and snapshots at 256.
+
+Physics is paused. Rapier tests the accepted sphere footprint against cuboids built from server bounds and obstacles. A mismatch is displayed and has no authority. This check covers current overlap only. Backend rejection of a proposed pose before contact can leave a clear accepted footprint alongside a collision event.
+
+Review speed advances a selectable number of journal operations per second. Re-execution checks cursor, phase, clock and serialized decision. Original sample bytes, inference timings and an independent stored physical trajectory are unavailable. See [the latest measurement report](../report.md) for real wall-clock and rendered evidence.

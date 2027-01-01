@@ -1,6 +1,7 @@
 """Loopback only. Persist replay inputs and decisions, never live commands on restart."""
 
 import asyncio
+import json
 import threading
 from contextlib import closing
 from typing import Any
@@ -12,10 +13,13 @@ from pydantic import BaseModel
 from ..database.connection import default_db_manager
 from ..foundation.registry import Subject, benchmark, load_projection
 from ..foundation.signal import Inference
-from ..safety.virtual import Decision, Mode
+from ..safety.virtual import Decision, Mode, Strict
 from ..simulation.lab import Action, Config, Session
+from .studio import studio_router
 
 router = APIRouter(prefix="/api/lab", tags=["Virtual laboratory"])
+router.include_router(studio_router)
+JOURNAL_LIMIT = 250_000
 lock = threading.RLock()
 sessions: dict[str, Session] = {}
 
@@ -75,12 +79,18 @@ def get(session: str) -> Session:
 
 @router.get("/evidence")
 def evidence() -> dict[str, Any]:
-    return benchmark()
+    try:
+        return benchmark()
+    except (ValueError, OSError) as exc:
+        raise HTTPException(409, "Unverified benchmark") from exc
 
 
 @router.get("/models/{subject}")
 def status(subject: Subject) -> dict[str, Any]:
-    model = load_projection(subject)
+    try:
+        model = load_projection(subject)
+    except (ValueError, OSError) as exc:
+        raise HTTPException(409, "Unverified model or calibration") from exc
     return {
         "available": model is not None,
         "deployment": False,
@@ -94,6 +104,9 @@ def create(config: Config):
     if config.mode not in (Mode.SYNTHETIC, Mode.REPLAY):
         raise HTTPException(403, "Physical operation unavailable")
     with lock:
+        with closing(default_db_manager.get_connection()) as db:
+            if db.execute("SELECT count(*) FROM lab_log").fetchone()[0] >= JOURNAL_LIMIT:
+                raise HTTPException(409, "Journal limit reached. Export and review local history.")
         if len(sessions) >= 32:
             retired = next(
                 (
@@ -113,11 +126,53 @@ def create(config: Config):
 
 
 @router.get("/sessions")
-def recent() -> list[dict]:
+def recent(limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0)) -> list[dict]:
     with closing(default_db_manager.get_connection()) as db:
-        rows = db.execute("""SELECT session,seq,phase,clock_ms FROM lab_log WHERE (session,seq) IN
-             (SELECT session,max(seq) FROM lab_log GROUP BY session) ORDER BY rowid DESC LIMIT 100""")
-        return [{**dict(r), "active": r["session"] in sessions} for r in rows]
+        rows = db.execute(
+            """SELECT l.session,l.seq,l.phase,l.clock_ms,l.created_at,c.config
+           FROM lab_log l JOIN lab_log c ON c.session=l.session AND c.seq=1
+           WHERE l.seq=(SELECT max(seq) FROM lab_log WHERE session=l.session)
+           ORDER BY l.rowid DESC LIMIT ? OFFSET ?""",
+            (limit, offset),
+        )
+        return [
+            {**dict(r), "config": json.loads(r["config"]), "active": r["session"] in sessions}
+            for r in rows
+        ]
+
+
+@router.get("/retention")
+def retention():
+    with closing(default_db_manager.get_connection()) as db:
+        rows, count = db.execute("SELECT count(*),count(DISTINCT session) FROM lab_log").fetchone()
+    return {"rows": rows, "sessions": count, "soft_limit": JOURNAL_LIMIT, "session_limit": 20000}
+
+
+class EraseRequest(Strict):
+    confirmation: str
+    last_sequence: int
+
+
+@router.post("/sessions/{session}/erase")
+def erase(session: str, data: EraseRequest):
+    if data.confirmation != "DELETE " + session:
+        raise HTTPException(422, "Confirm the exact session identifier")
+    with lock, closing(default_db_manager.get_connection()) as db, db:
+        db.execute("BEGIN IMMEDIATE")
+        row = db.execute(
+            "SELECT phase,seq FROM lab_log WHERE session=? ORDER BY seq DESC LIMIT 1", (session,)
+        ).fetchone()
+        if (
+            not row
+            or row["seq"] != data.last_sequence
+            or (session in sessions and row["phase"] != "stopped")
+        ):
+            raise HTTPException(
+                409, "Only unchanged, inactive history or stopped sessions may be removed"
+            )
+        count = db.execute("DELETE FROM lab_log WHERE session=?", (session,)).rowcount
+        sessions.pop(session, None)
+    return {"session": session, "rows_removed": count}
 
 
 @router.get("/sessions/{session}", response_model=Snapshot)
@@ -188,6 +243,15 @@ def control(session: str, action: Action):
 
     with lock:
         s = get(session)
+        if action.op not in ("estop", "stop", "disconnect") and s.serial >= 19_995:
+            with closing(default_db_manager.get_connection()) as db:
+                n = db.execute(
+                    "SELECT count(*) FROM lab_log WHERE session=?", (session,)
+                ).fetchone()[0]
+            if n >= 19_995:
+                if s.phase != "stopped":
+                    apply(s, Action(op="stop"))
+                raise HTTPException(409, "Session journal full. Review or export this run.")
         if action.op in ("start", "resume", "step", "reconnect", "release", "signal", "command"):
             snap = default_safety_service.get_current_snapshot()
             if (
@@ -200,29 +264,88 @@ def control(session: str, action: Action):
         return apply(s, action)
 
 
-@router.get("/sessions/{session}/replay", response_model=Snapshot)
-def playback(session: str):
+def journal(session: str):
     with closing(default_db_manager.get_connection()) as db:
         rows = db.execute(
-            "SELECT config,action,seq,decision FROM lab_log WHERE session=? ORDER BY seq LIMIT 20002",
+            """SELECT config,action,seq,decision,phase,clock_ms,created_at
+                           FROM lab_log WHERE session=? ORDER BY seq LIMIT 20002""",
             (session,),
         ).fetchall()
     if not rows:
         raise HTTPException(404, "Unknown simulation")
     if len(rows) > 20001:
         raise HTTPException(413, "Replay exceeds 20000 operations")
+    return rows
+
+
+@router.get("/sessions/{session}/journal")
+def export_journal(session: str):
+    return {
+        "session": session,
+        "engine": "1",
+        "provenance": "SIMULATED_TELEMETRY",
+        "records": [
+            {
+                k: (json.loads(v) if v and k in ("config", "action", "decision") else v)
+                for k, v in dict(row).items()
+            }
+            for row in journal(session)
+        ],
+    }
+
+
+def reconstruct(session: str, history: bool = False):
+    rows = journal(session)
     s = Session(session, Config.model_validate_json(rows[0]["config"]))
-    for row in rows[1:]:
-        try:
-            s.apply(Action.model_validate_json(row["action"]))
-        except (OSError, ValueError) as exc:
-            raise HTTPException(409, "Replay dependency unavailable") from exc
+    frames = []
+    for index, row in enumerate(rows):
+        before = s.serial if index else 0
+        action = None
+        if index:
+            try:
+                action = Action.model_validate_json(row["action"])
+                s.apply(action)
+            except (OSError, ValueError) as exc:
+                raise HTTPException(409, "Replay dependency unavailable") from exc
         if (
             s.serial != row["seq"]
+            or s.now != row["clock_ms"]
+            or s.phase != row["phase"]
             or (s.decision.model_dump_json() if s.decision else None) != row["decision"]
         ):
             raise HTTPException(409, "Replay diverged")
-    return s.state()
+        if history:
+            state = s.state()
+            frames.append(
+                {
+                    "sequence": s.serial,
+                    "time_ms": s.now,
+                    "phase": s.phase,
+                    "pose": state["pose"],
+                    "controller": state["controller"],
+                    "decision": state["decision"],
+                    "inference": state["inference"],
+                    "sensors": state["sensors"],
+                    "latched": s.latched,
+                    "faults": state["faults"],
+                    "collision": s.collision,
+                    "op": action.op if action else "created",
+                    "events": [
+                        e for e in s.events if e["sequence"] > before and e["type"] != "state"
+                    ],
+                }
+            )
+    return {"final": s.state(), "frames": frames, "verified": True}
+
+
+@router.get("/sessions/{session}/timeline")
+def timeline(session: str):
+    return reconstruct(session, True)
+
+
+@router.get("/sessions/{session}/replay", response_model=Snapshot)
+def playback(session: str):
+    return reconstruct(session)["final"]
 
 
 @router.websocket("/sessions/{session}/events")

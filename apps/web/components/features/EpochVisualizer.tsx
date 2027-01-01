@@ -154,7 +154,7 @@ export function EpochVisualizer({ records, onFetchSignal }: EpochVisualizerProps
           <label className="text-xs font-bold text-slate-500 font-mono uppercase text-2xs">
             Epoch Trial:
           </label>
-          <select
+          <select aria-label="Epoch trial"
             value={selectedEpochId}
             onChange={(e) => setSelectedEpochId(e.target.value)}
             className="px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 rounded-lg text-slate-900 font-mono"

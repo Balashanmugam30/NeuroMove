@@ -148,7 +148,7 @@ export function ConnectionNegotiationPanel({
             <label className="text-xs font-bold text-slate-700 font-mono uppercase text-2xs">
               Communication Port
             </label>
-            <select
+            <select aria-label="Communication port"
               value={selectedPort}
               onChange={(e) => setSelectedPort(e.target.value)}
               disabled={selectedMode === "SIMULATOR"}
@@ -166,7 +166,7 @@ export function ConnectionNegotiationPanel({
             <label className="text-xs font-bold text-slate-700 font-mono uppercase text-2xs">
               Baud Rate
             </label>
-            <select
+            <select aria-label="Baud rate"
               value={baudRate}
               onChange={(e) => setBaudRate(Number(e.target.value))}
               disabled={selectedMode !== "HIL_ESP32"}

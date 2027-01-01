@@ -157,6 +157,7 @@ export default function PreprocessingWorkspacePage() {
           </button>
         </div>
       </div>
+      <h2 className="section-name">Filter configuration and processing stages</h2>
 
       {/* 2. Pipeline Execution Banner */}
       <div className="flex flex-col sm:flex-row items-center justify-between p-5 bg-white rounded-2xl border border-slate-200 shadow-sm gap-4">

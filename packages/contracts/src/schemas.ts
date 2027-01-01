@@ -82,9 +82,9 @@ export type EEGLatestResponse = z.infer<typeof EEGLatestResponseSchema>;
 export const EEGSpectrumResponseSchema = z.object({
   timestamp: z.string().datetime(),
   frequencies_hz: z.array(z.number()).default([]),
-  mu_band_power: z.record(z.number()).default({ C3: 0, Cz: 0, C4: 0 }),
-  beta_band_power: z.record(z.number()).default({ C3: 0, Cz: 0, C4: 0 }),
-  erd_ers_percent: z.record(z.number()).default({ C3: 0, C4: 0 }),
+  mu_band_power: z.record(z.string(), z.number()).default({ C3: 0, Cz: 0, C4: 0 }),
+  beta_band_power: z.record(z.string(), z.number()).default({ C3: 0, Cz: 0, C4: 0 }),
+  erd_ers_percent: z.record(z.string(), z.number()).default({ C3: 0, C4: 0 }),
 });
 export type EEGSpectrumResponse = z.infer<typeof EEGSpectrumResponseSchema>;
 

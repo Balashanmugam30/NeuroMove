@@ -133,7 +133,7 @@ export const EegSamplePacketSchema = z.object({
   channels: z.array(z.string()),
   layout: z.enum(["SAMPLE_MAJOR", "CHANNEL_MAJOR"]).default("CHANNEL_MAJOR"),
   data: z.array(z.array(z.number())),
-  quality_flags: z.record(z.string()).default({}),
+  quality_flags: z.record(z.string(), z.string()).default({}),
   checksum: z.string().optional(),
   is_valid: z.boolean().default(true),
 });
@@ -179,9 +179,9 @@ export const EegCalibrationSnapshotSchema = z.object({
   subject_id: z.string(),
   state: z.enum(["NOT_CALIBRATED", "CALIBRATING", "CALIBRATED", "FAILED"]),
   baseline_duration_sec: z.number().nonnegative(),
-  baseline_mean_uv: z.record(z.number()).default({}),
-  baseline_std_uv: z.record(z.number()).default({}),
-  channel_health: z.record(ChannelQcStatusEnum).default({}),
+  baseline_mean_uv: z.record(z.string(), z.number()).default({}),
+  baseline_std_uv: z.record(z.string(), z.number()).default({}),
+  channel_health: z.record(z.string(), ChannelQcStatusEnum).default({}),
   manifest_hash: z.string(),
   is_ready: z.boolean(),
   created_at: z.string(),
@@ -212,7 +212,7 @@ export const EegAcquisitionDiagnosticSchema = z.object({
   code: z.string(),
   message: z.string(),
   timestamp: z.string(),
-  details: z.record(z.any()).optional(),
+  details: z.record(z.string(), z.any()).optional(),
 });
 export type EegAcquisitionDiagnostic = z.infer<typeof EegAcquisitionDiagnosticSchema>;
 
@@ -276,11 +276,11 @@ export const EegE2EExperimentSchema = z.object({
   subject_id: z.string(),
   passed: z.boolean(),
   verdict: z.string(),
-  lineage_chain: z.record(z.string()),
+  lineage_chain: z.record(z.string(), z.string()),
   manifest_hash: z.string(),
   started_at: z.string(),
   completed_at: z.string(),
-  details: z.record(z.any()),
+  details: z.record(z.string(), z.any()),
 });
 export type EegE2EExperiment = z.infer<typeof EegE2EExperimentSchema>;
 
@@ -288,12 +288,12 @@ export const EegE2EResultSchema = z.object({
   result_id: z.string(),
   experiment_id: z.string(),
   scenario_id: z.string(),
-  stage_results: z.record(z.boolean()),
+  stage_results: z.record(z.string(), z.boolean()),
   predicted_intent: z.string(),
   confidence_score: z.number().nullable(),
   safety_decision: SafetyDecisionEnum,
   hil_status: z.string(),
-  latency_breakdown_ms: z.record(z.number()),
+  latency_breakdown_ms: z.record(z.string(), z.number()),
   passed: z.boolean(),
   failure_reason: z.string().nullable().optional(),
   timestamp: z.string(),

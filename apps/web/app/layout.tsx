@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource-variable/manrope/wght.css";
+import "@fontsource/ibm-plex-mono/latin-400.css";
+import "uplot/dist/uPlot.min.css";
 import "./globals.css";
-import { ModeProvider } from "@/components/providers/ModeProvider";
-import { QueryProvider } from "@/components/providers/QueryProvider";
-import { RealtimeProvider } from "@/components/providers/RealtimeProvider";
+import "./nm.css";
 import { AppShell } from "@/components/layout/AppShell";
 
 export const metadata: Metadata = {
-  title: "NeuroMove — Real-Time BCI Mobility Platform",
+  title: "NeuroMove — EEG and Virtual Mobility Research",
   description:
-    "Research-grade real-time motor-imagery EEG mobility command station and safety platform.",
+    "Inspect recorded EEG, compare experimental models and review virtual robot decisions. Physical output is disabled.",
 };
 
 export default function RootLayout({
@@ -19,15 +21,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="bg-slate-50 text-slate-900 antialiased min-h-screen font-sans">
-        <QueryProvider>
-          <ModeProvider>
-            <RealtimeProvider>
-              <AppShell>{children}</AppShell>
-            </RealtimeProvider>
-          </ModeProvider>
-        </QueryProvider>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );
 }
-

@@ -115,7 +115,7 @@ export function EpochSegmentor({
             {sourceKind === "SYNTHETIC" ? "Simulation Scenario" : "PhysioNet Recording ID"}
           </label>
           {sourceKind === "SYNTHETIC" ? (
-            <select
+            <select aria-label="Simulation scenario"
               value={scenarioId}
               onChange={(e) => setScenarioId(e.target.value)}
               className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 font-sans focus:ring-1 focus:ring-blue-500"
@@ -125,7 +125,7 @@ export function EpochSegmentor({
               <option value="doorway-approach">Doorway Approach (Safety Cues)</option>
             </select>
           ) : (
-            <input
+            <input aria-label="Recording ID"
               type="text"
               value={recordingId}
               onChange={(e) => setRecordingId(e.target.value)}
@@ -142,7 +142,7 @@ export function EpochSegmentor({
             Epoch Interval (s) [tmin, tmax]
           </label>
           <div className="flex items-center space-x-2">
-            <input
+            <input aria-label="Epoch start (s)"
               type="number"
               step="0.5"
               value={tmin}
@@ -150,7 +150,7 @@ export function EpochSegmentor({
               className="w-1/2 px-2 py-1 text-sm bg-white border border-slate-300 rounded text-slate-900 font-mono"
             />
             <span className="text-slate-400 text-xs">to</span>
-            <input
+            <input aria-label="Epoch end (s)"
               type="number"
               step="0.5"
               value={tmax}
@@ -165,7 +165,7 @@ export function EpochSegmentor({
             Baseline Window (s)
           </label>
           <div className="flex items-center space-x-2">
-            <input
+            <input aria-label="Baseline start (s)"
               type="number"
               step="0.5"
               value={baselineStart}
@@ -173,7 +173,7 @@ export function EpochSegmentor({
               className="w-1/2 px-2 py-1 text-sm bg-white border border-slate-300 rounded text-slate-900 font-mono"
             />
             <span className="text-slate-400 text-xs">to</span>
-            <input
+            <input aria-label="Baseline end (s)"
               type="number"
               step="0.5"
               value={baselineEnd}
@@ -188,7 +188,7 @@ export function EpochSegmentor({
             Analysis Window (s) [Feature Slicing]
           </label>
           <div className="flex items-center space-x-2">
-            <input
+            <input aria-label="Analysis start (s)"
               type="number"
               step="0.5"
               value={analysisStart}
@@ -196,7 +196,7 @@ export function EpochSegmentor({
               className="w-1/2 px-2 py-1 text-sm bg-white border border-slate-300 rounded text-slate-900 font-mono"
             />
             <span className="text-slate-400 text-xs">to</span>
-            <input
+            <input aria-label="Analysis end (s)"
               type="number"
               step="0.5"
               value={analysisEnd}
@@ -213,7 +213,7 @@ export function EpochSegmentor({
           <label className="block text-xs font-bold text-slate-700 mb-1">
             Baseline Mode
           </label>
-          <select
+          <select aria-label="Baseline mode"
             value={baselineMode}
             onChange={(e) => setBaselineMode(e.target.value as "APPLIED" | "NOT_APPLIED")}
             className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-slate-900 font-sans"
@@ -227,7 +227,7 @@ export function EpochSegmentor({
           <label className="block text-xs font-bold text-slate-700 mb-1">
             Peak Amplitude Rejection Threshold (uV)
           </label>
-          <input
+          <input aria-label="Amplitude rejection threshold"
             type="number"
             value={ampReject}
             placeholder="e.g. 100 (leave empty to disable)"

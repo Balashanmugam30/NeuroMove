@@ -6,7 +6,7 @@ export const ClassificationTaskSchema = z.object({
   task_name: z.string(),
   description: z.string(),
   class_labels: z.array(NormalizedLabelSchema),
-  label_mapping: z.record(NormalizedLabelSchema, z.number()),
+  label_mapping: z.partialRecord(NormalizedLabelSchema, z.number()),
   version: z.string().default("1.0.0"),
 });
 export type ClassificationTask = z.infer<typeof ClassificationTaskSchema>;

@@ -159,12 +159,12 @@ export const FaultParametersSchema = z.object({
   reorder_offset: z.number().int().min(1).max(50).optional(),
   clock_skew_ms: z.number().min(-86400000).max(86400000).optional(),
   missing_fields: z.array(z.string()).optional(),
-  invalid_values: z.record(z.unknown()).optional(),
+  invalid_values: z.record(z.string(), z.unknown()).optional(),
   target_component: z.string().optional(),
   operation: z.string().optional(),
   failure_count: z.number().int().min(1).max(100).optional(),
   duration_ms: z.number().min(0).max(300000).optional(),
-  custom_params: z.record(z.unknown()).optional(),
+  custom_params: z.record(z.string(), z.unknown()).optional(),
 });
 export type FaultParameters = z.infer<typeof FaultParametersSchema>;
 
@@ -219,7 +219,7 @@ export const InvariantResultSchema = z.object({
   severity: FaultSeverityEnum,
   observed_value: z.string(),
   expected_value: z.string(),
-  evidence: z.record(z.unknown()),
+  evidence: z.record(z.string(), z.unknown()),
   timestamp: z.string(),
 });
 export type InvariantResult = z.infer<typeof InvariantResultSchema>;
@@ -233,7 +233,7 @@ export const RecoveryCheckpointSchema = z.object({
   snapshot_version: z.string(),
   checksum: z.string(),
   timestamp: z.string(),
-  details: z.record(z.unknown()).optional(),
+  details: z.record(z.string(), z.unknown()).optional(),
 });
 export type RecoveryCheckpoint = z.infer<typeof RecoveryCheckpointSchema>;
 
@@ -288,7 +288,7 @@ export const FaultExperimentSchema = z.object({
   authorization_before_failure: z.boolean(),
   authorization_during_failure: z.boolean(),
   authorization_after_failure: z.boolean(),
-  steps_audit: z.array(z.record(z.unknown())),
+  steps_audit: z.array(z.record(z.string(), z.unknown())),
   replay_hash: z.string(),
   artifact_checksum: z.string(),
   started_at: z.string(),
@@ -326,7 +326,7 @@ export const FailureScenarioResultSchema = z.object({
   observed_safety_state: SafetyArbitrationStateEnum,
   recovery_status: RecoveryStatusEnum,
   experiment_id: z.string(),
-  steps_audit: z.array(z.record(z.unknown())),
+  steps_audit: z.array(z.record(z.string(), z.unknown())),
   replay_hash: z.string(),
 });
 export type FailureScenarioResult = z.infer<typeof FailureScenarioResultSchema>;

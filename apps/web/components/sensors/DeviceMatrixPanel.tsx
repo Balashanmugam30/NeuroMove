@@ -112,7 +112,7 @@ export const DeviceMatrixPanel: React.FC<DeviceMatrixPanelProps> = ({
               className={`border rounded-xl p-4 bg-white transition-all shadow-2xs ${
                 dev.is_connected
                   ? "border-teal-400 ring-1 ring-teal-100"
-                  : "border-slate-200 opacity-90"
+                  : "border-slate-200"
               }`}
             >
               <div className="flex items-start justify-between gap-2 mb-3">

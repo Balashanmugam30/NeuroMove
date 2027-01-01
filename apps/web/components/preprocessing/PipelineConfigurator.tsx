@@ -111,7 +111,7 @@ export function PipelineConfigurator({
                 <span>High-Pass Cutoff (Baseline Drift):</span>
                 <span className="font-mono text-blue-600">{config.highpass_hz} Hz</span>
               </div>
-              <input
+              <input aria-label="High-pass cutoff (Hz)"
                 type="range"
                 min="0.1"
                 max="5.0"
@@ -128,7 +128,7 @@ export function PipelineConfigurator({
                 <span>Low-Pass Cutoff (High Frequency):</span>
                 <span className="font-mono text-blue-600">{config.lowpass_hz} Hz</span>
               </div>
-              <input
+              <input aria-label="Low-pass cutoff (Hz)"
                 type="range"
                 min="10.0"
                 max="60.0"
@@ -189,7 +189,7 @@ export function PipelineConfigurator({
           <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-700">Enable Notch Filtering:</span>
-              <button
+              <button aria-label="Notch filter" aria-pressed={config.notch.enabled}
                 type="button"
                 disabled={disabled}
                 onClick={() =>
@@ -249,7 +249,7 @@ export function PipelineConfigurator({
           <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-slate-700">Enable Resampling:</span>
-              <button
+              <button aria-label="Resampling" aria-pressed={config.resample.enabled}
                 type="button"
                 disabled={disabled}
                 onClick={() =>

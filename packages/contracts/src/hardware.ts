@@ -164,7 +164,7 @@ export const HardwareDiagnosticSchema = z.object({
   severity: z.enum(["INFO", "WARNING", "ERROR", "CRITICAL"]).default("INFO"),
   message: z.string(),
   timestamp: z.string(),
-  details: z.record(z.any()).optional(),
+  details: z.record(z.string(), z.any()).optional(),
 });
 export type HardwareDiagnostic = z.infer<typeof HardwareDiagnosticSchema>;
 
@@ -183,7 +183,7 @@ export const HardwareFaultSchema = z.object({
     "CAPABILITY_MISMATCH",
     "PROTOCOL_MISMATCH",
   ]),
-  parameters: z.record(z.any()).default({}),
+  parameters: z.record(z.string(), z.any()).default({}),
   active: z.boolean().default(false),
 });
 export type HardwareFault = z.infer<typeof HardwareFaultSchema>;
@@ -220,7 +220,7 @@ export const HILExperimentSchema = z.object({
   verdict: z.string(),
   started_at: z.string(),
   completed_at: z.string(),
-  details: z.record(z.any()).optional(),
+  details: z.record(z.string(), z.any()).optional(),
 });
 export type HILExperiment = z.infer<typeof HILExperimentSchema>;
 

@@ -46,8 +46,10 @@ def cal_service(temp_cal_storage):
 
 
 @pytest.fixture
-def test_client(temp_cal_storage):
+def test_client(cal_service, monkeypatch):
     """Create a FastAPI TestClient wired to temporary test storage."""
+    monkeypatch.setattr("neuromove.calibration.service._calibration_service", cal_service)
+    cal_service.create_subject_profile(CreateSubjectProfileRequest(subject_id="sub-api-01"))
     app = create_app()
     with TestClient(app) as client:
         yield client

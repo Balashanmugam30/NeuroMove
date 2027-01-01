@@ -184,6 +184,7 @@ export default function TransportPage() {
           </button>
         </div>
       </div>
+      <h2 className="section-name">Virtual transport diagnostics</h2>
 
       {/* Global Link Status Summary Card */}
       <LinkStatusCard

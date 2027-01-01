@@ -26,7 +26,7 @@ export const SafetyRuleResultSchema = z.object({
   severity: RuleSeverityEnum,
   reason_code: z.string(),
   message: z.string(),
-  evidence: z.record(z.unknown()).default({}),
+  evidence: z.record(z.string(), z.unknown()).default({}),
   evaluated_at: z.string(),
 });
 export type SafetyRuleResult = z.infer<typeof SafetyRuleResultSchema>;
@@ -78,7 +78,7 @@ export const SafetyPolicySchema = z.object({
 export type SafetyPolicy = z.infer<typeof SafetyPolicySchema>;
 
 export const SafetyContextSchema = z.object({
-  system_health: z.record(z.string()),
+  system_health: z.record(z.string(), z.string()),
   stream_health: z.object({
     stream_connected: z.boolean(),
     last_event_age_ms: z.number(),
@@ -108,7 +108,7 @@ export const SafetyContextSchema = z.object({
     hold_reason: z.string().nullable().optional(),
     hold_timestamp: z.string().nullable().optional(),
   }),
-  environment_state: z.record(z.unknown()).default({}),
+  environment_state: z.record(z.string(), z.unknown()).default({}),
   execution_rate: z.object({
     recent_authorizations_count: z.number().int(),
     rate_window_ms: z.number(),
@@ -167,13 +167,13 @@ export const SafetyTransitionSchema = z.object({
   intent_id: z.string().nullable().optional(),
   policy_version: z.string(),
   timestamp: z.string(),
-  details: z.record(z.unknown()).nullable().optional(),
+  details: z.record(z.string(), z.unknown()).nullable().optional(),
 });
 export type SafetyTransition = z.infer<typeof SafetyTransitionSchema>;
 
 export const SafetyEvaluateRequestSchema = z.object({
-  intent_snapshot: z.record(z.unknown()).nullable().optional(),
-  context_override: z.record(z.unknown()).nullable().optional(),
+  intent_snapshot: z.record(z.string(), z.unknown()).nullable().optional(),
+  context_override: z.record(z.string(), z.unknown()).nullable().optional(),
   policy_id: z.string().nullable().optional(),
 });
 export type SafetyEvaluateRequest = z.infer<typeof SafetyEvaluateRequestSchema>;
@@ -209,7 +209,7 @@ export const SafetyDiagnosticsSchema = z.object({
   denied_count: z.number().int(),
   emergency_stop_count: z.number().int(),
   lockout_count: z.number().int(),
-  top_denial_reasons: z.record(z.number().int()),
+  top_denial_reasons: z.record(z.string(), z.number().int()),
   current_state_duration_ms: z.number(),
   health_failures: z.number().int(),
   rate_limit_violations: z.number().int(),
@@ -230,7 +230,7 @@ export const SafetyScenarioResultSchema = z.object({
   expected_state: SafetyArbitrationStateEnum,
   actual_state: SafetyArbitrationStateEnum,
   passed: z.boolean(),
-  steps_audit: z.array(z.record(z.unknown())),
+  steps_audit: z.array(z.record(z.string(), z.unknown())),
   evaluation: SafetyEvaluationSchema.nullable().optional(),
 });
 export type SafetyScenarioResult = z.infer<typeof SafetyScenarioResultSchema>;

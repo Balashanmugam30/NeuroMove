@@ -51,9 +51,9 @@ export const TaskSelector: React.FC<TaskSelectorProps> = ({
                     <Activity className="w-4 h-4" />
                   </div>
                   <div>
-                    <h4 className="text-sm font-semibold text-slate-900 leading-tight">
+                    <h3 className="text-sm font-semibold text-slate-900 leading-tight">
                       {task.task_name}
-                    </h4>
+                    </h3>
                     <span className="text-[11px] font-mono text-slate-500">
                       {task.task_id}
                     </span>

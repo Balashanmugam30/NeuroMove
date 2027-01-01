@@ -93,8 +93,8 @@ export type ExecutionAuthorization = z.infer<typeof ExecutionAuthorizationSchema
 
 export const CommandPayloadSchema = z.object({
   intent_class: z.string(),
-  parameters: z.record(z.unknown()).default({}),
-  metadata: z.record(z.unknown()).default({}),
+  parameters: z.record(z.string(), z.unknown()).default({}),
+  metadata: z.record(z.string(), z.unknown()).default({}),
 });
 export type CommandPayload = z.infer<typeof CommandPayloadSchema>;
 
@@ -113,7 +113,7 @@ export const CommandEnvelopeSchema = z.object({
   issued_at: z.string(),
   expires_at: z.string(),
   payload: CommandPayloadSchema,
-  flags: z.record(z.boolean()).default({}),
+  flags: z.record(z.string(), z.boolean()).default({}),
   checksum: z.string(),
 });
 export type CommandEnvelope = z.infer<typeof CommandEnvelopeSchema>;
@@ -277,7 +277,7 @@ export const TransportScenarioResultSchema = z.object({
   expected_ack_status: z.string(),
   observed_ack_status: z.string(),
   retries_observed: z.number().int().nonnegative(),
-  details: z.record(z.unknown()).default({}),
+  details: z.record(z.string(), z.unknown()).default({}),
   timestamp: z.string(),
 });
 export type TransportScenarioResult = z.infer<typeof TransportScenarioResultSchema>;

@@ -113,7 +113,7 @@ export function CommandConsole({
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
               <label className="font-semibold text-slate-700 block mb-1">Intent Class</label>
-              <select
+              <select aria-label="Intent class"
                 value={intentClass}
                 onChange={(e) => setIntentClass(e.target.value)}
                 className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
@@ -143,7 +143,7 @@ export function CommandConsole({
 
             <div>
               <label className="font-semibold text-slate-700 block mb-1">Subject ID</label>
-              <input
+              <input aria-label="Subject identifier"
                 type="text"
                 value={subjectId}
                 onChange={(e) => setSubjectId(e.target.value)}
